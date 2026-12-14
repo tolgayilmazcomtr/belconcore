@@ -55,6 +55,7 @@ class SyncSheetLeads extends Command
                 'leads_created' => $r['leads_created'],
                 'leads_updated' => $r['leads_updated'],
                 'notes_added'   => $r['notes_added'],
+                'skipped_test_leads' => $r['skipped_test_leads'],
                 'errors'        => count($r['errors']),
                 'ok'            => true,
             ]);

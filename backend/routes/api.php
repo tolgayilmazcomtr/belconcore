@@ -95,6 +95,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('leads/{lead}/timeline', [LeadController::class, 'timeline']);
         Route::post('leads/{lead}/merge/{other}', [LeadController::class, 'merge']);
         Route::post('leads/{lead}/transfer', [LeadController::class, 'transfer']);
+        Route::post('leads/{lead}/whatsapp', [LeadController::class, 'logWhatsapp']);
+        Route::post('leads/sheet-sync/run', [LeadController::class, 'runSheetSync']);
+
+        // Hazır mesajlar (WhatsApp)
+        Route::get('message-templates', [\App\Http\Controllers\MessageTemplateController::class, 'index']);
+        Route::post('message-templates', [\App\Http\Controllers\MessageTemplateController::class, 'store']);
+        Route::put('message-templates/{id}', [\App\Http\Controllers\MessageTemplateController::class, 'update']);
+        Route::delete('message-templates/{id}', [\App\Http\Controllers\MessageTemplateController::class, 'destroy']);
         Route::apiResource('leads', LeadController::class);
 
         // Lead kaynakları & otomatik atama

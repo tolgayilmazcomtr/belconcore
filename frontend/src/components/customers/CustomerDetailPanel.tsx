@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { LEAD_STATUSES } from '@/lib/crm';
+import { WhatsAppButton } from '@/components/crm/WhatsAppButton';
 import { Customer, Lead, Offer } from '@/types/project.types';
 import {
     Sheet,
@@ -141,10 +142,15 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                                     <div className="space-y-4">
                                                         <div className="flex items-start">
                                                             <Phone className="w-5 h-5 text-slate-400 mr-3 mt-0.5 shrink-0" />
-                                                            <div>
+                                                            <div className="flex-1">
                                                                 <p className="text-sm font-medium text-slate-800">{customer.phone || 'Girilmemiş'}</p>
                                                                 <p className="text-xs text-slate-500">Telefon</p>
                                                             </div>
+                                                            <WhatsAppButton
+                                                                phoneNormalized={customer.phone_normalized}
+                                                                fullName={customer.type === 'corporate' ? customer.company_name : `${customer.first_name ?? ''} ${customer.last_name ?? ''}`.trim()}
+                                                                leadId={leads.length === 1 ? leads[0].id : undefined}
+                                                            />
                                                         </div>
                                                         <div className="flex items-start">
                                                             <Mail className="w-5 h-5 text-slate-400 mr-3 mt-0.5 shrink-0" />

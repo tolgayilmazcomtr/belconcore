@@ -7,12 +7,13 @@ import type { Lead } from '@/types/project.types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-    ChevronLeft, ChevronRight, Flame, Loader2, MessageCircle, PhoneCall, Download, ArrowUpDown, CalendarClock,
+    ChevronLeft, ChevronRight, Flame, Loader2, PhoneCall, Download, ArrowUpDown, CalendarClock,
 } from 'lucide-react';
 import {
-    LEAD_STATUSES, PLATFORM_LABELS, fmtDateShort, fmtDateTime, leadDisplayName, outcomeLabel, statusDef, whatsappLink,
+    LEAD_STATUSES, PLATFORM_LABELS, fmtDateShort, fmtDateTime, leadDisplayName, outcomeLabel, statusDef,
 } from '@/lib/crm';
 import { LogCallModal } from '@/components/crm/LogCallModal';
+import { WhatsAppButton } from '@/components/crm/WhatsAppButton';
 import { useCrmStore } from '@/store/useCrmStore';
 
 type Params = Record<string, string | number | undefined>;
@@ -232,7 +233,6 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
                         ) : rows.map(lead => {
                             const def = statusDef(lead.status);
                             const overdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at).getTime() < now;
-                            const wa = whatsappLink(lead.phone_normalized || lead.customer?.phone_normalized);
                             return (
                                 <tr key={lead.id} onClick={() => onLeadClick(lead)}
                                     className={`border-b hover:bg-slate-50 cursor-pointer ${loading ? 'opacity-60' : ''} ${selected.has(lead.id) ? 'bg-primary/5' : ''}`}>
@@ -272,11 +272,8 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
                                             <Button size="icon-sm" variant="outline" title="Görüşme kaydet" onClick={() => setCallLead(lead)}>
                                                 <PhoneCall className="w-3.5 h-3.5" />
                                             </Button>
-                                            {wa && (
-                                                <Button size="icon-sm" variant="outline" title="WhatsApp" asChild>
-                                                    <a href={wa} target="_blank" rel="noreferrer"><MessageCircle className="w-3.5 h-3.5 text-emerald-600" /></a>
-                                                </Button>
-                                            )}
+                                            <WhatsAppButton variant="icon" leadId={lead.id} fullName={leadDisplayName(lead)}
+                                                phoneNormalized={lead.phone_normalized || lead.customer?.phone_normalized} />
                                         </div>
                                     </td>
                                 </tr>

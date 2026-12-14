@@ -7,19 +7,20 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import {
-    User, MapPin, FileText, Download, Calendar, Pencil, Phone, Mail, MessageCircle, PhoneCall,
+    User, MapPin, FileText, Download, Calendar, Pencil, Phone, Mail, PhoneCall,
     ArrowRightLeft, Flame, CalendarClock, Megaphone, Copy,
 } from 'lucide-react';
 import { useCrmStore } from '@/store/useCrmStore';
 import {
     CONTACT_PREF_LABELS, PLATFORM_LABELS, PURPOSE_LABELS, fmtDateTime, leadDisplayName, outcomeLabel,
-    statusDef, telLink, whatsappLink,
+    statusDef, telLink,
 } from '@/lib/crm';
 import { OfferCreateModal } from '@/components/crm/OfferCreateModal';
 import { LeadCreateModal } from '@/components/crm/LeadCreateModal';
 import { LogCallModal } from '@/components/crm/LogCallModal';
 import { LeadTransferDialog } from '@/components/crm/LeadTransferDialog';
 import { LeadTimeline, TimelineItem } from '@/components/crm/LeadTimeline';
+import { WhatsAppButton } from '@/components/crm/WhatsAppButton';
 import { Button } from '@/components/ui/button';
 import api from '@/lib/api';
 import { toast } from 'sonner';
@@ -88,7 +89,6 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
     const def = statusDef(lead.status);
     const phone = lead.phone || lead.customer?.phone;
     const email = lead.email || lead.customer?.email;
-    const wa = whatsappLink(lead.phone_normalized || lead.customer?.phone_normalized);
     const tel = telLink(phone);
     const overdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at).getTime() < Date.now();
     const offers: Offer[] = lead.offers ?? [];
@@ -152,11 +152,8 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
                                 <a href={tel}><Phone className="w-3.5 h-3.5" /> Ara</a>
                             </Button>
                         )}
-                        {wa && (
-                            <Button size="sm" variant="outline" className="gap-1.5 text-emerald-700" asChild>
-                                <a href={wa} target="_blank" rel="noreferrer"><MessageCircle className="w-3.5 h-3.5" /> WhatsApp</a>
-                            </Button>
-                        )}
+                        <WhatsAppButton leadId={lead.id} fullName={leadDisplayName(lead)}
+                            phoneNormalized={lead.phone_normalized || lead.customer?.phone_normalized} onSent={load} />
                         <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setTransferOpen(true)}>
                             <ArrowRightLeft className="w-3.5 h-3.5" /> Başka Projeye Aktar
                         </Button>

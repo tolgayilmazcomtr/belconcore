@@ -47,8 +47,9 @@ interface SyncStatus {
     project_name: string | null;
     is_current_project: boolean;
     last_check: string | null;
-    last_sync: { at: string; ok: boolean; leads_created?: number; notes_added?: number; error?: string } | null;
+    last_sync: { at: string; ok: boolean; leads_created?: number; notes_added?: number; skipped_test_leads?: number; error?: string } | null;
     interval_minutes: number;
+    scheduler_ok: boolean | null;
 }
 
 /**
@@ -65,10 +66,38 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
     const [confirmText, setConfirmText] = useState('');
     const [sync, setSync] = useState<SyncStatus | null>(null);
 
+    const [syncing, setSyncing] = useState(false);
+    const loadSync = () => api.get('/leads/sheet-sync').then(r => setSync(r.data.data)).catch(() => setSync(null));
+
     useEffect(() => {
         if (!open) return;
-        api.get('/leads/sheet-sync').then(r => setSync(r.data.data)).catch(() => setSync(null));
+        loadSync();
     }, [open, done]);
+
+    /** Otomatik senkronu beklemeden çalıştırır, birkaç saniye sonra sonucu gösterir */
+    const syncNow = async () => {
+        setSyncing(true);
+        try {
+            const before = sync?.last_check;
+            await api.post('/leads/sheet-sync/run');
+            for (let i = 0; i < 20; i++) {
+                await new Promise(r => setTimeout(r, 3000));
+                const st: SyncStatus = (await api.get('/leads/sheet-sync')).data.data;
+                setSync(st);
+                if (st.last_check && st.last_check !== before) {
+                    if (st.last_sync && !st.last_sync.ok) toast.error(`Senkron hatası: ${st.last_sync.error}`);
+                    else if (st.last_sync && st.last_sync.at === st.last_check) toast.success(`Senkron tamam: ${st.last_sync.leads_created ?? 0} yeni lead, ${st.last_sync.notes_added ?? 0} not.`);
+                    else toast.success('Senkron tamam: Sheet\'te yeni değişiklik yok.');
+                    onSuccess?.();
+                    break;
+                }
+            }
+        } catch (e: unknown) {
+            toast.error((e as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Senkron başlatılamadı.');
+        } finally {
+            setSyncing(false);
+        }
+    };
     const fileRef = useRef<HTMLInputElement>(null);
 
     const reset = () => {
@@ -166,8 +195,17 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                             <>
                                 <b>Otomatik senkron açık:</b> yeni lead&apos;ler ve notlar her {sync.interval_minutes} dakikada <b>{sync.project_name}</b> projesine aktarılır.
                                 {sync.last_check && <> Son kontrol: {new Date(sync.last_check).toLocaleString('tr-TR')}.</>}
-                                {sync.last_sync?.ok && <> Son aktarım: {sync.last_sync.leads_created} yeni lead, {sync.last_sync.notes_added} not.</>}
+                                {sync.last_sync?.ok && <> Son aktarım: {sync.last_sync.leads_created} yeni lead, {sync.last_sync.notes_added} not
+                                    {sync.last_sync.skipped_test_leads ? <>, {sync.last_sync.skipped_test_leads} Meta test lead&apos;i atlandı</> : null}.</>}
                                 {sync.last_sync && !sync.last_sync.ok && <> Son deneme hatalı: {sync.last_sync.error}</>}
+                                {sync.scheduler_ok === false && <div className="mt-1 text-red-700 font-medium">Son 25 dakikadır otomatik kontrol yapılmamış: sunucudaki zamanlayıcı çalışmıyor olabilir.</div>}
+                                {sync.scheduler_ok === null && <div className="mt-1 text-amber-700">Henüz otomatik kontrol yapılmadı.</div>}
+                                <div className="mt-2">
+                                    <Button size="sm" variant="outline" className="h-7 text-xs bg-white gap-1.5" onClick={syncNow} disabled={syncing}>
+                                        {syncing && <Loader2 className="w-3 h-3 animate-spin" />} Şimdi senkronla
+                                    </Button>
+                                    <span className="ml-2 text-[11px] text-slate-500">Meta&apos;nın &quot;test lead&quot; kayıtları bilerek aktarılmaz.</span>
+                                </div>
                             </>
                         ) : (
                             <>Otomatik senkron henüz başlamadı. &quot;Kayıtlı Google Sheet&quot; ile gerçek aktarımı yaptığınız proje, her {sync.interval_minutes} dakikada otomatik güncellenecek proje olur.</>

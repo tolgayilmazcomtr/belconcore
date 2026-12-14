@@ -397,6 +397,35 @@ class LeadController extends Controller
     }
 
     /**
+     * WhatsApp mesajı açıldı/gönderildi kaydı: zaman çizelgesine düşer, temas sayılır. Durum değiştirmez.
+     */
+    public function logWhatsapp(Request $request, Lead $lead)
+    {
+        $data = $request->validate([
+            'message'     => 'required|string|max:4000',
+            'template_id' => 'nullable|integer',
+            'title'       => 'nullable|string|max:100',
+        ]);
+        $now = now();
+        $activity = Activity::create([
+            'project_id'   => $lead->project_id,
+            'lead_id'      => $lead->id,
+            'user_id'      => $request->user()->id,
+            'type'         => 'whatsapp',
+            'channel'      => 'whatsapp',
+            'subject'      => 'WhatsApp mesajı' . (!empty($data['title']) ? ': ' . $data['title'] : ''),
+            'notes'        => $data['message'],
+            'occurred_at'  => $now,
+            'is_completed' => true,
+        ]);
+        $lead->last_contact_at = $now;
+        $lead->first_contact_at ??= $now;
+        $lead->save();
+
+        return response()->json(['data' => new ActivityResource($activity->load('user'))], 201);
+    }
+
+    /**
      * Toplu işlem: ata / durum / etiket ekle / etiket kaldır / takip tarihi / sil.
      */
     public function bulk(Request $request)
@@ -605,10 +634,25 @@ class LeadController extends Controller
             'project_id'         => $projectId ? (int) $projectId : null,
             'project_name'       => $projectId ? \App\Models\Project::find($projectId)?->name : null,
             'is_current_project' => $projectId && (int) $projectId === (int) $this->projectId($request),
-            'last_check'         => \App\Models\Setting::get('crm.sheet_last_check'),
+            'last_check'         => $lastCheck = \App\Models\Setting::get('crm.sheet_last_check'),
+            // Zamanlayıcı her 10 dk'da kontrol eder; 25 dk'dır kontrol yoksa çalışmıyor olabilir
+            'scheduler_ok'       => $lastCheck ? \Carbon\Carbon::parse($lastCheck)->gt(now()->subMinutes(25)) : null,
             'last_sync'          => \App\Models\Setting::get('crm.sheet_last_sync'),
             'interval_minutes'   => 10,
         ]]);
+    }
+
+    /**
+     * Otomatik senkronu beklemeden hemen çalıştırır (yanıt gönderildikten sonra).
+     */
+    public function runSheetSync(Request $request)
+    {
+        $projectId = \App\Models\Setting::get('crm.sheet_project_id') ?? config('crm.sheet_project_id');
+        if (!config('crm.sheet_id') || !$projectId) {
+            return response()->json(['message' => 'Otomatik senkron henüz açılmadı. Önce "Kayıtlı Google Sheet" ile bir aktarım yapın.'], 422);
+        }
+        app()->terminating(fn() => \Illuminate\Support\Facades\Artisan::call('leads:sync-sheet', ['--force' => true]));
+        return response()->json(['message' => 'Senkron başlatıldı.'], 202);
     }
 
     /**
