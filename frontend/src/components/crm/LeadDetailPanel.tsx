@@ -102,7 +102,7 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
     return (
         <Sheet open={open} onOpenChange={onClose}>
             <SheetContent className="w-full sm:max-w-[1000px] p-0 flex flex-col h-full bg-slate-50/50">
-                <div className="bg-white border-b px-4 sm:px-6 py-4 sm:py-5 shrink-0 shadow-sm relative z-10">
+                <div className="bg-white border-b pl-4 sm:pl-6 pr-14 sm:pr-16 py-4 sm:py-5 shrink-0 shadow-sm relative z-10">
                     <SheetHeader>
                         <div className="flex items-start gap-4">
                             <div className="bg-slate-100 p-3 rounded-xl shrink-0">

@@ -132,7 +132,7 @@ export function ProjectDetailPanel({ isOpen, onClose }: ProjectDetailPanelProps)
             {/* Geniş ERP Tarzı Panel */}
             <SheetContent className="w-full sm:max-w-[700px] md:max-w-[1000px] xl:max-w-[1200px] border-l flex flex-col h-full bg-[#f8f9fa] p-0 overflow-hidden">
                 <SheetHeader className="border-b px-4 sm:px-6 py-4 sm:py-5 shrink-0 bg-white">
-                    <div className="flex items-center gap-3 min-w-0 pr-6">
+                    <div className="flex items-center gap-3 min-w-0 pr-12">
                         <div className="bg-primary/10 p-2.5 rounded-lg border border-primary/20">
                             <BuildingIcon className="w-6 h-6 text-primary" />
                         </div>

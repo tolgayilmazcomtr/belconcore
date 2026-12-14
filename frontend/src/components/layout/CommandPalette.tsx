@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 
 // ─── All navigable pages with shortcuts ──────────────────────────────────────
@@ -181,7 +181,8 @@ export function CommandPalette({ open, onClose }: Props) {
                         onChange={e => { setQuery(e.target.value); setActiveIdx(0); }}
                         placeholder="Yapmak istediğiniz işlemi yazabilirsiniz."
                         className="flex-1 text-[15px] text-slate-700 placeholder:text-slate-400 outline-none bg-transparent" />
-                    <kbd className="px-2 py-0.5 text-[11px] font-semibold border border-slate-300 rounded text-slate-500">ESC</kbd>
+                    <kbd className="hidden sm:inline px-2 py-0.5 text-[11px] font-semibold border border-slate-300 rounded text-slate-500">ESC</kbd>
+                    <button type="button" onClick={onClose} aria-label="Kapat" className="sm:hidden -mr-1 inline-flex size-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"><X size={18} /></button>
                 </div>
 
                 {/* Results */}

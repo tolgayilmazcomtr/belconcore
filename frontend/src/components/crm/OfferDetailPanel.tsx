@@ -133,7 +133,7 @@ export function OfferDetailPanel({ offer, open, onClose, onUpdated }: OfferDetai
         <Sheet open={open} onOpenChange={onClose}>
             <SheetContent className="w-full sm:max-w-[500px] p-0 flex flex-col h-full bg-slate-50/50 overflow-hidden">
                 {/* Header */}
-                <div className="bg-white border-b px-4 sm:px-6 py-5 shrink-0 shadow-sm">
+                <div className="bg-white border-b pl-4 sm:pl-6 pr-14 sm:pr-16 py-5 shrink-0 shadow-sm">
                     <SheetHeader>
                         <div className="flex items-start gap-3">
                             <div className="bg-primary/10 p-3 rounded-xl shrink-0 mt-0.5">

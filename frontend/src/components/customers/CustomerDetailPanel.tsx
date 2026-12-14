@@ -97,7 +97,7 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
     return (
         <Sheet open={open} onOpenChange={onClose}>
             <SheetContent className="w-full sm:max-w-[1000px] p-0 flex flex-col h-full bg-slate-50/50 overflow-hidden">
-                <div className="bg-white border-b px-4 sm:px-6 py-5 shrink-0">
+                <div className="bg-white border-b pl-4 sm:pl-6 pr-14 sm:pr-16 py-5 shrink-0">
                     <SheetHeader>
                         <div className="flex items-center gap-4 min-w-0">
                             <div className="bg-slate-100 p-3 rounded-xl shrink-0">

@@ -9,7 +9,7 @@ import { AccountFormDialog } from '@/components/accounting/AccountFormDialog';
 import { InvoiceList } from '@/components/accounting/InvoiceList';
 import { ACCOUNT_TYPES, MOVEMENT_TYPES, VOUCHER_METHODS, balanceText, dateTR, num, tl, todayISO } from '@/lib/accounting';
 import {
-    ArrowLeft, Pencil, Phone, Mail, MapPin, Landmark, Loader2, FileText, Wallet, Download, ArrowRightLeft, FilePlus2, Scale, Trash2, AlertTriangle,
+    ArrowLeft, Pencil, Phone, Mail, MapPin, Landmark, Loader2, FileText, Wallet, Download, ArrowRightLeft, FilePlus2, Scale, Trash2, AlertTriangle, X,
 } from 'lucide-react';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -293,7 +293,7 @@ function EntryDialog({ kind, accountId, onClose, onSaved }: { kind: 'opening' | 
     return (
         <div className="fixed inset-0 z-[500] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
             <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3" onClick={e => e.stopPropagation()}>
-                <h3 className="font-semibold">{kind === 'opening' ? 'Açılış bakiyesi (devir)' : 'Virman — bakiyeyi başka cariye aktar'}</h3>
+                <div className="flex items-start justify-between gap-2"><h3 className="font-semibold">{kind === 'opening' ? 'Açılış bakiyesi (devir)' : 'Virman — bakiyeyi başka cariye aktar'}</h3><button type="button" onClick={onClose} aria-label="Kapat" className="-mt-1 -mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"><X className="w-5 h-5" /></button></div>
                 {kind === 'opening' ? (
                     <div className="flex flex-wrap rounded-md border p-0.5 text-xs w-fit max-w-full">
                         <button onClick={() => setSide('debit')} className={`px-3 py-1.5 rounded ${side === 'debit' ? 'bg-slate-900 text-white' : ''}`}>Cari bize borçlu</button>

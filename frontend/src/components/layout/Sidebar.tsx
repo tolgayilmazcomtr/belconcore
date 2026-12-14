@@ -434,6 +434,12 @@ export function Sidebar() {
       {/* Mobile drawer */}
       <aside className={`md:hidden fixed top-0 left-0 h-full z-50 w-72 bg-white shadow-2xl border-r border-slate-200 transition-transform duration-300 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {sidebarContent(true)}
+        {mobileOpen && (
+          <button type="button" onClick={() => setMobileOpen(false)} aria-label="Menüyü kapat"
+            className="absolute top-3 -right-12 inline-flex size-9 items-center justify-center rounded-full bg-white text-slate-700 shadow-md">
+            <X size={18} />
+          </button>
+        )}
       </aside>
 
       {/* Desktop sidebar */}
