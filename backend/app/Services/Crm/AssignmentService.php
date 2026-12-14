@@ -49,10 +49,26 @@ class AssignmentService
         return null;
     }
 
+    /**
+     * Lead kaynağı kuralı yoksa: projeye atanmış tek bir "Sales" kullanıcısı varsa ona atanır.
+     * İkinci satışçı eklendiğinde bu varsayılan devre dışı kalır (lead_sources ile kural kurulmalı).
+     */
+    public function soleSalesUser(int $projectId): ?int
+    {
+        $ids = \App\Models\User::query()
+            ->whereHas('projects', fn($q) => $q->where('projects.id', $projectId))
+            ->whereHas('roles', fn($q) => $q->where('name', 'Sales'))
+            ->limit(2)
+            ->pluck('id');
+        return $ids->count() === 1 ? (int) $ids->first() : null;
+    }
+
     public function assign(Lead $lead, ?LeadSource $source): ?int
     {
         if ($lead->assigned_to) return $lead->assigned_to;
-        $userId = $this->pickAssignee($source);
+        $userId = $source && $source->assignment_strategy !== 'none'
+            ? $this->pickAssignee($source)
+            : $this->soleSalesUser((int) $lead->project_id);
         if ($userId) {
             $lead->assigned_to = $userId;
         }

@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useProjectStore } from '@/store/useProjectStore';
-import { useAuthStore } from '@/store/useAuthStore';
 import { LeadListView } from '@/components/crm/LeadListView';
 import { LeadDetailPanel } from '@/components/crm/LeadDetailPanel';
 import { useCrmStore } from '@/store/useCrmStore';
@@ -16,10 +15,9 @@ import { CalendarClock, AlertTriangle, PhoneMissed, Sun, ArrowLeft } from 'lucid
  */
 export default function CrmTodayPage() {
     const { activeProject } = useProjectStore();
-    const user = useAuthStore(s => s.user);
-    const isAdmin = !!user?.roles?.some(r => r.name === 'Admin' || r.name === 'Project Manager');
     const { boardRefreshKey } = useCrmStore();
-    const [onlyMine, setOnlyMine] = useState(!isAdmin);
+    // Varsayılan: tüm ekip (tek satışçılı ekipte geçmiş lead'ler kimseye atanmamış olabilir)
+    const [onlyMine, setOnlyMine] = useState(false);
     const [stats, setStats] = useState<LeadStats | null>(null);
     const [selected, setSelected] = useState<Lead | null>(null);
     const [open, setOpen] = useState(false);

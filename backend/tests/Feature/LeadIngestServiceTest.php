@@ -188,4 +188,21 @@ class LeadIngestServiceTest extends TestCase
         $this->assertSame(['Ayşe Nur', 'Örnek'], CustomerMatcher::splitName('Ayşe Nur Örnek'));
         $this->assertSame(['Seda', null], CustomerMatcher::splitName('Seda'));
     }
+
+    public function test_single_sales_user_gets_new_leads_when_no_rule(): void
+    {
+        $sales = $this->makeSalesUser('Tek Satışçı');
+        $r = $this->service()->ingest($this->data(['externalId' => 'l:77', 'phone' => '5300000077', 'email' => null]));
+        $this->assertSame($sales->id, $r->lead->assigned_to);
+        $this->assertSame(1, $sales->notifications()->count());
+
+        // Geçmiş aktarımda (assign=false) atama yapılmaz
+        $r2 = $this->service()->ingest($this->data(['externalId' => 'l:78', 'phone' => '5300000078', 'email' => null]), null, false, false);
+        $this->assertNull($r2->lead->assigned_to);
+
+        // İkinci satışçı eklenince varsayılan atama durur
+        $this->makeSalesUser('İkinci');
+        $r3 = $this->service()->ingest($this->data(['externalId' => 'l:79', 'phone' => '5300000079', 'email' => null]));
+        $this->assertNull($r3->lead->assigned_to);
+    }
 }
