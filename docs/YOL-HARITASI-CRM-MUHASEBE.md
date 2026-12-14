@@ -226,6 +226,13 @@ Durum dağılımı: new 964, follow_up 393, lost 231, appointment 146, unreachab
 - Metin karşılaştırması Türkçe karakterlere duyarsızdır (görüşüldü = gorusuldu); 7+ harfli tek kelimelerde 1 harflik yazım hatası tolere edilir.
 - Varsayılan olarak geçmiş aktarımda satışçı ataması ve bildirim yapılmaz (`--assign`, `--notify` ile açılır).
 
+### 4.2.1 Canlı aktarım düzeltmeleri (14.12.2026)
+- **Başlık tespiti:** bilinen kolon adlarıyla en çok eşleşen ve veri satırı olmayan satır başlık sayılır. Bir veri satırının sağına yapıştırılmış başlık kalıntısı artık yanlış başlık seçtirmez ve not olarak eklenmez. Priority veya telefon kolonu bulunamazsa rapor uyarır ve aktarım butonu kilitlenir.
+- **Sıfırdan aktarım (`replace`):** projedeki lead'ler silinir, teklifi olanlar korunur, müşteri kartları yeniden kullanılır. Yalnızca Admin yapabilir, gerçek çalıştırmada `SİL` onayı gerekir.
+- **Not öncesi dönem:** Sheet'te not tutulmaya başlanan an otomatik bulunur (canlı veride 30.09.2026). Öncesinde gelip notu olmayan lead'ler "Görüşüldü" olur, `not-oncesi-donem` etiketi ve zaman çizelgesi notu alır. Deneme sayısı ve sonuç uydurulmaz.
+- **Elle eklenen satırlar:** başvuru no'su olmayan ama telefon/e-postası olan satırlar aktarılır. "1" gibi yer tutucular boş sayılır, tarih Sheet'te önceki tarihli satırdan tahmin edilir ("Tahmini tarih" notu). Meta'dan da gelen kişiye birleşir.
+- **Meta test lead'leri** ("<test lead: dummy data…>", test@meta.com) atlanır.
+
 ### 4.3 Lead'i başka projeye aktarma (kullanıcı isteği, 14.12.2026)
 `POST /leads/{lead}/transfer {project_id, note?}` — ör. Zenith reklamından gelip Nest ile ilgilenen müşteri.
 - Lead notları, arama geçmişi ve kampanya bilgisiyle hedef projeye taşınır; müşteri hedef projede eşlenir/oluşturulur. `transferred_from_project_id` kaynak projeyi tutar, zaman çizelgesine "Proje aktarımı" notu düşer.
@@ -260,6 +267,9 @@ Adımlar:
 7. `--full` bayrağı hash kontrolünü atlar; `--dry-run` rapor üretir.
 
 Gecikme: en fazla 10 dakika (ayarlanabilir, 5 dk'ya düşürülebilir). Otomasyonun Sheet'e yazma gecikmesi buna eklenir.
+
+### 5.2.1 Uygulama (14.12.2026)
+`leads:sync-sheet` her 10 dakikada scheduler ile çalışır. Hedef proje, arayüzden "Kayıtlı Google Sheet" ile gerçek aktarım yapılan projedir (`settings: crm.sheet_project_id`, alternatif `CRM_SHEET_PROJECT_ID`). Değişiklik yoksa (SHA-256) hiçbir şey yapılmaz. Uyarı varsa hash kaydedilmez, bir sonraki turda tekrar denenir. Durum `GET /leads/sheet-sync` ile aktarım penceresinde gösterilir. `sheet_sync_runs` tablosu yerine son çalışma `settings` içinde tutulur.
 
 ### 5.3 Ayarlar ekranı (`/settings/integrations`)
 - Sheet URL/ID, sekme (gid), okuyucu tipi, senkron aralığı, hedef proje, varsayılan atama stratejisi.

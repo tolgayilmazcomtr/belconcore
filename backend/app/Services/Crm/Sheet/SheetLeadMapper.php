@@ -20,7 +20,28 @@ class SheetLeadMapper
     public int $outcomeTotal = 0;
     public int $outcomeUnknown = 0;
 
+    public const PRE_NOTES_TAG = 'not-oncesi-donem';
+
+    /** Bu tarihten önce gelip notu olmayan lead'ler "Görüşüldü" sayılır (Sheet'te not tutulmaya başlanmadan önceki dönem) */
+    public ?CarbonInterface $notesStartedAt = null;
+    public int $assumedContacted = 0;
+
     public function __construct(private SheetNoteClassifier $classifier) {}
+
+    /**
+     * Sheet'te not tutulmaya başlanan an: arama sonucu ("High Intent" hariç) veya notu olan en erken başvuru.
+     */
+    public function detectNotesStart(array $parsedLeads): ?CarbonInterface
+    {
+        $first = null;
+        foreach ($parsedLeads as $p) {
+            $hasOutcome = collect($p['outcome_texts'])->contains(fn($t) => !$this->classifier->classify($t)['high_intent'] || $this->classifier->classify($t)['categories']);
+            if (!$hasOutcome && !$p['notes']) continue;
+            try { $d = Carbon::parse($p['fields']['created_time'] ?? '')->utc(); } catch (\Throwable) { continue; }
+            if (!$first || $d->lt($first)) $first = $d;
+        }
+        return $first;
+    }
 
     public function map(array $parsed, int $projectId, string $externalSource = 'sheet'): LeadData
     {
@@ -84,8 +105,36 @@ class SheetLeadMapper
             ];
         }
 
+        if (!empty($parsed['date_estimated']) && $submittedAt) {
+            $notes[] = [
+                'text'        => 'Sheet\'e elle eklenen kayıt (Meta bağlantısı kesikken). Başvuru tarihi Sheet sırasına göre tahmin edildi: '
+                               . $submittedAt->copy()->timezone(config('app.timezone'))->format('d.m.Y H:i') . '.',
+                'type'        => 'system',
+                'subject'     => 'Tahmini tarih',
+                'outcome'     => null,
+                'occurred_at' => $submittedAt->copy(),
+            ];
+        }
+
+        $realNotes = array_filter($notes, fn($n) => ($n['type'] ?? '') !== 'system');
         $status = $this->classifier->top(array_unique($cats));
-        if ($status === null && $notes) $status = 'contacted'; // notu var ama tanınmıyor → temas kurulmuş say
+        if ($status === null && $realNotes) $status = 'contacted'; // notu var ama tanınmıyor → temas kurulmuş say
+
+        // Not tutulmaya başlanmadan önceki dönem: ekip bu lead'lerle görüştü ama Sheet'e yazmadı
+        $tags = [];
+        if (!$realNotes && $this->notesStartedAt && $submittedAt && $submittedAt->lt($this->notesStartedAt)) {
+            $status = 'contacted';
+            $tags[] = self::PRE_NOTES_TAG;
+            $this->assumedContacted++;
+            $notes[] = [
+                'text'        => 'Sheet\'te not tutulmaya başlanmadan önceki dönemde (' . $this->notesStartedAt->copy()->timezone(config('app.timezone'))->format('d.m.Y')
+                               . ' öncesi) gelen lead. Ekip görüştüğü için "Görüşüldü" olarak işaretlendi; görüşme notu yok.',
+                'type'        => 'system',
+                'subject'     => 'Eski dönem kaydı',
+                'outcome'     => null,
+                'occurred_at' => $submittedAt->copy()->addMinute(),
+            ];
+        }
         if ($status === 'lost' && !$lostReason) {
             foreach (array_reverse($notes) as $n) {
                 if ($r = $this->classifier->lostReason($n['text'])) { $lostReason = $r; break; }
@@ -108,7 +157,7 @@ class SheetLeadMapper
         return new LeadData(
             projectId: $projectId,
             externalSource: $externalSource,
-            externalId: $parsed['id'],
+            externalId: !empty($parsed['manual']) ? null : $parsed['id'],
             fullName: $this->cleanName($f['full_name'] ?? null),
             phone: $f['phone'] ?? null,
             email: $f['email'] ?? null,
@@ -131,6 +180,7 @@ class SheetLeadMapper
             contactAttempts: $attempts,
             submittedAt: $submittedAt,
             notes: $notes,
+            tags: $tags,
         );
     }
 

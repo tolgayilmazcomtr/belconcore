@@ -234,4 +234,91 @@ class SheetImportTest extends TestCase
         $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true, 'replace' => true], $this->h())
             ->assertForbidden();
     }
+
+    public function test_leads_before_note_taking_started_are_marked_contacted(): void
+    {
+        // Not tutmaya 07.07.2026'da başlanmış (fixture'daki ilk notlu başvuru); öncesinde notsuz bir lead ekle
+        $csv = $this->csv . "\nl:900000000000007,2026-06-20T10:00:00-05:00,ag:1,Video 1,as:2,Interest,c:3,Lead - 06.07.26,f:4,06.07.26,false,ig,oturum_için,önce_fiyat_ve_ödeme_bilgisi_almak_istiyorum,Eski Dönem,p:+905300000007,,CREATED,,,,,,,,";
+
+        $r = app(SheetImporter::class)->import($csv, $this->project->id);
+        $this->assertSame(1, $r['assumed_contacted']);
+        $this->assertStringStartsWith('2026-07-07', $r['notes_started_at']);
+
+        $old = Lead::withoutGlobalScopes()->where('external_id', '900000000000007')->first();
+        $this->assertSame('contacted', $old->status);
+        $this->assertSame(['not-oncesi-donem'], $old->tags);
+        $this->assertSame(0, $old->contact_attempts, 'Deneme sayısı uydurulmaz');
+        $this->assertTrue(Activity::withoutGlobalScopes()->where('lead_id', $old->id)->where('subject', 'Eski dönem kaydı')->exists());
+
+        // Not tutulmaya başlandıktan sonra gelen notsuz lead Yeni kalır
+        $this->assertSame('new', Lead::withoutGlobalScopes()->where('external_id', '900000000000001')->value('status'));
+
+        // Kural kapatılabilir
+        $r2 = app(SheetImporter::class)->import($csv, $this->project->id, ['dry_run' => true, 'replace' => true, 'assume_contacted_before_notes' => false]);
+        $this->assertSame(0, $r2['assumed_contacted']);
+    }
+
+    public function test_meta_test_leads_are_skipped(): void
+    {
+        $csv = $this->csv . "\nl:900000000000008,2026-12-14T01:25:41-05:00,,,,,,,f:4,06.07.26,true,,<test lead: dummy data>,<test lead: dummy data>,<test lead: dummy data for adı_soyadı>,p:<test lead: dummy data for telefon>,test@meta.com,CREATED,,,,,,,,";
+        $r = app(SheetImporter::class)->import($csv, $this->project->id);
+        $this->assertSame(1, $r['skipped_test_leads']);
+        $this->assertNull(Lead::withoutGlobalScopes()->where('external_id', '900000000000008')->first());
+    }
+
+    public function test_manual_rows_without_lead_id_are_imported_and_merged(): void
+    {
+        $csv = $this->csv
+            // Elle eklenmiş, Meta'dan da gelmiş kişi (Ayşe, 0530 000 00 02) — "1" yer tutucular, not var
+            . "\n,1,1,1,1,1,1,1,1,1,1,1,oturum_için,önce_fiyat_ve_ödeme_bilgisi_almak_istiyorum,Ayşe Deneme,905300000002,ayse@example.com,,eşiyle konuşacak,,,,,,,"
+            // Elle eklenmiş yeni kişi, tarihi yok
+            . "\n,1,1,1,1,1,1,1,1,1,1,1,sadece_bilgi_almak_istiyorum,telefon_ile_bilgi_almak_istiyorum.,Yeni Elle,905300000099,yeni@example.com,,,,,,,,,";
+
+        $r = app(SheetImporter::class)->import($csv, $this->project->id);
+        $this->assertSame(2, $r['manual_rows']);
+
+        $ayse = Lead::withoutGlobalScopes()->where('external_id', '900000000000002')->first();
+        $this->assertContains('eşiyle konuşacak', $this->notesOf($ayse));
+        $this->assertFalse(Activity::withoutGlobalScopes()->where('lead_id', $ayse->id)->where('subject', 'Tahmini tarih')->exists());
+        $this->assertSame(1, Lead::withoutGlobalScopes()->where('phone_normalized', '5300000002')->count());
+
+        $new = Lead::withoutGlobalScopes()->where('phone_normalized', '5300000099')->first();
+        $this->assertNotNull($new);
+        $this->assertNull($new->external_id);
+        $this->assertNull($new->platform, '"1" yer tutucusu platform olarak kaydedilmemeli');
+        $this->assertSame('info', $new->purpose);
+        $this->assertSame('new', $new->status);
+        // Tarih: Sheet'te kendinden önceki tarihli satırdan (fixture'daki son Meta satırı 11.07.2026)
+        $this->assertSame('2026-07-11', $new->submitted_at->format('Y-m-d'));
+        $this->assertTrue(Activity::withoutGlobalScopes()->where('lead_id', $new->id)->where('subject', 'Tahmini tarih')->exists());
+
+        // İkinci çalıştırma tekrar oluşturmaz
+        $r2 = app(SheetImporter::class)->import($csv, $this->project->id);
+        $this->assertSame(0, $r2['leads_created']);
+        $this->assertSame(0, $r2['notes_added']);
+    }
+
+    public function test_scheduled_sync_imports_new_rows_only_after_ui_import_selects_project(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['docs.google.com/*' => \Illuminate\Support\Facades\Http::sequence()
+            ->push($this->csv)->push($this->csv)->push($this->csv . "\nl:900000000000010,2026-12-15T10:00:00-05:00,ag:1,Video 1,as:2,Interest,c:3,Lead - 06.07.26,f:4,06.07.26,false,ig,oturum_için,önce_fiyat_ve_ödeme_bilgisi_almak_istiyorum,Yeni Gelen,p:+905300000010,,CREATED,,,,,,,,")]);
+
+        // Hedef proje yokken senkron kapalı
+        $this->artisan('leads:sync-sheet')->expectsOutputToContain('kapalı')->assertSuccessful();
+
+        // Arayüzden kayıtlı Sheet ile gerçek aktarım → proje senkron hedefi olur
+        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet', 'dry_run' => false], $this->h())->assertOk();
+        $this->getJson('/api/leads/sheet-sync', $this->h())->assertOk()
+            ->assertJsonPath('data.project_id', $this->project->id)->assertJsonPath('data.is_current_project', true);
+        $count = Lead::withoutGlobalScopes()->count();
+
+        // İçerik aynı → hiçbir şey yapılmaz (ilk senkron hash'i kaydeder)
+        $this->artisan('leads:sync-sheet')->assertSuccessful();
+        $this->assertSame($count, Lead::withoutGlobalScopes()->count());
+
+        // Yeni satır geldi → yalnızca o eklenir
+        $this->artisan('leads:sync-sheet')->expectsOutputToContain('Yeni lead: 1')->assertSuccessful();
+        $this->assertSame($count + 1, Lead::withoutGlobalScopes()->count());
+        $this->assertTrue(\App\Models\Setting::get('crm.sheet_last_sync')['ok']);
+    }
 }

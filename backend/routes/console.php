@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 // ── Zamanlanmış görevler (scheduler: supervisord içinde `php artisan schedule:work`) ──
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('queue:prune-batches --hours=48')->daily();
+Schedule::command('leads:sync-sheet')->everyTenMinutes()->withoutOverlapping(30);

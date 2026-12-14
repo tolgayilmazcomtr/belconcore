@@ -46,7 +46,8 @@ class SheetImporter
     }
 
     /**
-     * @param array{dry_run?: bool, assign?: bool, notify?: bool, since?: ?CarbonInterface, user_id?: ?int, replace?: bool} $opt
+     * @param array{dry_run?: bool, assign?: bool, notify?: bool, since?: ?CarbonInterface, user_id?: ?int, replace?: bool,
+     *              assume_contacted_before_notes?: bool, notes_started_at?: ?CarbonInterface} $opt
      *
      * replace: aktarımdan önce projedeki lead'ler silinir (sıfırdan aktarım). Teklifi olan lead'ler
      * silinmez (teklif lead ile birlikte silinirdi); Sheet'teki kayıtlar onlara telefondan eşlenir.
@@ -59,13 +60,23 @@ class SheetImporter
 
         $parser = new SheetLeadParser();
         $parsed = $parser->parse($csv);
+        // Önce Meta kayıtları, sonra elle eklenenler: elle eklenen kişi Meta'dan da geldiyse ona birleşir
+        usort($parsed, fn($a, $b) => (int) !empty($a['manual']) <=> (int) !empty($b['manual']));
         $mapper = new SheetLeadMapper($this->classifier);
+        // Varsayılan: not tutmanın başladığı an Sheet'ten otomatik bulunur. false ile kapatılır, tarih ile elle verilir.
+        $assume = $opt['assume_contacted_before_notes'] ?? true;
+        if ($assume) {
+            $mapper->notesStartedAt = $opt['notes_started_at'] ?? $mapper->detectNotesStart($parsed);
+        }
 
         $report = [
             'dry_run'           => $dryRun,
             'rows'              => $parser->dataRows,
             'unique_leads'      => count($parsed),
             'duplicate_rows'    => $parser->dataRows - count($parsed),
+            'skipped_test_leads'=> $parser->skippedTestLeads,
+            'manual_rows'       => count(array_filter($parsed, fn($p) => !empty($p['manual']))),
+            'estimated_dates'   => count(array_filter($parsed, fn($p) => !empty($p['date_estimated']))),
             'processed'         => 0,
             'skipped_by_since'  => 0,
             'leads_created'     => 0,
@@ -87,6 +98,8 @@ class SheetImporter
             'deleted_leads'     => 0,
             'kept_with_offers'  => 0,
             'warnings'          => [],
+            'notes_started_at'  => null,
+            'assumed_contacted' => 0,
             'columns'           => [
                 'lead_id' => $parser->headers[$parser->leadIdColumn] ?? '',
                 'notes'   => array_map(fn($c) => $parser->headers[$c] ?: "#{$c}", $parser->noteColumns),
@@ -120,6 +133,10 @@ class SheetImporter
 
             foreach ($parsed as $p) {
                 $data = $mapper->map($p, $projectId, 'sheet');
+                if (!empty($p['manual']) && $this->ingest->findExisting($data)[0]) {
+                    // Zaten var olan kişiye birleşecek: tahmini tarih notu gereksiz
+                    $data->notes = array_values(array_filter($data->notes, fn($n) => ($n['subject'] ?? '') !== 'Tahmini tarih'));
+                }
 
                 if ($since && $data->submittedAt && $data->submittedAt->lt($since)) {
                     $report['skipped_by_since']++;
@@ -165,6 +182,8 @@ class SheetImporter
         $report['texts_total'] = $mapper->textsTotal;
         $report['texts_unknown'] = $mapper->textsUnknown;
         $report['status_counts'] = array_count_values($finalStatus);
+        $report['notes_started_at'] = $mapper->notesStartedAt?->toIso8601String();
+        $report['assumed_contacted'] = $mapper->assumedContacted;
         ksort($report['status_counts']);
 
         return $report;

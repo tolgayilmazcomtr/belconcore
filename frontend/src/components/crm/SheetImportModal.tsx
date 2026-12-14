@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -32,9 +32,24 @@ interface Report {
     deleted_leads: number;
     kept_with_offers: number;
     warnings: string[];
+    notes_started_at: string | null;
+    assumed_contacted: number;
+    manual_rows: number;
+    estimated_dates: number;
+    skipped_test_leads: number;
 }
 
 type Source = { kind: 'sheet' } | { kind: 'csv'; name: string; csv: string };
+
+interface SyncStatus {
+    configured: boolean;
+    project_id: number | null;
+    project_name: string | null;
+    is_current_project: boolean;
+    last_check: string | null;
+    last_sync: { at: string; ok: boolean; leads_created?: number; notes_added?: number; error?: string } | null;
+    interval_minutes: number;
+}
 
 /**
  * Meta Lead Ads → Google Sheet aktarımı (Faz 2). Önce deneme raporu, sonra onayla gerçek aktarım.
@@ -48,6 +63,12 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
     const [done, setDone] = useState<Report | null>(null);
     const [replace, setReplace] = useState(false);
     const [confirmText, setConfirmText] = useState('');
+    const [sync, setSync] = useState<SyncStatus | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        api.get('/leads/sheet-sync').then(r => setSync(r.data.data)).catch(() => setSync(null));
+    }, [open, done]);
     const fileRef = useRef<HTMLInputElement>(null);
 
     const reset = () => {
@@ -108,12 +129,29 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                     </DialogDescription>
                 </DialogHeader>
 
+                {sync && (
+                    <div className={`rounded-lg border px-3 py-2 text-xs ${sync.project_id ? (sync.last_sync && !sync.last_sync.ok ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800') : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
+                        {!sync.configured ? (
+                            <>Otomatik senkron kapalı: sunucuda CRM_SHEET_ID tanımlı değil.</>
+                        ) : sync.project_id ? (
+                            <>
+                                <b>Otomatik senkron açık:</b> yeni lead&apos;ler ve notlar her {sync.interval_minutes} dakikada <b>{sync.project_name}</b> projesine aktarılır.
+                                {sync.last_check && <> Son kontrol: {new Date(sync.last_check).toLocaleString('tr-TR')}.</>}
+                                {sync.last_sync?.ok && <> Son aktarım: {sync.last_sync.leads_created} yeni lead, {sync.last_sync.notes_added} not.</>}
+                                {sync.last_sync && !sync.last_sync.ok && <> Son deneme hatalı: {sync.last_sync.error}</>}
+                            </>
+                        ) : (
+                            <>Otomatik senkron henüz başlamadı. &quot;Kayıtlı Google Sheet&quot; ile gerçek aktarımı yaptığınız proje, her {sync.interval_minutes} dakikada otomatik güncellenecek proje olur.</>
+                        )}
+                    </div>
+                )}
+
                 {!done && (
                     <div className="grid grid-cols-2 gap-3">
                         <button type="button" onClick={() => { setSource({ kind: 'sheet' }); setPreview(null); }}
                             className={`text-left p-3 rounded-lg border ${source.kind === 'sheet' ? 'border-primary ring-1 ring-primary bg-primary/5' : 'border-slate-200'}`}>
                             <div className="flex items-center gap-2 font-medium text-sm"><SheetIcon className="w-4 h-4 text-emerald-600" /> Kayıtlı Google Sheet</div>
-                            <p className="text-xs text-slate-500 mt-1">Zenith-Leads 2026 sayfası doğrudan okunur.</p>
+                            <p className="text-xs text-slate-500 mt-1">Sunucuda tanımlı Sheet doğrudan okunur.</p>
                         </button>
                         <button type="button" onClick={() => fileRef.current?.click()}
                             className={`text-left p-3 rounded-lg border ${source.kind === 'csv' ? 'border-primary ring-1 ring-primary bg-primary/5' : 'border-slate-200'}`}>
@@ -172,6 +210,15 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                             Eşleşen müşteri {r.customers_matched}, yeni müşteri {r.customers_created}.
                             Tanınmayan arama sonucu {pct(r.outcome_unknown_ratio)}, tüm notlarda {pct(r.unknown_ratio)}.
                         </p>
+                        {(r.assumed_contacted > 0 || r.manual_rows > 0 || r.skipped_test_leads > 0) && (
+                            <ul className="text-xs text-slate-600 list-disc pl-4 space-y-0.5">
+                                {r.assumed_contacted > 0 && r.notes_started_at && (
+                                    <li>Not tutulmaya başlanan tarih {new Date(r.notes_started_at).toLocaleDateString('tr-TR')}: öncesinde gelip notu olmayan <b>{r.assumed_contacted}</b> lead &quot;Görüşüldü&quot; olarak işaretlenir.</li>
+                                )}
+                                {r.manual_rows > 0 && <li>Elle eklenmiş (başvuru no&apos;suz) <b>{r.manual_rows}</b> satır telefonla eşleştirilir; {r.estimated_dates} tanesinin tarihi Sheet sırasından tahmin edilir.</li>}
+                                {r.skipped_test_leads > 0 && <li>{r.skipped_test_leads} Meta test lead&apos;i atlanır.</li>}
+                            </ul>
+                        )}
                         <div className="flex flex-wrap gap-1">
                             {Object.entries(r.status_counts).map(([s, n]) => (
                                 <span key={s} className={`text-[11px] px-2 py-0.5 rounded ${statusDef(s).badge}`}>{statusDef(s).label}: {n}</span>

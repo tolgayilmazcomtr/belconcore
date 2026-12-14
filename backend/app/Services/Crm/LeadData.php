@@ -38,5 +38,6 @@ class LeadData
         public int $contactAttempts = 0,
         public ?CarbonInterface $submittedAt = null,
         public array $notes = [],
+        public array $tags = [],
     ) {}
 }

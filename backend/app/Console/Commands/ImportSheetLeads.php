@@ -26,6 +26,8 @@ class ImportSheetLeads extends Command
         {--assign : Yeni lead\'lere lead kaynağı kuralıyla satışçı ata}
         {--notify : Atanan satışçıya bildirim gönder}
         {--replace : Önce projedeki lead\'leri sil (teklifi olanlar hariç), sonra sıfırdan aktar}
+        {--notes-from= : Not tutulmaya başlanan tarih (Y-m-d). Verilmezse Sheet\'ten otomatik bulunur}
+        {--no-assume-contacted : Not öncesi dönemdeki notsuz lead\'leri "Görüşüldü" sayma}
         {--dry-run : Hiçbir şey yazmadan rapor üret}
         {--force : Onay sormadan çalıştır}';
 
@@ -61,6 +63,8 @@ class ImportSheetLeads extends Command
             'assign'  => (bool) $this->option('assign'),
             'notify'  => (bool) $this->option('notify'),
             'replace' => (bool) $this->option('replace'),
+            'assume_contacted_before_notes' => !$this->option('no-assume-contacted'),
+            'notes_started_at' => $this->option('notes-from') ? Carbon::parse($this->option('notes-from'))->startOfDay()->utc() : null,
             'user_id' => null,
             'since'   => $this->option('since') ? Carbon::parse($this->option('since'))->startOfDay() : null,
         ]);
@@ -80,7 +84,11 @@ class ImportSheetLeads extends Command
         $this->info($r['dry_run'] ? '── DENEME ÇALIŞTIRMASI (hiçbir şey kaydedilmedi) ──' : '── AKTARIM TAMAMLANDI ──');
         $this->table(['Ölçüm', 'Değer'], [
             ['Silinen mevcut lead (sıfırdan aktarım)', $r['deleted_leads'] . ($r['kept_with_offers'] ? " (teklifli {$r['kept_with_offers']} korundu)" : '')],
+            ['Not tutmanın başladığı an', $r['notes_started_at'] ?? '—'],
+            ['Bu tarihten önce notsuz → Görüşüldü', $r['assumed_contacted']],
             ['Sheet satırı', $r['rows']],
+            ['Elle eklenmiş (başvuru no\'suz) kayıt / tahmini tarih', $r['manual_rows'] . ' / ' . $r['estimated_dates']],
+            ['Atlanan Meta test lead\'i', $r['skipped_test_leads']],
             ['Benzersiz lead', $r['unique_leads']],
             ['Birleştirilen mükerrer satır', $r['duplicate_rows']],
             ['Yeni lead', $r['leads_created']],

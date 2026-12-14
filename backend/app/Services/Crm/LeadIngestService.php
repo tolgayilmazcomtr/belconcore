@@ -123,6 +123,7 @@ class LeadIngestService
             'lost_reason'        => $d->lostReason,
             'contact_attempts'   => $d->contactAttempts,
             'submitted_at'       => $d->submittedAt ?? now(),
+            'tags'               => $d->tags ?: null,
         ]);
 
         if ($lead->status !== 'new') {
@@ -196,6 +197,11 @@ class LeadIngestService
         if (!$lead->external_id && $d->externalId) {
             $lead->external_source = $d->externalSource;
             $lead->external_id = $d->externalId;
+        }
+
+        if ($d->tags) {
+            $merged = array_values(array_unique(array_merge($lead->tags ?? [], $d->tags)));
+            if ($merged !== ($lead->tags ?? [])) $lead->tags = $merged;
         }
 
         if ($d->priority === 'high' && $lead->priority !== 'high') {

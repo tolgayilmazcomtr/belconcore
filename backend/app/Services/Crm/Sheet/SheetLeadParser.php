@@ -44,6 +44,8 @@ class SheetLeadParser
     public array $answerColumns = [];
     public array $headers = [];
     public int $dataRows = 0;
+    /** Meta'nın test lead'leri ("<test lead: dummy data…>", test@meta.com) atlanır */
+    public int $skippedTestLeads = 0;
 
     public function parse(string $csv): array
     {
@@ -58,25 +60,50 @@ class SheetLeadParser
 
         $leads = [];
         $order = [];
+        $lastCreated = null; // tarihsiz (elle eklenmiş) satırlar için sıradaki önceki tarih
         foreach ($rows as $i => $r) {
             if ($i === $headerIndex) continue;
             $id = trim((string) ($r[$this->leadIdColumn] ?? ''));
-            if (!str_starts_with($id, 'l:')) continue;
+            $manual = false;
+            if (!str_starts_with($id, 'l:')) {
+                // Başvuru no'su olmayan ama telefon/e-postası olan satır: Meta bağlantısı kesikken elle eklenmiş kayıt
+                $manualKey = $this->manualKey($r);
+                if ($manualKey === null) continue;
+                $manual = true;
+            }
+            if ($this->isMetaTestLead($r)) { $this->skippedTestLeads++; continue; }
             $this->dataRows++;
-            $key = substr($id, 2);
+            $key = $manual ? $manualKey : substr($id, 2);
 
             if (!isset($leads[$key])) {
-                $leads[$key] = ['id' => $key, 'fields' => [], 'answers' => [], 'outcome_texts' => [], 'notes' => [], 'row_numbers' => []];
+                $leads[$key] = ['id' => $key, 'manual' => $manual, 'date_estimated' => false, 'fields' => [], 'answers' => [], 'outcome_texts' => [], 'notes' => [], 'row_numbers' => []];
                 $order[] = $key;
             }
             $lead = &$leads[$key];
             $lead['row_numbers'][] = $i + 1;
+
+            $ct = isset($this->columns['created_time']) ? trim((string) ($r[$this->columns['created_time']] ?? '')) : '';
+            if ($this->isPlaceholder($ct)) $ct = '';
+            if ($ct !== '') {
+                $lastCreated = $ct;
+            } elseif (empty($lead['fields']['created_time']) && $lastCreated) {
+                // Tarih yok: Sheet'te kendinden önceki tarihli satırın tarihi tahmin olarak kullanılır
+                $lead['fields']['created_time'] = $lastCreated;
+                $lead['date_estimated'] = true;
+            }
 
             // Alanlar: boş olmayan ilk değer korunur, eksikler sonraki satırlardan tamamlanır
             foreach ($this->columns as $field => $col) {
                 if ($field === 'outcome') continue;
                 $v = trim((string) ($r[$col] ?? ''));
                 if ($this->isMetaError($v)) $v = ''; // yetki hatası metni yerine sonraki satırdaki gerçek değer kullanılsın
+                if (!in_array($field, ['full_name', 'phone', 'email'], true) && $this->isPlaceholder($v)) $v = '';
+                if ($field === 'created_time' && $v !== '' && $lead['date_estimated']) {
+                    // Gerçek tarih sonraki bir satırda geldiyse tahmini tarihi değiştir
+                    $lead['fields']['created_time'] = $v;
+                    $lead['date_estimated'] = false;
+                    continue;
+                }
                 if ($v !== '' && empty($lead['fields'][$field])) $lead['fields'][$field] = $v;
             }
             foreach ($this->answerColumns as $col) {
@@ -150,6 +177,35 @@ class SheetLeadParser
             if (in_array($col, $known, true) || $h === '') continue;
             $this->answerColumns[] = $col;
         }
+    }
+
+    /** Elle eklenen satırlarda boş kolonlara yazılan yer tutucular ("1", "-", "x") */
+    private function isPlaceholder(string $v): bool
+    {
+        return in_array(mb_strtolower(trim($v)), ['1', '-', 'x', '0', 'null'], true);
+    }
+
+    /** Başvuru no'su olmayan satır için kalıcı anahtar: normalize telefon, yoksa e-posta */
+    private function manualKey(array $r): ?string
+    {
+        $phone = isset($this->columns['phone']) ? trim((string) ($r[$this->columns['phone']] ?? '')) : '';
+        if ($phone !== '' && !$this->isPlaceholder($phone) && !in_array(mb_strtolower($phone), $this->headerVocab(), true)) {
+            $n = \App\Services\Crm\PhoneNormalizer::normalize($phone);
+            if ($n) return 'manual:' . $n;
+        }
+        $email = isset($this->columns['email']) ? mb_strtolower(trim((string) ($r[$this->columns['email']] ?? ''))) : '';
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) return 'manual:' . $email;
+        return null;
+    }
+
+    private function isMetaTestLead(array $r): bool
+    {
+        foreach (['full_name', 'phone', 'email'] as $f) {
+            if (!isset($this->columns[$f])) continue;
+            $v = mb_strtolower(trim((string) ($r[$this->columns[$f]] ?? '')));
+            if (str_contains($v, 'test lead') || str_contains($v, 'dummy data') || $v === 'test@meta.com') return true;
+        }
+        return false;
     }
 
     private ?array $vocab = null;

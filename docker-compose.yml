@@ -35,6 +35,7 @@ services:
       # Meta lead'lerinin tutulduğu Google Sheet kimliği (kişisel veri içerir, depoya yazılmaz)
       - CRM_SHEET_ID=${CRM_SHEET_ID:-}
       - CRM_SHEET_GID=${CRM_SHEET_GID:-0}
+      - CRM_SHEET_PROJECT_ID=${CRM_SHEET_PROJECT_ID:-}
     volumes:
       - storage_data:/var/www/html/storage
     depends_on:

@@ -529,6 +529,8 @@ class LeadController extends Controller
             'assign'  => 'nullable|boolean',
             'replace' => 'nullable|boolean',
             'confirm' => 'nullable|string',
+            'assume_contacted_before_notes' => 'nullable|boolean',
+            'notes_started_at' => 'nullable|date',
         ]);
 
         $replace = (bool) ($data['replace'] ?? false);
@@ -556,9 +558,17 @@ class LeadController extends Controller
                 'assign'  => (bool) ($data['assign'] ?? false),
                 'replace' => $replace,
                 'user_id' => $u->id,
+                'assume_contacted_before_notes' => (bool) ($data['assume_contacted_before_notes'] ?? true),
+                'notes_started_at' => !empty($data['notes_started_at']) ? \Carbon\Carbon::parse($data['notes_started_at'])->startOfDay()->utc() : null,
             ]);
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        // Kayıtlı Sheet ile gerçek aktarım yapılan proje otomatik senkronun hedefi olur
+        if (!$dryRun && $data['source'] === 'sheet' && empty($data['sheet'])) {
+            \App\Models\Setting::put('crm.sheet_project_id', (int) $this->projectId($request));
+            \App\Models\Setting::put('crm.sheet_last_hash', null);
         }
 
         // Yanıtı makul boyutta tut
@@ -567,6 +577,23 @@ class LeadController extends Controller
         $report['unknown_texts'] = array_slice($report['unknown_texts'], 0, 30, true);
 
         return response()->json(['data' => $report]);
+    }
+
+    /**
+     * Otomatik Sheet senkronunun durumu (aktarım penceresinde gösterilir).
+     */
+    public function sheetSyncStatus(Request $request)
+    {
+        $projectId = \App\Models\Setting::get('crm.sheet_project_id') ?? config('crm.sheet_project_id');
+        return response()->json(['data' => [
+            'configured'         => (bool) config('crm.sheet_id'),
+            'project_id'         => $projectId ? (int) $projectId : null,
+            'project_name'       => $projectId ? \App\Models\Project::find($projectId)?->name : null,
+            'is_current_project' => $projectId && (int) $projectId === (int) $this->projectId($request),
+            'last_check'         => \App\Models\Setting::get('crm.sheet_last_check'),
+            'last_sync'          => \App\Models\Setting::get('crm.sheet_last_sync'),
+            'interval_minutes'   => 10,
+        ]]);
     }
 
     /**

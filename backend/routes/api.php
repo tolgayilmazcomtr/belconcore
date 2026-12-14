@@ -87,6 +87,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('leads/bulk', [LeadController::class, 'bulk']);
         Route::post('leads/import', [LeadController::class, 'import']);
         Route::post('leads/import-sheet', [LeadController::class, 'importSheet']);
+        Route::get('leads/sheet-sync', [LeadController::class, 'sheetSyncStatus']);
         Route::put('leads/{lead}/status', [LeadController::class, 'updateStatus']);
         Route::post('leads/{lead}/log-call', [LeadController::class, 'logCall']);
         Route::get('leads/{lead}/timeline', [LeadController::class, 'timeline']);
