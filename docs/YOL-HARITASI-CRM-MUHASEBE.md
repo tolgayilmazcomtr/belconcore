@@ -446,6 +446,17 @@ Verilen tarih itibarıyla:
 - **Hesap özeti:** tüm carilerin borç/alacak/bakiye/vadesi geçmiş listesi, taraf/tür/etiket filtresi, CSV.
 - **Güvenlik düzeltmesi:** fatura uç noktaları artık proje erişimini denetler.
 
+## 8c. Faz 8 — Sözleşme modülü (uygulandı, Aralık 2026)
+
+- **Şablonlar** (`contract_templates`, tüm projelerde ortak veya projeye özel): zengin metin + `{{grup.alan}}` yer tutucuları + şablona özel alanlar (`{{alan.anahtar}}`). Sistem şablonları `resources/contract-templates/` altındadır ve `contracts:sync-templates` ile eklenir; kullanıcı düzenlemediği sürece deploy'da güncellenir, düzenlenmişse dokunulmaz ("varsayılana döndür" ile yenilenir).
+- **Sistem şablonları:** daire satış (peşinat + taksit), daire satış (taşeron alacağının temliki / barter), kat karşılığı anahtar teslim (mahal listesi ekli), taşeron (nakit + daire karşılığı), kaba inşaat taşeron, malzeme alım. Kullanıcının mevcut sözleşmeleri temel alındı; kişi adları ve kimlik numaraları depoya yazılmadı.
+- **Hukuki güçlendirmeler:** tüketiciye konut satışında 14 gün cayma, alıcı feshinde tazminat üst sınırı %2, 36 ay teslim sınırı, noterde düzenleme şeklinde satış vaadine dönüştürme yükümlülüğü, tüketici hakem heyeti/mahkemesi yetkisi. Taşeron şablonunda hakediş teminat kesintisi, İSG rücu, ücret/SGK mahsubu. Eski taşeron metnindeki "faturanın bir kısmı belgesiz" hükmü vergi riski nedeniyle alınmadı. **Şablonların avukat tarafından gözden geçirilmesi önerilir.**
+- **Sihirbaz:** müşteri/cari/arsa sahipleri, daire seçimi, ödeme planı üretici, barter daireleri, dağıtım listesi; canlı A4 önizleme ve eksik bilgi listesi. Kayıtta metin sabitlenir (`contracts.body`), değişkenler `contracts.variables`'ta saklanır; elle düzenleme ve yeniden oluşturma revizyon bırakır (`contract_revisions`).
+- **Yan etkiler:** ödeme planı → sözleşme taksitleri (ödenmiş/faturalanmış taksitlere dokunulmaz). Satış sözleşmesi taslakta daireyi rezerve, imzalanınca satıldı + müşteriye bağlar, iptalde serbest bırakır. Taşeron barter daireleri imzada rezerve, kat karşılığında arsa sahibi daireleri satışa kapatılır.
+- **Çıktı:** PDF (sayfa no, paraf alanı, taslak filigranı) ve Word (.doc, HTML tabanlı; Word/LibreOffice/Google Dokümanlar'da açılır).
+- Firma ve proje bilgileri (yetki belge no, ada/parsel, ruhsat, teslim tarihi, mahkeme) proje bazlı `contract_settings` ayarındadır.
+- Güvenlik: sözleşme uç noktaları artık aktif projeyi denetler (önceden başka projenin sözleşmesi id ile açılabiliyordu).
+
 ## 9. Kesişen işler
 - [ ] Excel export altyapısı (`openspout/openspout` veya `maatwebsite/excel`) + PDF şablonları (dompdf mevcut) — tüm raporlarda ortak `ExportButton`.
 - [ ] Rol/izinler: `module.partners`, ayrıca aksiyon izinleri `leads.assign`, `leads.bulk`, `leads.delete`, `accounting.approve`, `accounting.lock_period`.

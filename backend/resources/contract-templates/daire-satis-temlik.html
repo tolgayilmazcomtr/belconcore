@@ -1,0 +1,66 @@
+<h1>{{proje.ad}}<br>GAYRİMENKUL SATIŞ SÖZLEŞMESİ<br><small>(Temlik ve Mahsup Yoluyla)</small></h1>
+<p style="text-align: right">Sözleşme No: <b>{{sozlesme.no}}</b> &nbsp; Tarih: <b>{{sozlesme.tarih}}</b></p>
+
+<h2>1. SÖZLEŞMENİN TARAFLARI</h2>
+<table class="t">
+<thead><tr><th style="width: 50%">SATICI</th><th>ALICI</th></tr></thead>
+<tbody><tr>
+<td>Ticaret unvanı: <b>{{firma.unvan}}</b><br>Yapı müteahhitliği yetki belge no: {{firma.yetki_belge_no}}<br>Adres: {{firma.adres}}<br>Vergi dairesi / no: {{firma.vergi_dairesi}} / {{firma.vergi_no}}<br>Telefon: {{firma.telefon}}<br>Yetkili: {{firma.yetkili}}</td>
+<td>Ad soyad / unvan: <b>{{alici.ad_soyad}}</b><br>T.C. kimlik no: {{alici.tc_no}}<br>Adres: {{alici.adres}}<br>Telefon: {{alici.telefon}}<br>E-posta: {{alici.eposta}}</td>
+</tr></tbody>
+</table>
+<p>Bu sözleşmede Satıcı ve Alıcı birlikte “Taraflar” olarak anılacaktır. Yukarıdaki adresler kanuni tebligat adresidir.</p>
+
+<h2>2. SÖZLEŞMENİN KONUSU</h2>
+<p>İşbu sözleşmenin konusu; Satıcı tarafından {{proje.konum}}, {{proje.ada_parsel}} üzerinde inşa edilen, {{proje.tanim}} niteliğindeki <b>{{proje.ad}}</b> projesinde yer alan aşağıdaki bağımsız bölümün, bedeli Madde 5'te açıklanan temlik ve mahsup yoluyla karşılanmak üzere Alıcı'ya satışıdır.</p>
+
+<h2>3. SATIŞI YAPILAN BAĞIMSIZ BÖLÜM</h2>
+<table class="t"><tbody>
+<tr><th style="width: 30%">Satış kodu</th><td>{{daire.kod}}</td><th style="width: 20%">Blok</th><td>{{daire.blok}}</td></tr>
+<tr><th>Kat</th><td>{{daire.kat}}</td><th>Daire no</th><td>{{daire.no}}</td></tr>
+<tr><th>Tipi</th><td>{{daire.tip}}</td><th>Cephe</th><td>{{daire.cephe}}</td></tr>
+<tr><th>Brüt alan</th><td>{{daire.brut_m2}} m²</td><th>Net alan</th><td>{{daire.net_m2}} m²</td></tr>
+</tbody></table>
+
+<h2>4. SATIŞ BEDELİ</h2>
+<p>4.1. Satış bedeli KDV dahil <b>{{sozlesme.bedel}}</b> (<b>{{sozlesme.bedel_yazi}}</b>)'dır.</p>
+<p>4.2. Taraflar, satış bedelinin nakden ödenmeyeceğini; bedelin tamamının Madde 5'teki temlik ve mahsup yoluyla karşılanacağını kabul eder. Bu nedenle bu sözleşmede kapora, peşinat ve taksit hükümleri uygulanmaz.</p>
+
+<h2>5. TEMLİK VE MAHSUP</h2>
+<p>5.1. Satıcı ile <b>{{alan.temlik_eden}}</b> arasında {{alan.asil_sozlesme_tarihi}} tarihinde imzalanan “{{alan.asil_sozlesme_adi}}” (bundan sonra “Asıl Sözleşme”) uyarınca, Asıl Sözleşme bedelinin bir kısmı bağımsız bölüm devri yoluyla ödenecektir.</p>
+<p>5.2. {{alan.temlik_eden}}, Asıl Sözleşme'den doğan bağımsız bölüm alacağının, işbu sözleşmeye konu bağımsız bölüme isabet eden {{sozlesme.bedel}} tutarındaki kısmını, Satıcı'nın yazılı muvafakati ile Alıcı'ya temlik etmiştir. Temlik eden, işbu sözleşmeyi temliki kabul ettiğini beyan etmek üzere imzalar.</p>
+<p>5.3. Alıcı, Türk Borçlar Kanunu m.183 ve devamı hükümleri gereğince temellük ettiği hakkın temlik edenin hakkından daha geniş olmadığını; Satıcı'nın Asıl Sözleşme'den doğan tüm def'i, itiraz, mahsup, kesinti, gecikme cezası ve takas haklarını kendisine karşı da ileri sürebileceğini kabul eder.</p>
+<p>5.4. Asıl Sözleşme'nin temlik eden tarafından ifa edilmemesi, eksik ifa edilmesi veya feshedilmesi halinde; bağımsız bölümün devri, temlik edenin Asıl Sözleşme'deki edimlerini tamamladığı oranda yapılır. Eksik kalan kısım, Alıcı tarafından nakden ödenmedikçe tapu devri ve teslim yapılmaz.</p>
+<p>5.5. Alıcı, Asıl Sözleşme'nin ve eklerinin bir suretini incelediğini, hükümlerini bildiğini ve işbu sözleşmenin bu hükümlere bağlı olduğunu kabul eder.</p>
+
+<h2>6. TAPU DEVRİ</h2>
+<p>6.1. Kat irtifakı tapusu kaba inşaatın tamamlanmasını ve Madde 5'teki mahsubun kesinleşmesini takiben devredilir. Kat mülkiyeti tapusu, varsa Alıcı'nın tüm borçları ödendikten sonra verilir.</p>
+<p>6.2. Tapu devri {{proje.tapu_mudurlugu}} nezdinde yapılır. Taraflar, sözleşmenin noterde düzenleme şeklinde satış vaadi sözleşmesine dönüştürülmesine yazılı talep halinde katılmayı kabul eder.</p>
+
+<h2>7. TESLİM TARİHİ</h2>
+<p>Bağımsız bölümün anahtar teslim tarihi <b>{{proje.teslim_tarihi}}</b>'dir. Doğal afet, savaş, salgın, resmi makam kararı gibi zorunlu durumlarda teslim süresi 6 ay uzayabilir. Teslim, yapı kullanma izin belgesinin alınmasından sonra tutanakla yapılır; yazılı davete rağmen 15 gün içinde teslim alınmazsa bağımsız bölüm teslim edilmiş sayılır.</p>
+
+<h2>8. ORTAK ALANLAR VE ÖZELLİKLER</h2>
+<p>Alıcı, otopark, peyzaj, çocuk oyun alanı ve site içi yollar gibi ortak alanlardan yönetim planına göre yararlanır. Bağımsız bölümde birinci sınıf işçilik ve standartlara uygun malzeme kullanılır; malzeme seçimleri Satıcı'nın diğer satış sözleşmelerindeki marka listesine uygun yapılır.</p>
+
+<h2>9. VERGİ VE MASRAFLAR</h2>
+<p>Tapu harcının alıcıya düşen kısmı, noter masrafları, elektrik, su ve doğalgaz abonelikleri, kombi ve montajı ile mülkiyete ilişkin belediye ve su idaresi harçları Alıcı'ya aittir. Satıcı yalnızca ruhsat, iskan ve kat mülkiyeti süreçlerinin masraflarından sorumludur.</p>
+
+<h2>10. TESLİM GECİKMESİ</h2>
+<p>Satıcı, bağımsız bölümü Madde 7'deki süre ve uzatmalar dışında teslim edemezse, gecikilen her tam ay için Alıcı'ya emsal aylık kira bedeli tutarında gecikme tazminatı öder. Gecikmenin Asıl Sözleşme'nin temlik eden tarafından ifa edilmemesinden kaynaklanması halinde bu tazminat işlemez.</p>
+
+<h2>11. SÖZLEŞMENİN DEVRİ VE İLAN YASAĞI</h2>
+<p>Alıcı, Satıcı'nın yazılı muvafakati olmadan sözleşmeyi devredemez. Tapu devri tamamlanıncaya kadar bağımsız bölüm için proje alanında tabela asılması, emlak danışmanlarına yetki verilmesi veya dijital platformlarda satış ilanı yayımlanması yasaktır.</p>
+
+<h2>12. FESİH</h2>
+<p>12.1. Asıl Sözleşme'nin temlik edenin kusuruyla feshedilmesi halinde Satıcı, işbu sözleşmeyi feshedebilir veya devri Madde 5.4'e göre kısmen yapabilir. Alıcı'nın bu nedenle uğrayacağı zarardan Satıcı sorumlu değildir; Alıcı'nın talepleri temlik edene karşıdır.</p>
+<p>12.2. Satıcı'nın kusuru nedeniyle fesih halinde, temlik yoluyla mahsup edilen tutar TÜFE oranında güncellenerek 60 gün içinde Alıcı'ya ödenir.</p>
+<p>12.3. Mücbir sebep nedeniyle fesih halinde taraflar birbirinden tazminat talep edemez; mahsup edilen tutar 60 gün içinde iade edilir.</p>
+
+<h2>13. YETKİLİ MAHKEME</h2>
+<p>İşbu sözleşmeden doğacak uyuşmazlıklarda {{proje.mahkeme}} Mahkemeleri ve İcra Daireleri yetkilidir. Alıcı'nın tüketici sıfatı bulunması halinde kanundan doğan hakları saklıdır.</p>
+
+<h2>14. YÜRÜRLÜK</h2>
+<p>İşbu sözleşme {{sozlesme.tarih}} tarihinde 14 madde ve {{sozlesme.nusha}} nüsha olarak düzenlenmiş ve taraflarca imzalanarak yürürlüğe girmiştir.</p>
+{{imza.alani}}
+<table style="width: 100%; margin-top: 10px"><tbody><tr><td style="text-align: center; padding: 8px"><b>TEMLİK EDEN (Temliki kabul ve beyan eder)</b><br>{{alan.temlik_eden}}<br><br><br><br><span style="font-size: 9px; color: #64748b">Ad soyad / kaşe ve imza</span></td></tr></tbody></table>

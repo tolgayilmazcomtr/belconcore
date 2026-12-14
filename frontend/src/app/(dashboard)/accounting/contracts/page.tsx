@@ -14,7 +14,7 @@ import {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type ContractType = 'customer_sale' | 'contractor' | 'supplier' | 'other';
+type ContractType = 'customer_sale' | 'land_share' | 'contractor' | 'supplier' | 'other';
 type ContractStatus = 'draft' | 'active' | 'completed' | 'cancelled';
 type PaymentType = 'cash' | 'bank' | 'check' | 'apartment' | 'other';
 type InstallmentStatus = 'pending' | 'paid' | 'overdue' | 'cancelled';
@@ -65,6 +65,7 @@ interface AccountingAccount {
 
 const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
   customer_sale: 'Müşteri Satış',
+  land_share: 'Kat Karşılığı',
   contractor: 'Yüklenici',
   supplier: 'Tedarikçi',
   other: 'Diğer',
@@ -845,6 +846,9 @@ function DetailPanel({ contract, accounts, onEdit, onDeleted, onRefresh, onBack 
                 <option key={s} value={s}>{CONTRACT_STATUS_LABELS[s]}</option>
               ))}
             </select>
+            <a href={`/contracts/${contract.id}`} className="px-2 py-1 text-xs text-blue-700 border border-blue-200 rounded hover:bg-blue-50 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5" /> Sözleşme metni
+            </a>
             <button onClick={onEdit} className="p-1.5 text-slate-400 hover:text-slate-700 border border-slate-200 rounded hover:bg-slate-50">
               <Edit2 className="w-3.5 h-3.5" />
             </button>
@@ -1134,7 +1138,12 @@ export default function ContractsPage() {
       const res = await api.get(`/contracts?project_id=${projectId}`);
       const data: Contract[] = Array.isArray(res.data) ? res.data : (res.data?.data ?? []);
       setContracts(data);
-      if (selectedId === null && data.length > 0) setSelectedId(data[0].id);
+      if (selectedId === null && data.length > 0) {
+        // /accounting/contracts?id=… ile gelindiyse o sözleşmeyi aç
+        const want = Number(new URLSearchParams(window.location.search).get('id'));
+        setSelectedId(data.some(c => c.id === want) ? want : data[0].id);
+        if (want) setShowDetail(true);
+      }
     } catch {
       toast.error('Sözleşmeler yüklenemedi');
     } finally {

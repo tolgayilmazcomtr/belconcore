@@ -1,0 +1,44 @@
+<h1>MALZEME ALIM VE TESLİMAT SÖZLEŞMESİ<br><small>{{alan.malzeme_cinsi}}</small></h1>
+<p style="text-align: right">Sözleşme No: <b>{{sozlesme.no}}</b> &nbsp; Tarih: <b>{{sozlesme.tarih}}</b></p>
+
+<h2>1. TARAFLAR</h2>
+<table class="t">
+<thead><tr><th style="width: 50%">ALICI</th><th>SATICI (TEDARİKÇİ)</th></tr></thead>
+<tbody><tr>
+<td>Ticaret unvanı: <b>{{firma.unvan}}</b><br>Adres: {{firma.adres}}<br>Vergi dairesi / no: {{firma.vergi_dairesi}} / {{firma.vergi_no}}<br>Telefon: {{firma.telefon}}<br>Yetkili: {{firma.yetkili}}</td>
+<td>Unvan: <b>{{cari.unvan}}</b><br>Adres: {{cari.adres}}<br>Vergi dairesi / no: {{cari.vergi_dairesi}} / {{cari.vergi_no}}<br>Telefon: {{cari.telefon}}<br>Yetkili: {{cari.yetkili}}<br>IBAN: {{cari.iban}}</td>
+</tr></tbody>
+</table>
+
+<h2>2. KONU</h2>
+<p>İşbu sözleşmenin konusu; Alıcı'nın {{proje.konum}} adresinde yürüttüğü <b>{{proje.ad}}</b> projesinde kullanılmak üzere aşağıda cinsi, miktarı ve fiyatı belirtilen malzemenin Satıcı tarafından temini ve şantiyeye teslimidir.</p>
+
+<h2>3. MALZEME, MİKTAR VE FİYAT</h2>
+<div>{{alan.miktar_fiyat}}</div>
+<p>Toplam sözleşme bedeli KDV hariç <b>{{sozlesme.bedel}}</b> (<b>{{sozlesme.bedel_yazi}}</b>)'dır. Miktarlar tahminidir; Alıcı, ihtiyaca göre miktarı %{{alan.miktar_toleransi}} oranında artırıp azaltabilir ve bu durumda birim fiyatlar değişmez.</p>
+<p>Birim fiyatlar {{alan.fiyat_sabitligi}}.</p>
+
+<h2>4. KALİTE VE STANDARTLAR</h2>
+<p>Malzeme; ilgili TS EN standartlarına, yapı malzemeleri yönetmeliğine ve projede öngörülen sınıfa uygun, CE / TSE belgeli ve yeni olacaktır. {{alan.kalite_sartlari}}</p>
+<p>Her teslimatla birlikte irsaliye, varsa sevk fişi, test raporu veya uygunluk beyanı teslim edilir. Alıcı veya yapı denetim kuruluşu numune alabilir ve laboratuvar testi yaptırabilir. Test sonucunda uygunsuz çıkan malzeme Satıcı tarafından derhal ve bedelsiz değiştirilir; uygunsuz malzeme nedeniyle oluşan söküm, yeniden imalat ve gecikme zararları Satıcı'ya aittir.</p>
+
+<h2>5. TESLİM</h2>
+<p>Teslim yeri: {{alan.teslim_yeri}}. Teslim şekli ve programı: {{alan.teslim_programi}}. Nakliye, yükleme ve indirme {{alan.nakliye}}. Malzemenin hasar ve riski, şantiyede teslim alınıp irsaliyenin Alıcı yetkilisince imzalanmasıyla Alıcı'ya geçer.</p>
+<p>Satıcı, Alıcı'nın sipariş ettiği tarih ve saatte teslim yapmakla yükümlüdür. Gecikme halinde, geciken her gün için gecikmeye konu siparişin bedelinin %{{alan.gecikme_cezasi_yuzde}}'i oranında cezai şart uygulanır. Gecikme nedeniyle Alıcı'nın malzemeyi başka yerden temin etmesi halinde oluşan fiyat farkı Satıcı'dan tahsil edilir.</p>
+
+<h2>6. ÖDEME</h2>
+{{tablo.odeme_plani}}
+<p>{{alan.odeme_sartlari}} Ödemeler, teslim edilen ve kabul edilen miktar ile usulüne uygun düzenlenmiş fatura üzerinden yapılır. Ayıplı veya eksik teslim edilen malzemenin bedeli ödenmez.</p>
+
+<h2>7. AYIPLI MAL VE GARANTİ</h2>
+<p>Teslim sırasında fark edilmeyen gizli ayıplar, öğrenildiği tarihten itibaren makul süre içinde Satıcı'ya bildirilir. Satıcı ayıplı malzemeyi bedelsiz değiştirmek ve ayıp nedeniyle doğan tüm zararları karşılamakla yükümlüdür. Türk Borçlar Kanunu'nun ayıba karşı tekeffül hükümleri saklıdır.</p>
+
+<h2>8. İŞ GÜVENLİĞİ</h2>
+<p>Satıcı'nın şantiyeye gelen personeli ve araçları şantiye İSG kurallarına uyar. Satıcı personelinin ve araçlarının neden olduğu kaza ve zararlardan Satıcı sorumludur.</p>
+
+<h2>9. FESİH</h2>
+<p>Satıcı'nın iki kez gecikmeli veya ayıplı teslim yapması, kalite şartlarına uymaması ya da teslimatı durdurması halinde Alıcı sözleşmeyi tek taraflı feshedebilir ve kalan malzemeyi başka yerden temin ederek oluşan fiyat farkını Satıcı'dan talep edebilir.</p>
+
+<h2>10. YETKİLİ MAHKEME VE YÜRÜRLÜK</h2>
+<p>Uyuşmazlıklarda {{proje.mahkeme}} Mahkemeleri ve İcra Daireleri yetkilidir. İşbu sözleşme {{sozlesme.tarih}} tarihinde 10 madde ve {{sozlesme.nusha}} nüsha olarak düzenlenmiş ve imzalanarak yürürlüğe girmiştir.</p>
+{{imza.alani}}

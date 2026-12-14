@@ -159,6 +159,29 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('costs/{id}',  [CostItemController::class, 'destroy']);
 
         // Sözleşme & Ödeme Planı
+        // Sözleşme modülü: şablonlar, sihirbaz, metin, revizyon, PDF/Word
+        Route::get('contract-templates/variables', [\App\Http\Controllers\ContractDocumentController::class, 'variables']);
+        Route::post('contract-templates/preview', [\App\Http\Controllers\ContractDocumentController::class, 'previewTemplate']);
+        Route::get('contract-templates', [\App\Http\Controllers\ContractDocumentController::class, 'templates']);
+        Route::post('contract-templates', [\App\Http\Controllers\ContractDocumentController::class, 'storeTemplate']);
+        Route::get('contract-templates/{id}', [\App\Http\Controllers\ContractDocumentController::class, 'showTemplate'])->whereNumber('id');
+        Route::put('contract-templates/{id}', [\App\Http\Controllers\ContractDocumentController::class, 'updateTemplate'])->whereNumber('id');
+        Route::delete('contract-templates/{id}', [\App\Http\Controllers\ContractDocumentController::class, 'destroyTemplate'])->whereNumber('id');
+        Route::post('contract-templates/{id}/duplicate', [\App\Http\Controllers\ContractDocumentController::class, 'duplicateTemplate'])->whereNumber('id');
+        Route::post('contract-templates/{id}/reset', [\App\Http\Controllers\ContractDocumentController::class, 'resetTemplate'])->whereNumber('id');
+        Route::get('contract-settings', [\App\Http\Controllers\ContractDocumentController::class, 'settings']);
+        Route::put('contract-settings', [\App\Http\Controllers\ContractDocumentController::class, 'updateSettings']);
+        Route::post('contracts/compose/preview', [\App\Http\Controllers\ContractDocumentController::class, 'composePreview']);
+        Route::post('contracts/compose', [\App\Http\Controllers\ContractDocumentController::class, 'compose']);
+        Route::put('contracts/{id}/compose', [\App\Http\Controllers\ContractDocumentController::class, 'recompose'])->whereNumber('id');
+        Route::get('contracts/{id}/document', [\App\Http\Controllers\ContractDocumentController::class, 'show'])->whereNumber('id');
+        Route::put('contracts/{id}/body', [\App\Http\Controllers\ContractDocumentController::class, 'updateBody'])->whereNumber('id');
+        Route::put('contracts/{id}/status', [\App\Http\Controllers\ContractDocumentController::class, 'status'])->whereNumber('id');
+        Route::get('contracts/{id}/revisions', [\App\Http\Controllers\ContractDocumentController::class, 'revisions'])->whereNumber('id');
+        Route::post('contracts/{id}/revisions/{revisionId}/restore', [\App\Http\Controllers\ContractDocumentController::class, 'restoreRevision'])->whereNumber('id');
+        Route::get('contracts/{id}/duplicate', [\App\Http\Controllers\ContractDocumentController::class, 'duplicate'])->whereNumber('id');
+        Route::get('contracts/{id}/pdf', [\App\Http\Controllers\ContractDocumentController::class, 'pdf'])->whereNumber('id');
+        Route::get('contracts/{id}/word', [\App\Http\Controllers\ContractDocumentController::class, 'word'])->whereNumber('id');
         Route::get('contracts/summary', [ContractController::class, 'summary']);
         Route::apiResource('contracts', ContractController::class);
         Route::get('contracts/{contract}/installments', [ContractController::class, 'installments']);

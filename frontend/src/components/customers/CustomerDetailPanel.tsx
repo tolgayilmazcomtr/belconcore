@@ -43,10 +43,13 @@ const formatMoney = (amount?: number | null) => {
 };
 
 export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailPanelProps) {
+    const router = useRouter();
     const [leads, setLeads] = useState<Lead[]>([]);
     const [offers, setOffers] = useState<Offer[]>([]);
     const [loadingLeads, setLoadingLeads] = useState(false);
     const [loadingOffers, setLoadingOffers] = useState(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [contracts, setContracts] = useState<any[] | null>(null);
 
     useEffect(() => {
         if (!customer || !open) return;
@@ -62,11 +65,14 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
             .then(r => setOffers(r.data.data || []))
             .catch(() => setOffers([]))
             .finally(() => setLoadingOffers(false));
+
+        setContracts(null);
+        api.get('/contracts', { params: { customer_id: customer.id } })
+            .then(r => setContracts(r.data.data || []))
+            .catch(() => setContracts([]));
     }, [customer, open]);
 
     if (!customer) return null;
-
-    const router = useRouter();
 
     const downloadPdf = async (offerId: number, offerNo: string) => {
         try {
@@ -126,6 +132,10 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                 <TabsTrigger value="offers" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none shadow-none pb-3 px-1 text-sm font-medium text-slate-500 data-[state=active]:text-primary">
                                     Teklifler
                                     <span className="ml-2 bg-slate-100 text-slate-600 py-0.5 px-2 rounded-full text-xs font-mono">{customer.offers_count || offers.length || 0}</span>
+                                </TabsTrigger>
+                                <TabsTrigger value="contracts" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none shadow-none pb-3 px-1 text-sm font-medium text-slate-500 data-[state=active]:text-primary">
+                                    Sözleşmeler
+                                    <span className="ml-2 bg-slate-100 text-slate-600 py-0.5 px-2 rounded-full text-xs font-mono">{contracts?.length ?? 0}</span>
                                 </TabsTrigger>
                             </TabsList>
                         </div>
@@ -292,6 +302,38 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                                 })}
                                             </div>
                                         )}
+                                    </TabsContent>
+
+                                    {/* Sözleşmeler Tab */}
+                                    <TabsContent value="contracts" className="m-0 space-y-3">
+                                        <div className="flex justify-end">
+                                            <Button size="sm" className="gap-1.5" onClick={() => router.push(`/contracts/new?type=customer_sale&customer_id=${customer.id}`)}>
+                                                <FileText className="w-3.5 h-3.5" /> Yeni satış sözleşmesi
+                                            </Button>
+                                        </div>
+                                        {contracts === null ? (
+                                            <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary/60" /></div>
+                                        ) : contracts.length === 0 ? (
+                                            <div className="bg-white rounded-xl border border-slate-100 p-10 text-center text-slate-500">
+                                                <FileText className="w-8 h-8 text-slate-300 mx-auto mb-3" />
+                                                Bu müşteriye bağlı sözleşme yok.
+                                            </div>
+                                        ) : contracts.map(c => (
+                                            <button key={c.id} onClick={() => router.push(`/contracts/${c.id}`)}
+                                                className="w-full text-left bg-white rounded-xl border border-slate-100 shadow-sm p-4 hover:border-primary/30 transition-colors">
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <p className="text-xs font-mono text-slate-500">{c.contract_no}</p>
+                                                        <p className="font-semibold text-slate-800 text-sm truncate">{c.title}</p>
+                                                        <p className="text-xs text-slate-500 mt-0.5">{c.contract_date ? new Date(c.contract_date).toLocaleDateString('tr-TR') : ''}{c.unit ? ` · Daire ${c.unit.block?.code || c.unit.block?.name || ''}-${c.unit.unit_no}` : ''}</p>
+                                                    </div>
+                                                    <div className="text-right shrink-0">
+                                                        <p className="text-sm font-medium">{formatMoney(c.total_value)}</p>
+                                                        <Badge variant="outline" className="text-xs border-0 bg-slate-100">{({ draft: 'Taslak', active: 'İmzalandı', completed: 'Tamamlandı', cancelled: 'İptal' } as Record<string, string>)[c.status] ?? c.status}</Badge>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        ))}
                                     </TabsContent>
                                 </div>
                             </ScrollArea>

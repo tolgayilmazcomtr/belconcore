@@ -1,0 +1,102 @@
+<h1>{{proje.ad}}<br>GAYRİMENKUL SATIŞ SÖZLEŞMESİ</h1>
+<p style="text-align: right">Sözleşme No: <b>{{sozlesme.no}}</b> &nbsp; Tarih: <b>{{sozlesme.tarih}}</b></p>
+
+<h2>1. SÖZLEŞMENİN TARAFLARI</h2>
+<table class="t">
+<thead><tr><th style="width: 50%">SATICI</th><th>ALICI</th></tr></thead>
+<tbody><tr>
+<td>Ticaret unvanı: <b>{{firma.unvan}}</b><br>Yapı müteahhitliği yetki belge no: {{firma.yetki_belge_no}}<br>Adres: {{firma.adres}}<br>Vergi dairesi / no: {{firma.vergi_dairesi}} / {{firma.vergi_no}}<br>Telefon: {{firma.telefon}}<br>E-posta: {{firma.eposta}}<br>Yetkili: {{firma.yetkili}}</td>
+<td>Ad soyad / unvan: <b>{{alici.ad_soyad}}</b><br>T.C. kimlik no: {{alici.tc_no}}<br>Adres: {{alici.adres}}<br>Telefon: {{alici.telefon}}<br>E-posta: {{alici.eposta}}</td>
+</tr></tbody>
+</table>
+<p>Bu sözleşmede Satıcı ve Alıcı birlikte “Taraflar” olarak anılacaktır. Taraflar yukarıdaki adreslerin kanuni tebligat adresleri olduğunu, adres değişikliğini 7 gün içinde yazılı bildirmedikçe eski adrese yapılan tebligatın geçerli olacağını kabul eder.</p>
+
+<h2>2. SÖZLEŞMENİN KONUSU</h2>
+<p>İşbu sözleşmenin konusu; Satıcı tarafından {{proje.konum}}, {{proje.ada_parsel}} üzerinde inşa edilen, {{proje.tanim}} niteliğindeki <b>{{proje.ad}}</b> konut projesinde yer alan ve aşağıda özellikleri belirtilen bağımsız bölümün, bu sözleşmede yazılı bedel ve şartlarla Alıcı'ya satışı ile tarafların karşılıklı hak ve yükümlülüklerinin belirlenmesidir. Projenin yapı ruhsatı {{proje.ruhsat_tarihi}} tarih ve {{proje.ruhsat_no}} sayılıdır.</p>
+
+<h2>3. SATIŞI YAPILAN BAĞIMSIZ BÖLÜM</h2>
+<table class="t"><tbody>
+<tr><th style="width: 30%">Satış kodu</th><td>{{daire.kod}}</td><th style="width: 20%">Blok</th><td>{{daire.blok}}</td></tr>
+<tr><th>Kat</th><td>{{daire.kat}}</td><th>Daire no</th><td>{{daire.no}}</td></tr>
+<tr><th>Tipi</th><td>{{daire.tip}}</td><th>Cephe</th><td>{{daire.cephe}}</td></tr>
+<tr><th>Brüt alan</th><td>{{daire.brut_m2}} m²</td><th>Net alan</th><td>{{daire.net_m2}} m²</td></tr>
+</tbody></table>
+<p>Alanlar onaylı projeye göredir. Uygulamada brüt alanda %{{alan.alan_toleransi}} oranına kadar oluşabilecek farklar olağan kabul edilir ve bedelde değişiklik yapılmaz. Bu oranı aşan farklarda, fark eden alan sözleşme bedelinin m² birim fiyatı üzerinden hesaplanarak taraflar arasında mahsup edilir.</p>
+
+<h2>4. SATIŞ BEDELİ</h2>
+<p>4.1. Bağımsız bölümün satış bedeli KDV dahil <b>{{sozlesme.bedel}}</b> (<b>{{sozlesme.bedel_yazi}}</b>)'dır.</p>
+<p>4.2. Satış bedeli Türk Lirası olarak sabittir; sözleşme tarihinden sonra oluşacak maliyet ve fiyat artışları Alıcı'ya yansıtılmaz. Yasal düzenleme ile KDV oranının değişmesi halinde, değişiklik tarihinden sonra faturalanacak kısma ilişkin vergi farkı mevzuat gereği Alıcı'ya aittir.</p>
+<p>4.3. Satış bedelinin faturası, tapu devri tarihinde veya mevzuatın öngördüğü tarihte Alıcı adına düzenlenir.</p>
+
+<h2>5. ÖDEME PLANI VE ÖDEME ŞEKLİ</h2>
+<p>5.1. Alıcı satış bedelini aşağıdaki plana göre ödemiştir / ödeyecektir:</p>
+{{tablo.odeme_plani}}
+<p>5.2. Ödemeler Satıcı'nın <b>{{firma.iban}}</b> IBAN numaralı banka hesabına, açıklama kısmında sözleşme numarası belirtilerek yapılır. Nakit ödemeler yalnızca Satıcı yetkilisince imzalanmış tahsilat makbuzu karşılığında geçerlidir. Çek ve senetle yapılan ödemeler, bedelin fiilen tahsil edildiği tarihte yapılmış sayılır.</p>
+<p>5.3. Alıcı, taksitlerin tamamını veya bir kısmını vadesinden önce ödeyebilir. Erken ödemelerde indirim yapılıp yapılmayacağı taraflarca yazılı olarak belirlenir.</p>
+<p>5.4. Alıcı'nın ödeme planındaki taksitleri zamanında ödememesi halinde, geciken tutar için gecikilen her gün bakımından yasal temerrüt faizi uygulanır.</p>
+<p>5.5. Alıcı'nın birbirini izleyen en az iki taksidi ödememesi ve ödenmeyen tutarın satış bedelinin en az onda birini bulması halinde Satıcı, Alıcı'ya en az 30 (otuz) gün süre vererek kalan borcun tamamının ödenmesini isteyebilir. Bu süre içinde ödeme yapılmazsa Satıcı, Madde 12 hükümlerine göre sözleşmeyi feshedebilir.</p>
+
+<h2>6. TESLİM</h2>
+<p>6.1. Bağımsız bölümün anahtar teslim tarihi <b>{{proje.teslim_tarihi}}</b>'dir. Teslim süresi her halükârda sözleşme tarihinden itibaren 36 (otuz altı) ayı geçemez.</p>
+<p>6.2. Deprem, sel, yangın, salgın, savaş, seferberlik, genel grev, resmi makam kararı ile işin durdurulması ve Satıcı'dan kaynaklanmayan resmi kurum gecikmeleri gibi mücbir sebeplerle geçen süreler teslim süresine eklenir. Satıcı mücbir sebebi öğrendiği tarihten itibaren 15 gün içinde Alıcı'ya yazılı olarak bildirir.</p>
+<p>6.3. Teslim, yapı kullanma izin belgesinin alınmasından sonra taraflarca imzalanacak teslim tutanağı ile yapılır. Satıcı'nın yazılı davetine rağmen Alıcı 15 gün içinde teslim almazsa bağımsız bölüm teslim edilmiş sayılır; bu tarihten sonraki aidat, ortak gider, vergi ve hasar riski Alıcı'ya geçer.</p>
+<p>6.4. Satış bedelinin tamamı ödenmeden bağımsız bölümün anahtar teslimi yapılmaz.</p>
+<p>6.5. Teslimde tespit edilen ve kullanımı engellemeyen eksiklikler tutanağa yazılır ve Satıcı tarafından makul sürede giderilir; bu eksiklikler teslimden kaçınma sebebi yapılamaz.</p>
+
+<h2>7. TAPU DEVRİ VE RESMİ ŞEKİL</h2>
+<p>7.1. Taraflar, işbu sözleşmenin imzasından itibaren en geç {{alan.noter_suresi}} gün içinde, bu sözleşmedeki bedel ve şartlarla noterde düzenleme şeklinde <b>Gayrimenkul Satış Vaadi Sözleşmesi</b> yapmayı veya tapu müdürlüğünde resmi satış işlemini gerçekleştirmeyi kabul ve taahhüt eder. Bu işleme ilişkin noter masrafları Alıcı'ya aittir.</p>
+<p>7.2. Kat irtifakı tapusu kaba inşaatın tamamlanmasını takiben ve o tarihe kadar vadesi gelen ödemelerin yapılmış olması şartıyla; kat mülkiyeti tapusu ise satış bedelinin tamamı ödendikten sonra devredilir.</p>
+<p>7.3. Tapu devri {{proje.tapu_mudurlugu}} nezdinde yapılır. Satıcı, devrin gerçekleşmesi için gerekli belgeleri hazır eder; Alıcı, yazılı davetten itibaren 10 gün içinde tapu müdürlüğünde hazır bulunur.</p>
+
+<h2>8. BAĞIMSIZ BÖLÜM ÖZELLİKLERİ VE ORTAK ALANLAR</h2>
+<p>8.1. Satıcı, işçilik ve malzeme bakımından birinci sınıf ve standartlara uygun malzeme kullanmayı taahhüt eder. Kullanılacak markalar aşağıdaki tablodan seçilir. Malzemenin rengi, kalitesi veya projeye uygunluğu bakımından uyumsuzluk olması halinde eşdeğer kalitede başka marka kullanılabilir.</p>
+<table class="t"><thead><tr><th style="width: 40%">Kategori</th><th>Markalar (veya eşdeğeri)</th></tr></thead><tbody>
+<tr><td>Dış cephe boya ve sıva</td><td>Jotun, Filli Boya, Dyo</td></tr>
+<tr><td>Laminat parke</td><td>Çamsan, Floorpan, AGT</td></tr>
+<tr><td>Seramik (zemin, duvar, mutfak, banyo, WC)</td><td>Çanakkale, Bien, Yurtbay, Kütahya, Güral</td></tr>
+<tr><td>İç cephe boya ve sıva</td><td>Filli Boya, Dyo, Polisan</td></tr>
+<tr><td>PVC doğrama</td><td>Egepen, Winsa, Fıratpen, Adopen</td></tr>
+<tr><td>Bina giriş kapısı (çelik)</td><td>Star, Boyut veya eşdeğeri</td></tr>
+<tr><td>Vitrifiye</td><td>Çanakkale, Kütahya, Turkuaz, Güral</td></tr>
+<tr><td>Hidrofor</td><td>Masdaf, Etna, Baymak</td></tr>
+<tr><td>Temiz ve pis su boruları</td><td>Fırat, Kalde, Pilsa</td></tr>
+<tr><td>Armatürler</td><td>ECA, Artema, BMS</td></tr>
+<tr><td>Panel radyatör / ısıtma</td><td>Demirdöküm, Baymak, Termoteknik</td></tr>
+<tr><td>Şalt malzemeleri</td><td>Siemens, Schneider, ABB</td></tr>
+<tr><td>Elektrik panoları ve sigortalar</td><td>Hamurtaş, Elbi, Nilson</td></tr>
+</tbody></table>
+<p>8.2. Alıcı; açık/kapalı otopark, peyzaj alanları, çocuk oyun alanı ve site içi yollar gibi ortak alanlardan, yönetim planı hükümlerine göre yararlanır.</p>
+<p>8.3. Satıcı; imar mevzuatı, ilgili kurum kararları ve teknik zorunluluklar nedeniyle, bağımsız bölümün kullanım amacını ve niteliğini esaslı olarak değiştirmemek kaydıyla projede değişiklik yapabilir.</p>
+
+<h2>9. VERGİ, HARÇ VE MASRAFLAR</h2>
+<p>9.1. Tapu harcının alıcıya düşen kısmı, döner sermaye ve noter masrafları; elektrik, su, doğalgaz abonelikleri ve güvenceleri; kombi ve montajı; mülkiyete ilişkin belediye ve su idaresi harçları Alıcı'ya aittir.</p>
+<p>9.2. Yapı ruhsatı, yapı kullanma izin belgesi, kat irtifakı ve kat mülkiyetinin kurulmasına ilişkin masraflar ile tapu harcının satıcıya düşen kısmı Satıcı'ya aittir.</p>
+
+<h2>10. GECİKME VE CEZAİ ŞART</h2>
+<p>10.1. Satıcı, bağımsız bölümü Madde 6'daki süre ve mücbir sebep uzatmaları dışında teslim etmezse, gecikilen her tam ay için Alıcı'ya teslim tarihindeki emsal aylık kira bedeli kadar gecikme tazminatı öder.</p>
+<p>10.2. Alıcı'nın ödeme yükümlülüğünü geciktirmesi halinde Madde 5.4 ve 5.5 hükümleri uygulanır.</p>
+
+<h2>11. CAYMA HAKKI</h2>
+<p>Alıcı, sözleşmenin kurulduğu tarihten itibaren {{alan.cayma_suresi}} gün içinde hiçbir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir. Cayma bildirimi bu süre içinde yazılı olarak veya kalıcı veri saklayıcısı ile Satıcı'ya yapılır. Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren 14 gün içinde tahsil ettiği tüm bedeli kesintisiz iade eder.</p>
+
+<h2>12. SÖZLEŞMENİN FESHİ</h2>
+<p>12.1. <b>Alıcı'nın feshi:</b> Alıcı'nın cayma süresinden sonra sözleşmeyi feshetmesi halinde Satıcı, satış bedelinin %{{alan.fesih_tazminat_orani}}'sini aşmamak üzere fesih tazminatı talep edebilir. Tazminat düşüldükten sonra kalan ödemeler, fesih bildiriminden itibaren {{alan.iade_suresi}} gün içinde Alıcı'ya iade edilir.</p>
+<p>12.2. <b>Alıcı'nın temerrüdü:</b> Madde 5.5'te verilen süre içinde borç ödenmezse Satıcı sözleşmeyi feshedebilir. Bu halde Madde 12.1'deki tazminat ve iade hükümleri uygulanır; Satıcı'nın uğradığı belgeli zararı talep hakkı saklıdır.</p>
+<p>12.3. <b>Satıcı'nın kusuru:</b> Sözleşmenin Satıcı'nın kusuru nedeniyle feshedilmesi halinde Alıcı'nın yaptığı tüm ödemeler, ödeme tarihlerinden itibaren TÜFE oranında güncellenerek fesih bildiriminden itibaren {{alan.iade_suresi}} gün içinde iade edilir.</p>
+<p>12.4. <b>Mücbir sebep:</b> Mücbir sebebin 6 aydan uzun sürmesi nedeniyle sözleşme feshedilirse, Alıcı'nın ödemeleri kesinti yapılmaksızın {{alan.iade_suresi}} gün içinde iade edilir; taraflar birbirinden ayrıca tazminat isteyemez.</p>
+
+<h2>13. SÖZLEŞMENİN DEVRİ VE İLAN YASAĞI</h2>
+<p>Alıcı, tüm mali yükümlülüklerini yerine getirmeden ve Satıcı'nın yazılı muvafakatini almadan sözleşmeyi veya sözleşmeden doğan haklarını üçüncü kişilere devredemez. Devir halinde devralan, işbu sözleşmenin tüm hükümleriyle bağlıdır. Tapu devri tamamlanıncaya kadar bağımsız bölüm için proje alanında tabela asılması, emlak danışmanlarına yetki verilmesi veya dijital platformlarda satış ilanı yayımlanması Satıcı'nın yazılı izni olmadan yapılamaz.</p>
+
+<h2>14. KİŞİSEL VERİLER</h2>
+<p>Alıcı'nın kimlik, iletişim ve ödeme bilgileri, 6698 sayılı Kişisel Verilerin Korunması Kanunu uyarınca yalnızca bu sözleşmenin kurulması ve ifası, yasal yükümlülüklerin yerine getirilmesi ve tapu işlemleri amacıyla işlenir. Alıcı, aydınlatma metnini okuduğunu beyan eder.</p>
+
+<h2>15. BİLDİRİMLER VE DELİL</h2>
+<p>Taraflar arasındaki bildirimler yazılı olarak, iadeli taahhütlü posta, noter, kayıtlı elektronik posta veya taraflarca bildirilen e-posta adresleri üzerinden yapılır. Taraflar, ticari defter ve kayıtlar, banka dekontları ve yazışmaların uyuşmazlıklarda delil olacağını kabul eder.</p>
+
+<h2>16. UYUŞMAZLIKLARIN ÇÖZÜMÜ</h2>
+<p>İşbu sözleşmeden doğan uyuşmazlıklarda, Ticaret Bakanlığınca her yıl belirlenen parasal sınırlar dahilinde Tüketici Hakem Heyetleri, bu sınırları aşan uyuşmazlıklarda {{proje.mahkeme}} Tüketici Mahkemeleri ve İcra Daireleri yetkilidir. Alıcı'nın kanundan doğan yerleşim yeri mahkemesine başvurma hakkı saklıdır.</p>
+
+<h2>17. YÜRÜRLÜK</h2>
+<p>Alıcı, sözleşmeden önce ön bilgilendirme formunu aldığını, sözleşmenin tüm hükümlerini okuyup anladığını beyan eder. İşbu sözleşme {{sozlesme.tarih}} tarihinde 17 madde ve {{sozlesme.nusha}} nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve imza tarihinde yürürlüğe girmiştir.</p>
+{{imza.alani}}

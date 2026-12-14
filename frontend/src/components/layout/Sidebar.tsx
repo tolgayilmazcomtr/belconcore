@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard, Building2, Users, FileText, WalletCards,
+  LayoutDashboard, Building2, Users, FileText, WalletCards, FileSignature, FilePlus2, Library,
   Warehouse, HardHat, PieChart, Settings2, LayoutTemplate,
   Building, Home, ChevronDown, TrendingUp, TrendingDown,
   Landmark, FileCheck, BarChart2, Calendar, Wallet,
@@ -64,6 +64,14 @@ const NAV: NavEntry[] = [
     ],
   },
   {
+    label: "Sözleşmeler", href: "/contracts", icon: <FileSignature size={17} />,
+    children: [
+      { label: "Tüm Sözleşmeler", href: "/contracts", exact: true, icon: <FileText size={13} /> },
+      { label: "Yeni Sözleşme", href: "/contracts/new", icon: <FilePlus2 size={13} /> },
+      { label: "Şablonlar", href: "/contracts/templates", icon: <Library size={13} /> },
+    ],
+  },
+  {
     label: "Ön Muhasebe", href: "/accounting", icon: <WalletCards size={17} />, module: "module.accounting",
     children: [
       { label: "Genel Bakış", href: "/accounting", exact: true, icon: <BarChart2 size={13} /> },
@@ -80,7 +88,7 @@ const NAV: NavEntry[] = [
         kind: "section", label: "FİNANS",
         items: [
           { label: "Kasa ve Bankalar", href: "/accounting/finance", icon: <Landmark size={13} /> },
-          { label: "Sözleşmeler", href: "/accounting/contracts", icon: <FileCheck size={13} /> },
+          { label: "Sözleşme Ödemeleri", href: "/accounting/contracts", icon: <FileCheck size={13} /> },
           { label: "Çek & Senetler", href: "/accounting/checks", icon: <Receipt size={13} /> },
           { label: "Maliyet Takip", href: "/accounting/costs", icon: <Hammer size={13} /> },
           { label: "Hakedişler", href: "/accounting/progress-payments", icon: <HardHat size={13} /> },

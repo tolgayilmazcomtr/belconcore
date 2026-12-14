@@ -1,0 +1,104 @@
+<h1>{{alan.is_adi}}<br>TAŞERON SÖZLEŞMESİ</h1>
+<p style="text-align: right">Sözleşme No: <b>{{sozlesme.no}}</b> &nbsp; Tarih: <b>{{sozlesme.tarih}}</b></p>
+
+<h2>1. SÖZLEŞMENİN TARAFLARI</h2>
+<table class="t">
+<thead><tr><th style="width: 50%">İŞVEREN</th><th>TAŞERON</th></tr></thead>
+<tbody><tr>
+<td>Ticaret unvanı: <b>{{firma.unvan}}</b><br>Adres: {{firma.adres}}<br>Vergi dairesi / no: {{firma.vergi_dairesi}} / {{firma.vergi_no}}<br>Telefon: {{firma.telefon}}<br>Yetkili: {{firma.yetkili}}</td>
+<td>Unvan / ad soyad: <b>{{cari.unvan}}</b><br>Adres: {{cari.adres}}<br>Vergi dairesi / no (TCKN): {{cari.vergi_dairesi}} / {{cari.vergi_no}}<br>Telefon: {{cari.telefon}}<br>Yetkili: {{cari.yetkili}}<br>IBAN: {{cari.iban}}</td>
+</tr></tbody>
+</table>
+<p>Yukarıdaki adresler kanuni tebligat adresidir. Adres değişiklikleri 7 gün içinde yazılı bildirilmedikçe eski adrese yapılan tebligat geçerlidir.</p>
+
+<h2>2. SÖZLEŞMENİN KONUSU</h2>
+<p>İşbu sözleşmenin konusu; İşveren tarafından {{proje.konum}}, {{proje.ada_parsel}} üzerinde yürütülen, {{proje.tanim}} niteliğindeki <b>{{proje.ad}}</b> projesinin <b>{{alan.is_adi}}</b> işlerinin, onaylı projelere, ekteki teknik şartnameye, fen ve sanat kurallarına uygun olarak Taşeron tarafından yapılmasıdır.</p>
+
+<h2>3. İŞİN KAPSAMI</h2>
+<div>{{alan.isin_kapsami}}</div>
+<p>Malzeme temini: {{alan.malzeme_temini}}. Taşeron'a teslim edilen malzemeyi korumak, doğru yerde ve doğru şekilde kullanmak Taşeron'un sorumluluğundadır.</p>
+
+<h2>4. TEKNİK ŞARTNAME VE PROJELER</h2>
+<p>Taşeron tüm imalatları onaylı projelere, <b>Ek-2 Teknik Şartname</b>'ye, TS EN standartlarına ve yürürlükteki yönetmeliklere uygun yapar. Bunlara aykırı imalatlar kusurlu kabul edilir; söküm, yeniden imalat, malzeme zayiatı, işçilik ve gecikme dahil tüm zararlar Taşeron'a aittir. Projeler ile şartname arasında çelişki halinde İşveren'in yazılı talimatı esas alınır.</p>
+
+<h2>5. İŞ PROGRAMI VE SÜRE</h2>
+<p>5.1. İşe başlama tarihi <b>{{sozlesme.baslangic}}</b>, iş bitim tarihi <b>{{sozlesme.bitis}}</b>'dir. Blok, kat, daire ve imalat kalemi bazlı ara teslim tarihleri sözleşme imza tarihinde taraflarca İş Programı olarak kesinleştirilir.</p>
+<p>5.2. Taşeron, İş Programı'ndaki ara ve nihai teslim tarihlerine aynen uymakla yükümlüdür. İş Programı'ndaki herhangi bir faaliyetin gecikmesi sözleşmeye aykırılıktır.</p>
+<p>5.3. <b>Gecikme cezası:</b> Taşeron'un kusurundan kaynaklanan gecikmelerde, gecikilen her takvim günü için toplam sözleşme bedelinin <b>binde {{alan.gecikme_cezasi_binde}}</b>'i oranında gecikme cezası uygulanır ve hakedişten mahsup edilir. Cezanın toplamı sözleşme bedelinin %{{alan.gecikme_cezasi_tavan}}'unu geçemez.</p>
+<p>5.4. <b>İşin başkasına yaptırılması:</b> Gecikmenin 15 günü aşması veya işin durması halinde İşveren, işin tamamını veya geciken kısmını Taşeron hesabına üçüncü kişilere yaptırabilir. Fiyat farkı, ek işçilik, nakliye, idari masraflar ve diğer zararlar Taşeron'un hakedişinden ve teminatından tahsil edilir.</p>
+<p>5.5. Gecikmenin 30 günü aşması veya işin tamamen durması halinde İşveren sözleşmeyi tek taraflı feshedebilir.</p>
+<p>5.6. Personel yetersizliği, ekipman arızası, organizasyon eksikliği, mali sıkıntı veya Taşeron'un kendi alt yüklenicilerinden kaynaklanan gecikmeler mazeret sayılmaz.</p>
+<p>5.7. <b>Mücbir sebep:</b> Doğal afet, savaş, salgın ve resmi makam kararı gibi hallerin işi engellediği süre iş süresine eklenir. Mücbir sebep 30 günü aşarsa taraflar sözleşmeyi feshedebilir.</p>
+
+<h2>6. SÖZLEŞME BEDELİ, HAKEDİŞ VE ÖDEMELER</h2>
+<p>6.1. Sözleşmenin toplam bedeli KDV hariç <b>{{sozlesme.bedel}}</b> (<b>{{sozlesme.bedel_yazi}}</b>)'dır. Birim fiyatlar ve ödeme şartları <b>Ek-1</b>'de düzenlenmiştir. Birim fiyatlar, iş bitimine kadar sabittir; fiyat farkı ödenmez.</p>
+<p>6.2. Hakedişler aylık olarak, sahada fiilen tamamlanmış ve İşveren'in kontrol teşkilatınca onaylanmış imalat miktarları üzerinden düzenlenir. Onaylanmamış imalat için hak talep edilemez. Metraj ihtilaflarında İşveren'in tespiti esastır.</p>
+<p>6.3. Her hakedişten yasal kesintiler (stopaj, varsa KDV tevkifatı), gecikme cezaları, kusurlu iş ve malzeme zararları ile sözleşmeye aykırılıktan doğan bedeller kesilir.</p>
+<p>6.4. <b>Teminat kesintisi:</b> Taşeron'un sözleşmeyi ve garanti yükümlülüklerini gereği gibi yerine getirmesinin teminatı olarak her hakedişten %{{alan.teminat_orani}} oranında kesinti yapılır. Kesilen teminatın yarısı geçici kabulde, kalanı kesin kabulde Taşeron'a iade edilir.</p>
+<p>6.5. Taşeron, her hakedişle birlikte ilgili döneme ait faturasını ve kendi personelinin ücret bordrosu ile SGK prim ödeme belgelerini teslim eder. Belgeler eksik ise hakediş ödemesi bekletilebilir.</p>
+
+<h2>7. DAİRE KARŞILIĞI ÖDEME (BARTER)</h2>
+<p>7.1. Sözleşme bedelinin bir kısmı, aşağıdaki bağımsız bölümlerin Taşeron'a devri yoluyla ödenir. Bağımsız bölümlerin bedelleri hakedişlerden mahsup edilir:</p>
+{{tablo.barter_daireler}}
+<p>7.2. Tapu devri, Taşeron'un hakediş toplamının ilgili bağımsız bölümün bedeline ulaşması ve işin ilgili aşamasının kabulü ile yapılır. Taşeron, devir sırasında hakediş bakiyesinin altında kalan fark tutarı nakden öder.</p>
+<p>7.3. Taşeron, bağımsız bölümlere ilişkin alacağını ancak İşveren'in yazılı muvafakati ile üçüncü kişilere temlik edebilir. Temlik halinde İşveren'in bu sözleşmeden doğan tüm def'i, mahsup ve kesinti hakları devralana karşı da geçerlidir.</p>
+<p>7.4. Devir sırasındaki tapu harcı ve masrafları ile dairelere ilişkin abonelik ve kombi giderleri Taşeron'a aittir.</p>
+<p>7.5. Taşeron'un sözleşmeyi ifa etmemesi veya sözleşmenin Taşeron'un kusuruyla feshi halinde, henüz devredilmemiş bağımsız bölümler üzerindeki hakları sona erer; yapılmış ve kabul edilmiş imalatın bedeli kesin hesapta nakden ödenir.</p>
+
+<h2>8. KESİN HESAP</h2>
+<p>İşin tamamlanıp kabul edilmesinden sonra kesin metraj ve toplam hakediş taraflarca birlikte hesaplanır. Kesin hesap sonucunda İşveren borçlu ise bakiye en geç 3 ay içinde nakit veya çekle ödenir; Taşeron borçlu ise aynı sürede ödenir veya diğer alacaklardan mahsup edilir. Taraflar kesin hesap sonucunu peşinen kabul eder.</p>
+
+<h2>9. İŞ SAĞLIĞI VE GÜVENLİĞİ</h2>
+<p>9.1. Taşeron 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili tüm mevzuata, şantiye İSG planına ve İşveren talimatlarına uyar.</p>
+<p>9.2. Taşeron, personelini işe başlamadan önce SGK'ya bildirir; işe giriş bildirgeleri, mesleki yeterlilik ve sağlık raporlarını İşveren'e teslim eder. Personeline İSG eğitimi aldırır, kişisel koruyucu donanımları sağlar ve kullanımını denetler.</p>
+<p>9.3. Personelin sevk ve idaresi, çalışma düzeni ve disiplini Taşeron'a aittir.</p>
+<p>9.4. İş kazası, meslek hastalığı veya ölüm halinde sorumluluk kusur esasına göre belirlenir. İşveren'in 4857 sayılı İş Kanunu m.2 uyarınca müteselsil sorumluluğu nedeniyle işçilere, SGK'ya veya üçüncü kişilere yaptığı her türlü ödeme ile maruz kaldığı idari para cezaları Taşeron'un kusuru oranında Taşeron'a rücu edilir ve hakedişten mahsup edilir.</p>
+<p>9.5. Taşeron'un ödemediği işçi ücreti ve SGK primleri, İşveren tarafından doğrudan ödenerek hakedişten düşülebilir.</p>
+<p>9.6. İSG kurallarına aykırı veya can güvenliğini tehdit eden çalışma tespit edilirse İşveren işi derhal durdurabilir. Durdurma süresi iş süresine eklenmez ve gecikme cezası uygulanır.</p>
+
+<h2>10. KALİTE, KABUL VE GARANTİ</h2>
+<p>10.1. İşveren imalatları her aşamada denetleyebilir. Onay alınmadan sonraki aşamaya geçilemez; onaysız yapılan imalattan doğan tüm sonuçlar Taşeron'a aittir.</p>
+<p>10.2. Kusurlu imalatlar yazılı bildirimden itibaren 10 takvim günü içinde ücretsiz giderilir.</p>
+<p>10.3. <b>Geçici kabul</b> tüm imalatların tamamlanmasından sonra yapılır; eksik listesi 15 gün içinde kapatılır. <b>Kesin kabul</b> geçici kabulden {{alan.garanti_suresi_ay}} ay sonra yapılır. Taşeron bu süre boyunca malzeme, işçilik ve montaj kaynaklı tüm kusurları ücretsiz giderir; yerine getirmezse İşveren işi başkasına yaptırarak bedelini teminattan ve Taşeron'dan tahsil eder.</p>
+
+<h2>11. MALZEME, FİRE VE ZARARLAR</h2>
+<p>Taşeron'un temin edeceği malzemeler yeni, TSE belgeli ve sözleşmedeki kalite ve markada olur. Normal fireler birim fiyatlara dahildir. Hatalı imalat, yanlış ölçü, koordinasyon eksikliği veya Taşeron kaynaklı sebeplerle oluşan malzeme firesi, zayiat ve zararlar Taşeron'a aittir. Taşeron, şantiyede kendi ekipman ve malzemesinin korunmasından sorumludur.</p>
+
+<h2>12. SİGORTA</h2>
+<p>{{alan.sigorta_hukmu}}</p>
+
+<h2>13. DEVİR YASAĞI</h2>
+<p>Taşeron, İşveren'in yazılı izni olmadan işin tamamını veya bir kısmını üçüncü kişilere devredemez veya alt taşerona veremez. İzinli devirde dahi tüm sorumluluk Taşeron'a aittir. İzinsiz devir fesih sebebidir.</p>
+
+<h2>14. GİZLİLİK</h2>
+<p>Taraflar sözleşme ve ekleri kapsamındaki bilgileri üçüncü kişilerle paylaşmaz. Bu yükümlülük sözleşme sona erdikten sonra 3 yıl devam eder.</p>
+
+<h2>15. SÖZLEŞMENİN FESHİ</h2>
+<p>İş Programı'na uyulmaması, teknik şartnameye aykırı imalat, İSG kurallarının ihlali, şantiyenin terki, kusurlu imalatın düzeltilmemesi, izinsiz devir, iflas, konkordato veya haciz hallerinde İşveren sözleşmeyi tek taraflı feshedebilir. Fesih halinde yapılmış ve kabul edilmiş imalatlar ölçülür, kusurlu işler bedelsiz düzeltilir, İşveren'in zararları hakedişten ve teminattan tahsil edilir; işin kalanı Taşeron hesabına üçüncü kişilere yaptırılabilir.</p>
+
+<h2>16. BİLDİRİM VE DELİL</h2>
+<p>Bildirimler yazılı olarak veya taraflarca bildirilen e-posta ve mesajlaşma hesapları üzerinden yapılır. İşveren'in ticari defterleri, hakediş ve tutanaklar, şantiye defteri, fotoğraf ve elektronik yazışmalar HMK m.193 anlamında delil sözleşmesi niteliğindedir.</p>
+
+<h2>17. EKLER</h2>
+<p>Ek-1 Ödeme Planı, Birim Fiyatlar ve Şartlar; Ek-2 Teknik Şartname; varsa Ek-3 Onaylı Malzeme ve Marka Listesi sözleşmenin ayrılmaz parçasıdır. Ekler ile sözleşme metni çelişirse sözleşme metni, teknik hususlarda Ek-2 esas alınır.</p>
+
+<h2>18. YETKİLİ MAHKEME</h2>
+<p>Uyuşmazlıklarda {{proje.mahkeme}} Mahkemeleri ve İcra Daireleri yetkilidir.</p>
+
+<h2>19. YÜRÜRLÜK</h2>
+<p>İşbu sözleşme {{sozlesme.tarih}} tarihinde 19 madde ve ekleriyle birlikte {{sozlesme.nusha}} nüsha olarak düzenlenmiş ve taraflarca imzalanarak yürürlüğe girmiştir.</p>
+{{imza.alani}}
+
+<h2 style="page-break-before: always">EK-1 ÖDEME PLANI, BİRİM FİYATLAR VE ŞARTLAR</h2>
+<h3>1. Birim fiyatlar</h3>
+<div>{{alan.birim_fiyatlar}}</div>
+<h3>2. Ödeme planı</h3>
+{{tablo.odeme_plani}}
+<h3>3. Özel şartlar</h3>
+<div>{{alan.ozel_sartlar}}</div>
+{{imza.alani}}
+
+<h2 style="page-break-before: always">EK-2 TEKNİK ŞARTNAME</h2>
+<div>{{alan.teknik_sartname}}</div>
+<p>Bu teknik şartname taşeron sözleşmesinin ayrılmaz ekidir; şartnamede belirtilmeyen hususlarda TS, EN standartları ve ilgili yönetmelikler esas alınır.</p>
+{{imza.alani}}

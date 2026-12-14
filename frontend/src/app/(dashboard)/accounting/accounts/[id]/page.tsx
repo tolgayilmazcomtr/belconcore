@@ -124,10 +124,11 @@ export default function AccountCardPage() {
             )}
             {tab === 'contracts' && (
                 <div className="bg-white rounded-xl border overflow-x-auto">
+                    <div className="px-4 py-2 border-b flex justify-end"><Link href={`/contracts/new?type=contractor&account_id=${a.id}`} className="text-xs px-2.5 py-1.5 rounded-md bg-slate-900 text-white">Yeni sözleşme</Link></div>
                     {card.contracts.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Sözleşme yok.</p> : (
                         <table className="w-full text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Sözleşme</th><th className="text-left">Tür</th><th className="text-right">Bedel</th><th className="text-right">Taksit planı</th><th className="text-right pr-4">Ödenen</th></tr></thead>
                             <tbody>{card.contracts.map((c: any) => (
-                                <tr key={c.id} className="border-t"><td className="py-2 pl-4">{c.title}</td><td className="text-xs">{({ customer_sale: 'Daire satışı', contractor: 'Taşeron', supplier: 'Tedarikçi', other: 'Diğer' } as any)[c.type] ?? c.type}</td>
+                                <tr key={c.id} onClick={() => router.push(`/contracts/${c.id}`)} className="border-t hover:bg-slate-50 cursor-pointer"><td className="py-2 pl-4 text-blue-700">{c.title}</td><td className="text-xs">{({ customer_sale: 'Daire satışı', land_share: 'Kat karşılığı', contractor: 'Taşeron', supplier: 'Tedarikçi', other: 'Diğer' } as any)[c.type] ?? c.type}</td>
                                     <td className="text-right font-mono">{tl(c.total_value)}</td><td className="text-right font-mono">{tl(c.installments_total ?? 0)}</td><td className="text-right font-mono pr-4">{tl(c.installments_paid ?? 0)}</td></tr>
                             ))}</tbody></table>
                     )}

@@ -12,17 +12,33 @@ use Carbon\Carbon;
 
 class ContractController extends Controller
 {
+    /** Aktif projeye ait sözleşme (başka projenin kaydına erişimi engeller) */
+    private function find(Request $request, $id, array $with = []): Contract
+    {
+        return Contract::with($with)->where('project_id', $this->projectId($request))->findOrFail($id);
+    }
+
     // ─── Contracts ────────────────────────────────────────────────────────────
 
     public function index(Request $request)
     {
-        $projectId = $request->header('Active-Project-Id') ?? $request->active_project_id;
+        $projectId = $this->projectId($request);
 
-        $query = Contract::with(['installments', 'accountingAccount', 'creator'])
+        $query = Contract::with(['installments', 'accountingAccount:id,name', 'creator:id,name', 'customer:id,first_name,last_name,company_name,type', 'unit.block:id,name,code', 'template:id,name'])
+            ->select(['id', 'contract_no', 'project_id', 'type', 'title', 'counterparty', 'accounting_account_id', 'customer_id', 'unit_id', 'template_id',
+                'total_value', 'start_date', 'end_date', 'contract_date', 'signed_at', 'status', 'description', 'document_path', 'document_name',
+                'created_by', 'cost_item_id', 'tags', 'created_at', 'updated_at'])
             ->where('project_id', $projectId);
 
         if ($request->filled('type'))   $query->where('type', $request->type);
         if ($request->filled('status')) $query->where('status', $request->status);
+        foreach (['customer_id', 'accounting_account_id', 'unit_id', 'template_id'] as $f) {
+            if ($request->filled($f)) $query->where($f, $request->integer($f));
+        }
+        if ($request->filled('search')) {
+            $t = '%' . mb_strtolower($request->search) . '%';
+            $query->where(fn($w) => $w->whereRaw('LOWER(title) LIKE ?', [$t])->orWhereRaw('LOWER(counterparty) LIKE ?', [$t])->orWhereRaw('LOWER(contract_no) LIKE ?', [$t]));
+        }
 
         $contracts = $query->orderByDesc('id')->get();
 
@@ -43,7 +59,7 @@ class ContractController extends Controller
     {
         $validated = $request->validate([
             'active_project_id'    => 'required|exists:projects,id',
-            'type'                 => 'required|in:customer_sale,contractor,supplier,other',
+            'type'                 => 'required|in:customer_sale,land_share,contractor,supplier,other',
             'title'                => 'required|string|max:255',
             'counterparty'         => 'nullable|string|max:255',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
@@ -57,7 +73,8 @@ class ContractController extends Controller
         ]);
 
         $contract = Contract::create([
-            ...$validated,
+            ...collect($validated)->except('active_project_id')->all(),
+            'contract_no' => app(\App\Services\Contracts\ContractComposer::class)->nextNo((int) $validated['active_project_id']),
             'project_id' => $validated['active_project_id'],
             'status'     => $validated['status'] ?? 'active',
             'created_by' => $request->user()->id,
@@ -69,18 +86,18 @@ class ContractController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $contract = Contract::with(['installments', 'accountingAccount', 'creator'])->findOrFail($id);
+        $contract = $this->find($request, $id, ['installments', 'accountingAccount', 'creator', 'customer', 'unit.block']);
         return response()->json(['data' => $contract]);
     }
 
     public function update(Request $request, string $id)
     {
-        $contract = Contract::findOrFail($id);
+        $contract = $this->find($request, $id);
 
         $validated = $request->validate([
-            'type'                 => 'sometimes|in:customer_sale,contractor,supplier,other',
+            'type'                 => 'sometimes|in:customer_sale,land_share,contractor,supplier,other',
             'title'                => 'sometimes|string|max:255',
             'counterparty'         => 'nullable|string|max:255',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
@@ -93,7 +110,12 @@ class ContractController extends Controller
             'description'          => 'nullable|string',
         ]);
 
+        $oldStatus = $contract->status;
+        $oldUnit = $contract->unit_id;
         $contract->update($validated);
+        if ($contract->status !== $oldStatus || $contract->unit_id !== $oldUnit) {
+            app(\App\Services\Contracts\ContractComposer::class)->syncUnits($contract, $oldUnit, $oldStatus, (bool) ($contract->variables['mark_unit'] ?? $contract->template_id !== null));
+        }
 
         return response()->json([
             'message' => 'Sözleşme güncellendi.',
@@ -101,9 +123,14 @@ class ContractController extends Controller
         ]);
     }
 
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
-        $contract = Contract::findOrFail($id);
+        $contract = $this->find($request, $id);
+        if ($contract->template_id) {
+            // Sihirbazla oluşturulmuş sözleşme silinirse bağlı daire serbest bırakılır
+            $contract->status = 'cancelled';
+            app(\App\Services\Contracts\ContractComposer::class)->syncUnits($contract, $contract->unit_id, 'active');
+        }
         if ($contract->document_path) {
             Storage::disk('public')->delete($contract->document_path);
         }
@@ -115,7 +142,7 @@ class ContractController extends Controller
 
     public function uploadDocument(Request $request, string $id)
     {
-        $contract = Contract::findOrFail($id);
+        $contract = $this->find($request, $id);
 
         $request->validate([
             'document' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:20480',
@@ -141,9 +168,9 @@ class ContractController extends Controller
         ]);
     }
 
-    public function deleteDocument(string $id)
+    public function deleteDocument(Request $request, string $id)
     {
-        $contract = Contract::findOrFail($id);
+        $contract = $this->find($request, $id);
         if ($contract->document_path) {
             Storage::disk('public')->delete($contract->document_path);
         }
@@ -153,15 +180,15 @@ class ContractController extends Controller
 
     // ─── Installments ─────────────────────────────────────────────────────────
 
-    public function installments(string $contractId)
+    public function installments(Request $request, string $contractId)
     {
-        $contract = Contract::findOrFail($contractId);
+        $contract = $this->find($request, $contractId);
         return response()->json(['data' => $contract->installments]);
     }
 
     public function storeInstallment(Request $request, string $contractId)
     {
-        $contract = Contract::findOrFail($contractId);
+        $contract = $this->find($request, $contractId);
 
         $validated = $request->validate([
             'installment_no' => 'nullable|integer|min:1',
@@ -195,7 +222,7 @@ class ContractController extends Controller
 
     public function updateInstallment(Request $request, string $contractId, string $installmentId)
     {
-        $installment = ContractInstallment::where('contract_id', $contractId)->findOrFail($installmentId);
+        $installment = ContractInstallment::where('contract_id', $this->find($request, $contractId)->id)->findOrFail($installmentId);
 
         $validated = $request->validate([
             'installment_no' => 'sometimes|integer|min:1',
@@ -216,9 +243,9 @@ class ContractController extends Controller
         return response()->json(['message' => 'Taksit güncellendi.', 'data' => $installment->fresh()]);
     }
 
-    public function destroyInstallment(string $contractId, string $installmentId)
+    public function destroyInstallment(Request $request, string $contractId, string $installmentId)
     {
-        ContractInstallment::where('contract_id', $contractId)->findOrFail($installmentId)->delete();
+        ContractInstallment::where('contract_id', $this->find($request, $contractId)->id)->findOrFail($installmentId)->delete();
         return response()->json(['message' => 'Taksit silindi.']);
     }
 
@@ -226,7 +253,7 @@ class ContractController extends Controller
 
     public function invoiceInstallment(Request $request, string $contractId, string $installmentId)
     {
-        $installment = ContractInstallment::where('contract_id', $contractId)->findOrFail($installmentId);
+        $installment = ContractInstallment::where('contract_id', $this->find($request, $contractId)->id)->findOrFail($installmentId);
         $contract    = $installment->contract;
 
         $validated = $request->validate([
