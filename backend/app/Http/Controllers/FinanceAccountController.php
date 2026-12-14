@@ -146,7 +146,7 @@ class FinanceAccountController extends Controller
     public function destroyTransaction(FinanceTransaction $transaction)
     {
         if ($transaction->isLinked()) {
-            $from = ['payment' => 'fatura ödemesinden', 'installment' => 'sözleşme taksitinden', 'check' => 'çek/senetten', 'progress_payment' => 'hakedişten'][$transaction->source_type] ?? 'başka bir kayıttan';
+            $from = ['payment' => 'fatura ödemesinden', 'installment' => 'sözleşme taksitinden', 'check' => 'çek/senetten', 'progress_payment' => 'hakedişten', 'voucher_line' => 'tahsilat/ödeme fişinden', 'partner' => 'ortak hareketinden'][$transaction->source_type] ?? 'başka bir kayıttan';
             return response()->json(['message' => "Bu hareket {$from} otomatik oluştu. Silmek için kaynağındaki ödemeyi geri alın."], 422);
         }
 

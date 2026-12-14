@@ -28,5 +28,10 @@ class AppServiceProvider extends ServiceProvider
                   \App\Models\Check::class, \App\Models\ProgressPayment::class, \App\Models\PartnerTransaction::class] as $m) {
             $m::observe(\App\Observers\CashLinkObserver::class);
         }
+
+        // Faz 7: cari hareket defteri
+        foreach ([\App\Models\Invoice::class, \App\Models\AccountingPayment::class, \App\Models\Check::class] as $m) {
+            $m::observe(\App\Observers\LedgerObserver::class);
+        }
     }
 }

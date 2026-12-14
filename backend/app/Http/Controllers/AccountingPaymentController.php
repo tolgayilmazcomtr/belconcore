@@ -50,14 +50,7 @@ class AccountingPaymentController extends Controller
 
         // Update invoice paid/remaining
         $invoice = Invoice::find($validated['invoice_id']);
-        if ($invoice) {
-            $paid      = $invoice->payments()->sum('amount');
-            $remaining = max(0, $invoice->total - $paid);
-            $status    = $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partial' : $invoice->status);
-            $invoice->update(['paid_amount' => $paid, 'remaining' => $remaining, 'status' => $status]);
-            // Update account balance
-            $invoice->account?->recalculateBalance();
-        }
+        $invoice?->recalcPaid(); // eski ödemeler + fiş dağıtımları
 
         return response()->json([
             'message' => 'Ödeme kaydedildi.',
@@ -74,13 +67,7 @@ class AccountingPaymentController extends Controller
 
         // Recalculate invoice
         $invoice = Invoice::find($invoiceId);
-        if ($invoice) {
-            $paid      = $invoice->payments()->sum('amount');
-            $remaining = max(0, $invoice->total - $paid);
-            $status    = $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partial' : 'sent');
-            $invoice->update(['paid_amount' => $paid, 'remaining' => $remaining, 'status' => $status]);
-            $invoice->account?->recalculateBalance();
-        }
+        $invoice?->recalcPaid();
 
         return response()->json(['message' => 'Ödeme silindi.']);
     }

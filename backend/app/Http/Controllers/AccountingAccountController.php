@@ -52,6 +52,12 @@ class AccountingAccountController extends Controller
             'category'   => 'nullable|string|max:100',
             'group'      => 'nullable|string|max:100',
             'notes'      => 'nullable|string',
+            'tags'       => 'nullable|array',
+            'tags.*'     => 'string|max:40',
+            'contact_person' => 'nullable|string|max:255',
+            'iban'       => 'nullable|string|max:34',
+            'payment_term_days' => 'nullable|integer|min:0|max:365',
+            'credit_limit' => 'nullable|numeric|min:0',
         ]);
 
         $account = AccountingAccount::create([
@@ -85,6 +91,12 @@ class AccountingAccountController extends Controller
             'group'      => 'nullable|string|max:100',
             'status'     => 'sometimes|in:active,passive',
             'notes'      => 'nullable|string',
+            'tags'       => 'nullable|array',
+            'tags.*'     => 'string|max:40',
+            'contact_person' => 'nullable|string|max:255',
+            'iban'       => 'nullable|string|max:34',
+            'payment_term_days' => 'nullable|integer|min:0|max:365',
+            'credit_limit' => 'nullable|numeric|min:0',
         ]);
 
         $account->update($validated);

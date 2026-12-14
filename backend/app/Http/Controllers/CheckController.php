@@ -105,7 +105,7 @@ class CheckController extends Controller
             'branch'               => 'nullable|string|max:255',
             'counterparty'         => 'nullable|string|max:255',
             'description'          => 'nullable|string',
-            'status'               => 'sometimes|in:pending,cleared,returned,bounced',
+            'status'               => 'sometimes|in:pending,cleared,returned,bounced,endorsed',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
             'finance_account_id'   => 'nullable|exists:finance_accounts,id', // tahsil/ödeme hangi kasaya/bankaya
             'invoice_id'           => 'nullable|exists:invoices,id',
@@ -120,6 +120,9 @@ class CheckController extends Controller
         }
 
         unset($validated['attachment']);
+        if (($validated['status'] ?? null) === 'endorsed' && !$check->endorsed_to_account_id) {
+            return response()->json(['message' => 'Çek ciro işlemi ödeme fişinden yapılır.'], 422);
+        }
         $check->update($validated);
 
         $fresh = $check->fresh(['accountingAccount', 'invoice', 'creator']);

@@ -12,12 +12,14 @@ class Check extends Model
         'project_id', 'type', 'document_type', 'check_no', 'amount', 'issue_date', 'due_date',
         'bank_name', 'branch', 'counterparty', 'description', 'attachment_path', 'status',
         'accounting_account_id', 'invoice_id', 'created_by', 'finance_account_id', 'finance_transaction_id',
+        'endorsed_to_account_id', 'endorsed_at', 'voucher_line_id',
     ];
 
     protected $casts = [
         'amount'     => 'float',
         'issue_date' => 'date',
         'due_date'   => 'date',
+        'endorsed_at' => 'date',
     ];
 
     public function project()          { return $this->belongsTo(Project::class); }

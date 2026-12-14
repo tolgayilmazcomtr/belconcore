@@ -121,7 +121,28 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('offers', OfferController::class);
 
         // Muhasebe (Accounting)
+        // Cari kartı, hesap özeti, açılış / virman / mutabakat
+        Route::get('accounting/accounts/balances', [\App\Http\Controllers\AccountCardController::class, 'balances']);
+        Route::get('accounting/accounts/{id}/card', [\App\Http\Controllers\AccountCardController::class, 'card']);
+        Route::get('accounting/accounts/{id}/movements', [\App\Http\Controllers\AccountCardController::class, 'movements']);
+        Route::post('accounting/accounts/{id}/opening', [\App\Http\Controllers\AccountCardController::class, 'opening']);
+        Route::post('accounting/accounts/{id}/transfer', [\App\Http\Controllers\AccountCardController::class, 'transfer']);
+        Route::delete('accounting/accounts/{id}/movements/{movementId}', [\App\Http\Controllers\AccountCardController::class, 'deleteMovement']);
+        Route::get('accounting/accounts/{id}/reconciliation', [\App\Http\Controllers\AccountCardController::class, 'reconciliation']);
         Route::apiResource('accounting/accounts', AccountingAccountController::class);
+
+        // Tahsilat / ödeme fişleri
+        Route::get('accounting/vouchers/portfolio-checks', [\App\Http\Controllers\VoucherController::class, 'portfolioChecks']);
+        Route::get('accounting/vouchers/{id}/pdf', [\App\Http\Controllers\VoucherController::class, 'pdf']);
+        Route::get('accounting/vouchers', [\App\Http\Controllers\VoucherController::class, 'index']);
+        Route::post('accounting/vouchers', [\App\Http\Controllers\VoucherController::class, 'store']);
+        Route::get('accounting/vouchers/{id}', [\App\Http\Controllers\VoucherController::class, 'show']);
+        Route::put('accounting/vouchers/{id}', [\App\Http\Controllers\VoucherController::class, 'update']);
+        Route::delete('accounting/vouchers/{id}', [\App\Http\Controllers\VoucherController::class, 'destroy']);
+        Route::get('accounting/invoices/item-suggestions', [InvoiceController::class, 'itemSuggestions']);
+        Route::post('accounting/invoices/{id}/cancel', [InvoiceController::class, 'cancel']);
+        Route::post('accounting/invoices/{id}/attachment', [InvoiceController::class, 'uploadAttachment']);
+        Route::delete('accounting/invoices/{id}/attachment', [InvoiceController::class, 'deleteAttachment']);
         Route::apiResource('accounting/invoices', InvoiceController::class);
         Route::get('accounting/payments', [AccountingPaymentController::class, 'index']);
         Route::post('accounting/payments', [AccountingPaymentController::class, 'store']);

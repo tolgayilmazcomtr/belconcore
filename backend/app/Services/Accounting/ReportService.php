@@ -367,34 +367,19 @@ class ReportService
     public function statement(int $pid, int $accountId, ?CarbonInterface $from = null, ?CarbonInterface $to = null): array
     {
         $acc = AccountingAccount::where('project_id', $pid)->findOrFail($accountId);
-        $moves = collect();
-        foreach (Invoice::where('project_id', $pid)->where('account_id', $acc->id)->where('status', '!=', 'cancelled')->get() as $i) {
-            $sales = $i->type === 'sales';
-            $moves->push(['date' => $i->date->toDateString(), 'kind' => 'invoice', 'ref' => $i->invoice_no ?: "Fatura #{$i->id}",
-                'description' => ($sales ? 'Satış faturası' : 'Alış faturası') . ($i->description ? ' — ' . $i->description : ''),
-                'debit' => $sales ? (float) $i->total : 0, 'credit' => $sales ? 0 : (float) $i->total, 'sort' => 0]);
-        }
-        $pays = AccountingPayment::where('project_id', $pid)->whereIn('invoice_id', Invoice::where('account_id', $acc->id)->pluck('id'))->with('invoice:id,type,invoice_no')->get();
-        foreach ($pays as $p) {
-            $sales = $p->invoice?->type === 'sales';
-            $moves->push(['date' => $p->date->toDateString(), 'kind' => 'payment', 'ref' => $p->receipt_no ?: $p->reference_no ?: "Ödeme #{$p->id}",
-                'description' => ($sales ? 'Tahsilat' : 'Ödeme') . ($p->invoice?->invoice_no ? ' — fatura ' . $p->invoice->invoice_no : ''),
-                'debit' => $sales ? 0 : (float) $p->amount, 'credit' => $sales ? (float) $p->amount : 0, 'sort' => 1]);
-        }
-        $moves = $moves->sortBy([['date', 'asc'], ['sort', 'asc']])->values();
-
+        $q = \App\Models\AccountMovement::where('accounting_account_id', $acc->id);
         $opening = 0.0;
         if ($from) {
-            $opening = $moves->filter(fn($m) => $m['date'] < $from->toDateString())->sum(fn($m) => $m['debit'] - $m['credit']);
-            $moves = $moves->filter(fn($m) => $m['date'] >= $from->toDateString());
+            $opening = (float) (clone $q)->where('date', '<', $from->toDateString())->sum('debit')
+                     - (float) (clone $q)->where('date', '<', $from->toDateString())->sum('credit');
+            $q->where('date', '>=', $from->toDateString());
         }
-        if ($to) $moves = $moves->filter(fn($m) => $m['date'] <= $to->toDateString());
-
+        if ($to) $q->where('date', '<=', $to->toDateString());
         $bal = $opening;
-        $rows = $moves->values()->map(function ($m) use (&$bal) {
-            $bal += $m['debit'] - $m['credit'];
-            unset($m['sort']);
-            return array_merge($m, ['debit' => self::r($m['debit']), 'credit' => self::r($m['credit']), 'balance' => self::r($bal)]);
+        $rows = $q->orderBy('date')->orderBy('id')->get()->map(function ($m) use (&$bal) {
+            $bal += $m->debit - $m->credit;
+            return ['date' => $m->date->toDateString(), 'kind' => $m->type, 'ref' => $m->ref, 'description' => $m->description,
+                'debit' => self::r($m->debit), 'credit' => self::r($m->credit), 'balance' => self::r($bal)];
         });
 
         return [
