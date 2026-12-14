@@ -84,7 +84,38 @@ services:
     volumes:
       - redis_data:/data
 
+  # Günlük veritabanı yedeği (pg_dump + gzip). Varsayılan 14 gün saklanır.
+  # Yedek önce .tmp dosyasına yazılır, başarılıysa yeniden adlandırılır.
+  # Not: yedekler aynı sunucudadır; sunucu dışına (S3 vb.) kopyalanması önerilir.
+  backup:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    networks:
+      - belcon_network
+    environment:
+      - PGHOST=${DB_HOST:-postgres}
+      - PGPORT=${DB_PORT:-5432}
+      - PGUSER=${DB_USERNAME:-belconcore}
+      - PGPASSWORD=${DB_PASSWORD:-secret}
+      - PGDATABASE=${DB_DATABASE:-belconcore}
+      - BACKUP_KEEP_DAYS=${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - backups_data:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 60
+        while true; do
+          f=/backups/belcon-$$(date +%Y%m%d-%H%M).sql.gz
+          if pg_dump --no-owner --no-privileges | gzip > "$$f.tmp"; then mv "$$f.tmp" "$$f"; echo "Yedek alindi: $$f"; else echo "YEDEK HATASI"; fi
+          find /backups -name 'belcon-*' -mtime +$${BACKUP_KEEP_DAYS} -delete
+          sleep 86400
+        done
+    depends_on:
+      - postgres
+
 volumes:
+  backups_data:
   postgres_data_v2:
   redis_data:
   storage_data:
