@@ -51,10 +51,10 @@ export default function CustomersPage() {
     }
 
     return (
-        <div className="h-[calc(100vh-80px)] flex flex-col pt-6 px-6 max-w-[1600px] mx-auto w-full pb-6">
-            <div className="flex items-center justify-between mb-6 shrink-0">
+        <div className="md:h-[calc(100vh-80px)] flex flex-col pt-4 sm:pt-6 px-3 sm:px-6 max-w-[1600px] mx-auto w-full min-w-0 pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6 shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">Müşteriler</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">Müşteriler</h1>
                     <p className="text-sm text-slate-500 mt-1">Cari, firma ve bireysel müşteri kayıtlarınızı ERP standartlarında yönetin.</p>
                 </div>
                 <div className="flex items-center space-x-3">
@@ -62,7 +62,7 @@ export default function CustomersPage() {
                 </div>
             </div>
 
-            <div className="flex-grow flex flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="flex-grow flex flex-col h-[75vh] md:h-auto min-h-0 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {isLoading ? (
                     <div className="flex-auto flex items-center justify-center">
                         <Loader2 className="h-8 w-8 animate-spin text-primary/60" />

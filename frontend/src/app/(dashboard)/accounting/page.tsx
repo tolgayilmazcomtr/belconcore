@@ -41,14 +41,14 @@ export default function AccountingPage() {
     );
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-3 sm:p-6 space-y-6">
             <div>
                 <h1 className="text-base font-semibold text-slate-800">Muhasebe Genel Bakış</h1>
                 <p className="text-xs text-slate-400 mt-0.5">{activeProject.name}</p>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                     { label: 'Toplam Alacak', value: fmtMoney(stats.totalReceivable), icon: <TrendingUp size={18} />, color: 'text-green-600', bg: 'bg-green-50', href: '/accounting/sales' },
                     { label: 'Toplam Borç', value: fmtMoney(stats.totalPayable), icon: <TrendingDown size={18} />, color: 'text-red-500', bg: 'bg-red-50', href: '/accounting/purchases' },
@@ -67,7 +67,7 @@ export default function AccountingPage() {
             </div>
 
             {/* Quick links */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Link href="/accounting/accounts"
                     className="bg-white border border-slate-200 rounded-lg p-4 hover:shadow-sm hover:border-blue-300 transition-all flex items-center gap-3">
                     <div className="bg-slate-100 p-2 rounded-lg"><Users size={18} className="text-slate-600" /></div>

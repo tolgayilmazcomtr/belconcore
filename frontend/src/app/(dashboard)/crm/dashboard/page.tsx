@@ -74,7 +74,7 @@ function Delta({ cur, prev, inverse = false }: { cur: number; prev: number; inve
     const up = d > 0;
     const good = inverse ? !up : up;
     return (
-        <span className={`text-[11px] font-medium flex items-center gap-0.5 ${d === 0 ? 'text-slate-400' : good ? 'text-emerald-700' : 'text-red-600'}`}>
+        <span className={`text-[11px] font-medium flex flex-wrap items-center gap-0.5 ${d === 0 ? 'text-slate-400' : good ? 'text-emerald-700' : 'text-red-600'}`}>
             {d === 0 ? <Minus className="w-3 h-3" /> : up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
             %{Math.abs(Math.round(d * 100))} <span className="text-slate-400 font-normal">(önceki {fmtN(prev)})</span>
         </span>
@@ -83,8 +83,8 @@ function Delta({ cur, prev, inverse = false }: { cur: number; prev: number; inve
 
 function Kpi({ icon, label, value, sub, delta }: { icon: React.ReactNode; label: string; value: string; sub?: React.ReactNode; delta?: React.ReactNode }) {
     return (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">{icon}{label}</div>
+        <div className="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 shadow-sm min-w-0">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">{icon}<span className="min-w-0">{label}</span></div>
             <div className="text-2xl font-bold text-slate-900 mt-1 font-mono tabular-nums">{value}</div>
             {sub && <div className="text-[11px] text-slate-500 mt-0.5">{sub}</div>}
             {delta && <div className="mt-1">{delta}</div>}
@@ -94,7 +94,7 @@ function Kpi({ icon, label, value, sub, delta }: { icon: React.ReactNode; label:
 
 function Card({ title, sub, children, className = '' }: { title: string; sub?: string; children: React.ReactNode; className?: string }) {
     return (
-        <section className={`bg-white rounded-xl border border-slate-200 shadow-sm ${className}`}>
+        <section className={`bg-white rounded-xl border border-slate-200 shadow-sm min-w-0 ${className}`}>
             <div className="px-4 pt-4 pb-2">
                 <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
                 {sub && <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>}
@@ -241,7 +241,7 @@ export default function CrmDashboardPage() {
     const funnelTotal = data ? data.funnel.reduce((a, r) => a + r.count, 0) : 0;
 
     return (
-        <div className="max-w-[1600px] mx-auto w-full px-4 pt-6 pb-10 space-y-5">
+        <div className="max-w-[1600px] mx-auto w-full min-w-0 px-3 sm:px-4 pt-6 pb-10 space-y-5">
             {/* Başlık + tarih aralığı */}
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -271,15 +271,15 @@ export default function CrmDashboardPage() {
             ) : (
                 <>
                     {/* Şu an yapılacaklar */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         {[
                             { label: 'Aranmayı bekleyen yeni lead', v: s!.uncontacted, icon: <PhoneMissed className="w-4 h-4" />, tone: 'border-blue-200 bg-blue-50 text-blue-800' },
                             { label: 'High Intent, henüz aranmadı', v: s!.high_intent_uncontacted, icon: <Flame className="w-4 h-4" />, tone: 'border-orange-200 bg-orange-50 text-orange-800' },
                             { label: 'Gecikmiş takip', v: s!.follow_up_overdue, icon: <AlertTriangle className="w-4 h-4" />, tone: 'border-red-200 bg-red-50 text-red-800' },
                             { label: 'Bugün aranacak', v: s!.follow_up_today, icon: <CalendarClock className="w-4 h-4" />, tone: 'border-sky-200 bg-sky-50 text-sky-800' },
                         ].map(c => (
-                            <Link key={c.label} href="/crm/today" className={`rounded-xl border px-4 py-3 flex items-center justify-between hover:shadow-sm ${c.tone}`}>
-                                <span className="flex items-center gap-2 text-sm font-medium">{c.icon}{c.label}</span>
+                            <Link key={c.label} href="/crm/today" className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 hover:shadow-sm ${c.tone}`}>
+                                <span className="flex items-center gap-2 text-sm font-medium min-w-0">{c.icon}{c.label}</span>
                                 <span className="text-2xl font-bold font-mono">{fmtN(c.v)}</span>
                             </Link>
                         ))}
@@ -339,14 +339,14 @@ export default function CrmDashboardPage() {
                     </div>
 
                     <Card title="Lead kaynakları" sub="Bu dönemde gelen lead'ler: nereden geldi, ne kadarı işlendi, ne kadarı randevuya döndü">
-                        <div className="flex gap-1 mb-3">
+                        <div className="flex flex-wrap gap-1 mb-3">
                             {([['platform', 'Platform'], ['campaign', 'Kampanya'], ['ad', 'Reklam'], ['purpose', 'Amaç']] as const).map(([id, l]) => (
                                 <button key={id} onClick={() => setBreakTab(id)}
                                     className={`text-xs px-2.5 py-1 rounded-md ${breakTab === id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}`}>{l}</button>
                             ))}
                         </div>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="w-full min-w-[640px] text-sm">
                                 <thead className="text-[11px] uppercase tracking-wide text-slate-500">
                                     <tr className="border-b">
                                         <th className="text-left py-2 pr-2 font-semibold">Kaynak</th>
@@ -386,7 +386,8 @@ export default function CrmDashboardPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <Card title="Ekip performansı" sub="Bu dönemde kim kaç temas kurdu">
                             {data.team.length === 0 ? <p className="text-xs text-slate-400 py-4 text-center">Bu dönemde temas kaydı yok.</p> : (
-                                <table className="w-full text-sm">
+                                <div className="overflow-x-auto">
+                                <table className="w-full min-w-[420px] text-sm">
                                     <thead className="text-[11px] uppercase tracking-wide text-slate-500">
                                         <tr className="border-b">
                                             <th className="text-left py-2 font-semibold">Kişi</th>
@@ -408,6 +409,7 @@ export default function CrmDashboardPage() {
                                         ))}
                                     </tbody>
                                 </table>
+                                </div>
                             )}
                         </Card>
                         <Card title="Lead'ler ne zaman geliyor?" sub="Bu dönemde gelen lead'lerin gün ve saat dağılımı">
@@ -421,7 +423,7 @@ export default function CrmDashboardPage() {
                                 <ul className="divide-y">
                                     {data.recent.map(r => (
                                         <li key={r.id} className="py-2 flex items-start gap-3 text-sm">
-                                            <span className="text-[11px] text-slate-400 w-28 shrink-0 pt-0.5">{fmtDateTime(r.at)}</span>
+                                            <span className="text-[11px] text-slate-400 w-20 sm:w-28 shrink-0 pt-0.5">{fmtDateTime(r.at)}</span>
                                             <div className="min-w-0">
                                                 <Link href={`/crm?lead=${r.lead_id}`} className="font-medium text-slate-800 hover:text-primary">{r.lead}</Link>
                                                 {r.outcome_label && <span className="ml-2 text-xs bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">{r.outcome_label}</span>}

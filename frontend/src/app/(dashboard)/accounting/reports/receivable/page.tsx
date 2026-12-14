@@ -41,13 +41,13 @@ export default function ReceivableReport() {
     if (!activeProject) return <div className="flex items-center justify-center h-full"><p className="text-slate-400 text-sm">Aktif proje seçilmedi.</p></div>;
 
     return (
-        <div className="p-6 space-y-6 w-full">
+        <div className="p-3 sm:p-6 space-y-6 w-full">
             <div>
                 <h1 className="text-base font-semibold text-slate-800 flex items-center gap-2"><TrendingUp className="w-4 h-4 text-green-600" />Alacak Raporu</h1>
                 <p className="text-xs text-slate-400 mt-0.5">{activeProject.name} · Tahsil edilmemiş satış faturaları</p>
             </div>
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                     { label: 'Toplam Alacak', value: fmt(stats.total), color: 'text-green-600', bg: 'bg-green-50' },
                     { label: 'Vadesi Geçmiş', value: fmt(stats.overdue), color: 'text-red-600', bg: 'bg-red-50' },
@@ -67,7 +67,7 @@ export default function ReceivableReport() {
                     <p className="text-slate-400 text-sm">Tahsil edilmemiş alacak bulunmuyor.</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm"><div className="min-w-[640px]">
                     {Array.from(grouped.entries()).map(([name, acctInvoices]) => {
                         const acctTotal = acctInvoices.reduce((s, i) => s + i.remaining, 0);
                         return (
@@ -95,7 +95,7 @@ export default function ReceivableReport() {
                         <span>TOPLAM ALACAK</span><span /><span /><span />
                         <span className="text-right font-mono text-green-400">{fmt(stats.total)}</span>
                     </div>
-                </div>
+                </div></div>
             )}
         </div>
     );

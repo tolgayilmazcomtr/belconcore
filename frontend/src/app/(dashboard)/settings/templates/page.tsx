@@ -47,15 +47,15 @@ export default function TemplatesPage() {
     }
 
     return (
-        <div className="flex h-full" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div className="flex flex-col md:flex-row h-full min-w-0" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
             {/* Type selector */}
-            <div className="w-56 shrink-0 border-r border-slate-200 bg-white flex flex-col">
+            <div className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-white flex flex-col">
                 <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
                     <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Şablon Editörü</p>
                     <p className="text-[10px] text-slate-400 mt-0.5 truncate">Proje: {activeProject.name}</p>
                 </div>
 
-                <nav className="flex-1 p-2 space-y-0.5">
+                <nav className="flex-1 p-2 flex gap-1 md:block md:space-y-0.5">
                     {TEMPLATE_TYPES.map(t => {
                         const Icon = t.icon;
                         return (
@@ -77,7 +77,7 @@ export default function TemplatesPage() {
                     })}
                 </nav>
 
-                <div className="p-3 border-t border-slate-200 bg-slate-50">
+                <div className="hidden md:block p-3 border-t border-slate-200 bg-slate-50">
                     <div className="rounded border border-blue-200 bg-blue-50 px-2.5 py-2">
                         <p className="text-[10px] font-semibold text-blue-700 mb-0.5">Kullanım</p>
                         <p className="text-[9px] text-blue-600 leading-relaxed">
@@ -88,7 +88,7 @@ export default function TemplatesPage() {
             </div>
 
             {/* Editor */}
-            <div className="flex-1 overflow-hidden flex flex-col">
+            <div className="flex-1 min-h-0 min-w-0 overflow-hidden flex flex-col">
                 {loading ? (
                     <div className="flex items-center justify-center h-full bg-[#e8eaed]">
                         <div className="flex flex-col items-center gap-2 text-slate-400">

@@ -130,14 +130,14 @@ export function ProjectDetailPanel({ isOpen, onClose }: ProjectDetailPanelProps)
     return (
         <Sheet open={isOpen} onOpenChange={onClose}>
             {/* Geniş ERP Tarzı Panel */}
-            <SheetContent className="w-full sm:max-w-[700px] md:max-w-[1000px] xl:max-w-[1200px] border-l sm:max-w-none flex flex-col h-full bg-[#f8f9fa] p-0 overflow-hidden">
-                <SheetHeader className="border-b px-6 py-5 shrink-0 bg-white">
-                    <div className="flex items-center gap-3">
+            <SheetContent className="w-full sm:max-w-[700px] md:max-w-[1000px] xl:max-w-[1200px] border-l flex flex-col h-full bg-[#f8f9fa] p-0 overflow-hidden">
+                <SheetHeader className="border-b px-4 sm:px-6 py-4 sm:py-5 shrink-0 bg-white">
+                    <div className="flex items-center gap-3 min-w-0 pr-6">
                         <div className="bg-primary/10 p-2.5 rounded-lg border border-primary/20">
                             <BuildingIcon className="w-6 h-6 text-primary" />
                         </div>
-                        <div>
-                            <SheetTitle className="text-2xl font-bold tracking-tight text-slate-800">
+                        <div className="min-w-0">
+                            <SheetTitle className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 break-words">
                                 {isEditing ? activeProject?.name : 'Yeni Proje Oluştur'}
                             </SheetTitle>
                             <SheetDescription className="text-sm mt-0.5">
@@ -151,7 +151,7 @@ export function ProjectDetailPanel({ isOpen, onClose }: ProjectDetailPanelProps)
 
                 <div className="flex-1 overflow-hidden flex flex-col">
                     <Tabs defaultValue="details" className="w-full h-full flex flex-col">
-                        <TabsList className="w-full justify-start border-b rounded-none px-6 h-14 bg-white shrink-0 shadow-sm z-10">
+                        <TabsList className="w-full justify-start border-b rounded-none px-2 sm:px-6 h-14 bg-white shrink-0 shadow-sm z-10 overflow-x-auto overflow-y-hidden">
                             <TabsTrigger value="details" className="data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none data-[state=active]:text-primary rounded-none px-4 h-full text-slate-600 font-medium">
                                 <Info className="w-4 h-4 mr-2" /> Genel Detaylar
                             </TabsTrigger>
@@ -167,11 +167,11 @@ export function ProjectDetailPanel({ isOpen, onClose }: ProjectDetailPanelProps)
                             )}
                         </TabsList>
 
-                        <TabsContent value="details" className="flex-1 overflow-y-auto m-0 p-6 bg-[#f8f9fa] h-full focus-visible:outline-none">
+                        <TabsContent value="details" className="flex-1 overflow-y-auto m-0 p-3 sm:p-6 bg-[#f8f9fa] h-full focus-visible:outline-none">
                             <Form {...form}>
-                                <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full bg-white p-6 rounded-lg border shadow-sm max-w-2xl">
+                                <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full bg-white p-4 sm:p-6 rounded-lg border shadow-sm max-w-2xl">
                                     <div className="flex-1 space-y-6">
-                                        <div className="grid grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                             <FormField
                                                 control={form.control}
                                                 name="code"
@@ -231,12 +231,12 @@ export function ProjectDetailPanel({ isOpen, onClose }: ProjectDetailPanelProps)
 
                         {isEditing && (
                             <>
-                                <TabsContent value="blocks" className="flex-1 overflow-auto m-0 p-6 bg-[#f0f2f5] h-full focus-visible:outline-none flex flex-col min-h-0">
+                                <TabsContent value="blocks" className="flex-1 overflow-auto m-0 p-2 sm:p-6 bg-[#f0f2f5] h-full focus-visible:outline-none flex flex-col min-h-0">
                                     <div className="flex-1 rounded-lg border bg-background shadow-sm overflow-hidden flex flex-col">
                                         <BlockList blocks={blocks} projectName={activeProject.name} />
                                     </div>
                                 </TabsContent>
-                                <TabsContent value="units" className="flex-1 overflow-auto m-0 p-6 bg-[#f0f2f5] h-full focus-visible:outline-none flex flex-col min-h-0">
+                                <TabsContent value="units" className="flex-1 overflow-auto m-0 p-2 sm:p-6 bg-[#f0f2f5] h-full focus-visible:outline-none flex flex-col min-h-0">
                                     <div className="flex-1 rounded-lg border bg-background shadow-sm overflow-hidden flex flex-col">
                                         <UnitList units={units} projectName={activeProject.name} />
                                     </div>

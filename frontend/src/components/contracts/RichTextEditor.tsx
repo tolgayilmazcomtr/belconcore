@@ -63,7 +63,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, { value: string; 
         const sep = <span className="w-px h-5 bg-slate-300 mx-1" />;
 
         return (
-            <div className="border rounded-xl bg-white overflow-hidden">
+            <div className="border rounded-xl bg-white overflow-clip">
                 <style>{CONTRACT_DOC_CSS}</style>
                 <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b bg-slate-50 sticky top-0 z-10">
                     <B on={() => exec('undo')} title="Geri al"><Undo2 className="w-4 h-4" /></B>
@@ -89,7 +89,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, { value: string; 
                 <div className="bg-slate-100 p-3 sm:p-6 overflow-x-auto">
                     <div ref={el} contentEditable suppressContentEditableWarning spellCheck
                         onInput={emit} onBlur={() => { save(); emit(); }} onKeyUp={save} onMouseUp={save}
-                        className="contract-doc bg-white shadow-sm border border-slate-200 mx-auto w-full max-w-[820px] px-6 sm:px-14 py-10 outline-none focus:ring-2 focus:ring-blue-200"
+                        className="contract-doc bg-white shadow-sm border border-slate-200 mx-auto w-full max-w-[820px] px-4 sm:px-14 py-6 sm:py-10 break-words outline-none focus:ring-2 focus:ring-blue-200"
                         style={{ minHeight }} />
                 </div>
             </div>

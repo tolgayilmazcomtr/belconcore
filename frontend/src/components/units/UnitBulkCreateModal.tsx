@@ -178,8 +178,8 @@ export function UnitBulkCreateModal() {
                 </Button>
             </DialogTrigger>
             <DialogContent style={{ maxWidth: "1400px" }} className="w-[95vw] h-[90vh] flex flex-col p-0 gap-0 overflow-hidden bg-[#f8f9fa]">
-                <DialogHeader className="px-6 py-4 border-b bg-white shrink-0">
-                    <div className="flex items-center justify-between">
+                <DialogHeader className="px-4 sm:px-6 py-4 border-b bg-white shrink-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-6">
                         <div>
                             <DialogTitle className="text-xl">Toplu Ünite (Daire) Girişi</DialogTitle>
                             <DialogDescription className="mt-1">
@@ -202,9 +202,9 @@ export function UnitBulkCreateModal() {
                     </div>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-auto p-4 relative">
+                <div className="flex-1 min-h-0 overflow-auto p-2 sm:p-4 relative">
                     <Form {...form}>
-                        <form id="bulk-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="min-w-max border rounded-md shadow-sm bg-white overflow-hidden">
+                        <form id="bulk-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="min-w-max border rounded-md shadow-sm bg-white overflow-clip">
                             <table className="w-full text-sm text-left align-middle">
                                 <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b sticky top-0 z-10 shadow-sm">
                                     <tr>
@@ -326,8 +326,8 @@ export function UnitBulkCreateModal() {
                     </Form>
                 </div>
 
-                <div className="px-6 py-4 border-t bg-white shrink-0 flex items-center justify-between">
-                    <div className="text-sm text-slate-500 flex items-center">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-t bg-white shrink-0 flex flex-wrap items-center justify-end sm:justify-between gap-2">
+                    <div className="text-sm text-slate-500 hidden sm:flex items-center">
                         <span className="font-medium text-slate-700 mr-2">İpucu:</span> Satırlar arasında hızlıca gezinmek için "Tab" tuşunu kullanabilirsiniz.
                     </div>
                     <div className="flex justify-end gap-2">

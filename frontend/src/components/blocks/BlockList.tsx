@@ -56,6 +56,8 @@ export function BlockList({ blocks, projectName }: BlockListProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
     const [rowSelection, setRowSelection] = useState({});
+    const [editingBlock, setEditingBlock] = useState<Block | null>(null);
+    const [wizardBlock, setWizardBlock] = useState<Block | null>(null);
     const { setBlocks, activeProject } = useProjectStore();
 
     const handleExport = () => {
@@ -172,24 +174,14 @@ export function BlockList({ blocks, projectName }: BlockListProps) {
                             <DropdownMenuContent align="end" className="w-48">
                                 <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <BlockCreateModal
-                                    editBlock={block}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer">
-                                            <Edit2 className="mr-2 h-4 w-4" />
-                                            <span>Düzenle</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
-                                <UnitWizardModal
-                                    block={block}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer text-primary focus:text-primary focus:bg-primary/5">
-                                            <Wand2 className="mr-2 h-4 w-4" />
-                                            <span>Ünite Sihirbazı</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
+                                <DropdownMenuItem onSelect={() => setEditingBlock(block)} className="cursor-pointer">
+                                    <Edit2 className="mr-2 h-4 w-4" />
+                                    <span>Düzenle</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setWizardBlock(block)} className="cursor-pointer text-primary focus:text-primary focus:bg-primary/5">
+                                    <Wand2 className="mr-2 h-4 w-4" />
+                                    <span>Ünite Sihirbazı</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(block.id)} className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     <span>Sil</span>
@@ -223,8 +215,22 @@ export function BlockList({ blocks, projectName }: BlockListProps) {
 
     return (
         <div className="flex flex-col h-full bg-white rounded-md shadow-sm border overflow-hidden">
-            <div className="flex items-center justify-between p-3 border-b bg-slate-50/50">
-                <div className="relative group w-72">
+            {editingBlock && (
+                <BlockCreateModal
+                    editBlock={editingBlock}
+                    open
+                    onOpenChange={(o) => { if (!o) setEditingBlock(null); }}
+                />
+            )}
+            {wizardBlock && (
+                <UnitWizardModal
+                    block={wizardBlock}
+                    open
+                    onOpenChange={(o) => { if (!o) setWizardBlock(null); }}
+                />
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b bg-slate-50/50">
+                <div className="relative group w-full sm:w-72">
                     <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" />
                     <Input
                         placeholder="Bloklarda ara..."
@@ -241,7 +247,7 @@ export function BlockList({ blocks, projectName }: BlockListProps) {
             </div>
 
             <div className="flex-auto overflow-auto relative bg-white">
-                <Table>
+                <Table className="min-w-[640px]">
                     <TableHeader className="bg-slate-50 sticky top-0 z-10 shadow-sm">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="hover:bg-transparent border-b">

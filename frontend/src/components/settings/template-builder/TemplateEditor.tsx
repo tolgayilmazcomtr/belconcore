@@ -400,15 +400,15 @@ export function TemplateEditor({ initialConfig, templateType, projectId }: Templ
             <div className="flex flex-col h-full bg-white" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
 
                 {/* Toolbar */}
-                <div className="flex items-center justify-between h-10 px-3 border-b border-slate-200 bg-slate-50 shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-h-10 py-1.5 md:py-0 md:h-10 px-3 border-b border-slate-200 bg-slate-50 shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
                         <span className="text-xs font-semibold text-slate-700 truncate">
                             {templateType === 'offer' ? 'Teklif Şablonu' : 'Fatura Şablonu'}
                         </span>
-                        <span className="text-slate-300 text-xs">|</span>
-                        <span className="text-[11px] text-slate-400 font-mono">{pageSettings.page_size} · {dimLabel}</span>
-                        <span className="text-slate-300 text-xs">|</span>
-                        <span className="text-[11px] text-slate-400">{blocks.length} blok</span>
+                        <span className="hidden sm:inline text-slate-300 text-xs">|</span>
+                        <span className="hidden sm:inline text-[11px] text-slate-400 font-mono">{pageSettings.page_size} · {dimLabel}</span>
+                        <span className="hidden sm:inline text-slate-300 text-xs">|</span>
+                        <span className="hidden sm:inline text-[11px] text-slate-400">{blocks.length} blok</span>
                     </div>
 
                     {/* Zoom */}
@@ -441,16 +441,16 @@ export function TemplateEditor({ initialConfig, templateType, projectId }: Templ
                 </div>
 
                 {/* 3-pane */}
-                <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
 
                     {/* Left: palette — inside DndContext */}
-                    <div className="w-48 shrink-0 border-r border-slate-200 bg-slate-50 flex flex-col overflow-hidden">
+                    <div className="w-full md:w-48 shrink-0 max-h-48 md:max-h-none border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 flex flex-col overflow-hidden">
                         <BlockPalette onAddBlock={addBlock} />
                     </div>
 
                     {/* Center: canvas */}
                     <div
-                        className="flex-1 overflow-auto bg-[#e8eaed] flex justify-center items-start pt-8 pb-12 px-8"
+                        className="flex-1 shrink-0 md:shrink min-h-[60vh] md:min-h-0 overflow-auto bg-[#e8eaed] flex justify-start items-start [&>*]:mx-auto pt-4 md:pt-8 pb-12 px-3 md:px-8"
                         onClick={e => { if (e.target === e.currentTarget) setSelectedId(null); }}
                     >
                         <A4Canvas
@@ -463,7 +463,7 @@ export function TemplateEditor({ initialConfig, templateType, projectId }: Templ
                     </div>
 
                     {/* Right: settings */}
-                    <div className="w-56 shrink-0 border-l border-slate-200 bg-white flex flex-col overflow-hidden">
+                    <div className="w-full md:w-56 shrink-0 max-h-[70vh] md:max-h-none border-t md:border-t-0 md:border-l border-slate-200 bg-white flex flex-col overflow-hidden">
                         {/* Tab bar */}
                         <div className="flex border-b border-slate-200 shrink-0">
                             <button onClick={() => setRightPanel('block')}

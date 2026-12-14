@@ -58,7 +58,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto p-6 space-y-5">
+    <div className="max-w-lg mx-auto p-3 sm:p-6 space-y-5">
       <div className="flex items-center gap-2">
         <button onClick={() => router.back()} className="text-slate-400 hover:text-slate-600">
           <ChevronLeft size={18} />

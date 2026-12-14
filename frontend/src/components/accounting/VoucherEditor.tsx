@@ -150,12 +150,12 @@ export function VoucherEditor({ voucherId, initialDirection = 'payment', initial
     const bal = account?.summary ? balanceText(account.summary.balance) : null;
 
     return (
-        <div className="max-w-[1300px] mx-auto w-full px-4 pt-5 pb-24 space-y-4">
+        <div className="max-w-[1300px] mx-auto w-full px-3 sm:px-4 pt-5 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
                 <button onClick={() => router.back()} className="p-1.5 rounded hover:bg-white"><ArrowLeft className="w-5 h-5" /></button>
                 <h1 className="text-xl font-bold text-slate-900">{voucherId ? 'Fişi düzenle' : receipt ? 'Tahsilat fişi' : 'Ödeme fişi'}</h1>
                 {!voucherId && (
-                    <div className="ml-auto flex rounded-md border border-slate-200 bg-white p-0.5 text-xs">
+                    <div className="ml-auto flex flex-wrap rounded-md border border-slate-200 bg-white p-0.5 text-xs">
                         {(['receipt', 'payment'] as const).map(d => (
                             <button key={d} onClick={() => { setDirection(d); setAlloc({}); setLines(ls => ls.filter(l => d === 'payment' || !['endorse', 'barter'].includes(l.method))); }}
                                 className={`px-3 py-1.5 rounded ${direction === d ? (d === 'receipt' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white') : 'text-slate-600'}`}>
@@ -249,7 +249,7 @@ export function VoucherEditor({ voucherId, initialDirection = 'payment', initial
                             <label className="space-y-1 md:col-span-2"><L>Tutar (₺)</L>
                                 <input className={`${inp} text-right font-mono`} inputMode="decimal" value={l.amount} disabled={l.method === 'endorse'} onChange={e => setLine(i, { amount: e.target.value })} /></label>
                             <div className="md:col-span-12 flex items-center gap-2">
-                                <input className="flex-1 h-8 text-xs border border-slate-200 rounded px-2" placeholder="Satır açıklaması (isteğe bağlı)" value={l.description} onChange={e => setLine(i, { description: e.target.value })} />
+                                <input className="flex-1 min-w-0 h-8 text-xs border border-slate-200 rounded px-2" placeholder="Satır açıklaması (isteğe bağlı)" value={l.description} onChange={e => setLine(i, { description: e.target.value })} />
                                 <button onClick={() => setLines(ls => ls.filter((_, j) => j !== i))} className="p-1.5 text-red-500"><Trash2 className="w-4 h-4" /></button>
                             </div>
                             {l.method === 'barter' && (
@@ -265,7 +265,7 @@ export function VoucherEditor({ voucherId, initialDirection = 'payment', initial
             <section className="bg-white rounded-xl border border-slate-200 shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b">
                     <h2 className="text-sm font-semibold mr-auto">Hangi faturalar kapansın?</h2>
-                    <div className="flex rounded-md border border-slate-200 p-0.5 text-xs">
+                    <div className="flex flex-wrap rounded-md border border-slate-200 p-0.5 text-xs">
                         {([['auto', 'Otomatik (en eski vadeden)'], ['manual', 'Elle seç'], ['none', 'Dağıtma (avans)']] as [AllocMode, string][]).map(([m, lbl]) => (
                             <button key={m} onClick={() => setAllocMode(m)} className={`px-2.5 py-1 rounded ${allocMode === m ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>{lbl}</button>
                         ))}
@@ -276,7 +276,7 @@ export function VoucherEditor({ voucherId, initialDirection = 'payment', initial
                 ) : allocMode === 'none' ? (
                     <p className="p-4 text-sm text-slate-500">Tutar faturalara dağıtılmaz; cari hesabına avans olarak işlenir.</p>
                 ) : (
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500"><tr className="border-b">
                             <th className="text-left py-2 pl-4">Fatura</th><th className="text-left">Tarih</th><th className="text-left">Vade</th><th className="text-right">Kalan</th><th className="text-right pr-4 w-44">Kapatılacak</th>
                         </tr></thead>
@@ -299,12 +299,12 @@ export function VoucherEditor({ voucherId, initialDirection = 'payment', initial
                                 </tr>
                             );
                         })}</tbody>
-                    </table>
+                    </table></div>
                 )}
             </section>
 
-            {/* Özet + kaydet */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t px-4 py-3 flex flex-wrap items-center justify-end gap-4 z-30 text-sm">
+            {/* Özet + kaydet: kaydırma alanının altına yapışık (fixed değil; kenar çubuğunun üstüne binmez, içeriği örtmez) */}
+            <div className="sticky bottom-0 -mx-3 sm:-mx-4 bg-white/95 backdrop-blur border-t px-3 sm:px-4 py-3 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 z-30 text-sm">
                 <span>Fiş toplamı: <b className="font-mono">{tl(total)}</b></span>
                 <span className="text-slate-600">Faturalara: <b className="font-mono">{tl(effectiveAllocated)}</b></span>
                 {total - effectiveAllocated > 0.009 && <span className="text-amber-700">Avans: <b className="font-mono">{tl(total - effectiveAllocated)}</b></span>}

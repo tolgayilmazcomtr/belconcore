@@ -63,7 +63,7 @@ function PairBars({ rows, a, b, la, lb }: { rows: any[]; a: string; b: string; l
     const H = 160;
     return (
         <div>
-            <div className="flex gap-4 text-xs text-slate-600 mb-2">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 mb-2">
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: C_IN }} />{la}</span>
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: C_OUT }} />{lb}</span>
             </div>
@@ -73,7 +73,7 @@ function PairBars({ rows, a, b, la, lb }: { rows: any[]; a: string; b: string; l
                         <div className="w-1/3 max-w-[18px] rounded-t" style={{ height: `${(r[a] / max) * 100}%`, background: C_IN }} />
                         <div className="w-1/3 max-w-[18px] rounded-t" style={{ height: `${(r[b] / max) * 100}%`, background: C_OUT }} />
                         {hover === i && (
-                            <div className="absolute bottom-full mb-1 z-10 bg-white border shadow-md rounded px-2 py-1 text-[11px] whitespace-nowrap pointer-events-none">
+                            <div className={`absolute top-0 z-10 bg-white border shadow-md rounded px-2 py-1 text-[11px] whitespace-nowrap pointer-events-none ${i >= rows.length / 2 ? 'right-0' : 'left-0'}`}>
                                 <div className="font-medium">{monthLabel(r.month)}</div>
                                 <div>{la}: <b>{tl(r[a])}</b></div>
                                 <div>{lb}: <b>{tl(r[b])}</b></div>
@@ -192,13 +192,13 @@ export default function AdvancedReportsPage() {
     if (!activeProject) return <div className="p-10 text-center text-slate-500">Lütfen bir proje seçin.</div>;
 
     return (
-        <div className="max-w-[1500px] mx-auto w-full px-4 pt-6 pb-10 space-y-4">
+        <div className="max-w-[1500px] mx-auto w-full px-3 sm:px-4 pt-6 pb-10 space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gelişmiş Raporlar</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Gelişmiş Raporlar</h1>
                     <p className="text-sm text-slate-500 mt-1">{activeProject.name} · tüm tutarlar TL · sunucuda hesaplanır</p>
                 </div>
-                <div className="flex items-center gap-2 text-xs bg-white border rounded-lg px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs bg-white border rounded-lg px-3 py-2">
                     {lock ? <Lock className="w-3.5 h-3.5 text-amber-600" /> : <Unlock className="w-3.5 h-3.5 text-slate-400" />}
                     <span className="text-slate-600">Dönem kilidi:</span>
                     <input type="date" value={lockInput} max={iso(new Date())} onChange={e => setLockInput(e.target.value)} className="border rounded px-1.5 py-0.5" />
@@ -215,15 +215,15 @@ export default function AdvancedReportsPage() {
                         {t.label}
                     </button>
                 ))}
-                <div className="ml-auto flex items-center gap-2">
+                <div className="sm:ml-auto flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     {tab === 'statement' && (
-                        <select value={accountId} onChange={e => setAccountId(e.target.value)} className="text-xs border rounded px-2 py-1.5 bg-white w-56">
+                        <select value={accountId} onChange={e => setAccountId(e.target.value)} className="text-xs border rounded px-2 py-1.5 bg-white w-full sm:w-56">
                             <option value="">Cari seçin…</option>
                             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
                     )}
                     {dated && (
-                        <div className="flex items-center gap-1 text-xs bg-white border rounded px-2 py-1">
+                        <div className="flex flex-wrap items-center gap-1 text-xs bg-white border rounded px-2 py-1">
                             <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} className="outline-none" />
                             <span className="text-slate-400">–</span>
                             <input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className="outline-none" />
@@ -263,7 +263,7 @@ function Pnl({ d }: { d: any }) {
     const t = d.totals;
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                 <Stat label="Satışlar (KDV hariç)" value={tl(t.revenue)} />
                 <Stat label="Alışlar / giderler (KDV hariç)" value={tl(t.cost)} />
                 <Stat label="Brüt kâr" value={tl(t.profit)} tone={t.profit >= 0 ? 'text-emerald-700' : 'text-red-600'} sub={t.margin !== null ? `Marj ${pct(t.margin)}` : undefined} />
@@ -301,7 +301,7 @@ function Cashflow({ d }: { d: any }) {
     const low = d.lowest;
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
                 <Stat label="Bugünkü kasa + banka" value={tl(d.opening_balance)} />
                 <Stat label="Gecikmiş tahsilat" value={tl(d.overdue.in)} tone="text-amber-700" sub="vadesi geçmiş, bu aya eklendi" />
                 <Stat label="Gecikmiş ödeme" value={tl(d.overdue.out)} tone="text-red-600" sub="vadesi geçmiş, bu aya eklendi" />
@@ -348,7 +348,7 @@ function Aging({ d }: { d: any }) {
     const recv = d.side === 'receivable';
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
                 <Stat label={recv ? 'Toplam alacak' : 'Toplam borç'} value={tl(d.totals.total)} />
                 {BUCKETS.map(([k, l]) => <Stat key={k} label={l} value={tl(d.totals[k])} tone={k === 'not_due' ? 'text-slate-900' : k === 'd90p' ? 'text-red-600' : 'text-amber-700'} />)}
             </div>
@@ -385,7 +385,7 @@ function Budget({ d }: { d: any }) {
     const used = t.planned > 0 ? t.realized / t.planned : 0;
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                 <Stat label="Bütçe" value={tl(t.planned)} />
                 <Stat label="Taahhüt (sözleşme)" value={tl(t.committed)} />
                 <Stat label="Gerçekleşen" value={tl(t.realized)} sub={`Bütçenin ${pct(used)}'i`} />
@@ -423,7 +423,7 @@ function UnitSales({ d }: { d: any }) {
     const t = d.totals;
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                 <Stat label="Satılan / rezerve / müsait" value={`${t.sold} / ${t.reserved} / ${t.available}`} sub={`${t.units} bağımsız bölüm`} />
                 <Stat label="Satış bedeli (sözleşme)" value={tl(t.sale_price)} />
                 <Stat label="Tahsil edilen" value={tl(t.paid)} tone="text-emerald-700" />
@@ -460,7 +460,7 @@ function UnitSales({ d }: { d: any }) {
 function Vat({ d }: { d: any }) {
     return (
         <>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Stat label="Hesaplanan KDV (satış)" value={tl(d.totals.output_vat)} />
                 <Stat label="İndirilecek KDV (alış)" value={tl(d.totals.input_vat)} />
                 <Stat label={d.totals.payable >= 0 ? 'Ödenecek KDV' : 'Devreden KDV'} value={tl(Math.abs(d.totals.payable))} tone={d.totals.payable >= 0 ? 'text-red-600' : 'text-emerald-700'} />
@@ -491,7 +491,7 @@ function Statement({ d }: { d: any }) {
     const bal = d.closing_balance;
     return (
         <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <Stat label="Devreden" value={tl(d.opening_balance, 2)} />
                 <Stat label="Borç toplamı" value={tl(d.totals.debit, 2)} />
                 <Stat label="Alacak toplamı" value={tl(d.totals.credit, 2)} />

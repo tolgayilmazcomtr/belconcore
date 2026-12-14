@@ -81,7 +81,7 @@ function PaymentForm({ invoice, onAdded }: PaymentFormProps) {
                         placeholder="Banka adı" className="h-7 text-xs border border-slate-200 rounded px-2 w-32 bg-white" />
                 )}
                 {form.method !== 'check' && (
-                    <FinanceAccountSelect value={cashAcc} onChange={v => { setCashAcc(v); setTouched(true); }} className="w-44" />
+                    <FinanceAccountSelect value={cashAcc} onChange={v => { setCashAcc(v); setTouched(true); }} className="w-full sm:w-44" />
                 )}
                 <button onClick={save} disabled={loading}
                     className="h-7 px-3 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60 flex items-center gap-1">
@@ -135,14 +135,14 @@ export function InvoiceDetailModal({ invoice, open, onClose, onUpdated }: Props)
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/20"
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 px-3"
             onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-[620px] max-h-[82vh] overflow-y-auto mt-16">
+            <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-[620px] max-h-[82vh] overflow-y-auto mt-16">
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                        <FileText size={15} className="text-slate-400" />
-                        <span className="font-semibold text-slate-800 text-sm">{invoice.account?.name || '—'}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                        <FileText size={15} className="text-slate-400 shrink-0" />
+                        <span className="font-semibold text-slate-800 text-sm truncate">{invoice.account?.name || '—'}</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <button
@@ -157,13 +157,13 @@ export function InvoiceDetailModal({ invoice, open, onClose, onUpdated }: Props)
                     </div>
                 </div>
 
-                <div className="px-5 py-4 space-y-4">
+                <div className="px-3 sm:px-5 py-4 space-y-4">
                     {/* Invoice info row */}
                     <div>
                         <p className="text-[11px] text-slate-400 uppercase font-semibold tracking-wide mb-2.5">
                             {invoice.type === 'sales' ? 'Satış Faturası' : 'Alış Faturası'}
                         </p>
-                        <div className="grid grid-cols-4 gap-4 text-xs">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                             <div>
                                 <p className="text-slate-400 uppercase text-[10px] font-semibold tracking-wide mb-0.5">Belge Türü</p>
                                 <p className="font-medium text-slate-700">
@@ -196,7 +196,7 @@ export function InvoiceDetailModal({ invoice, open, onClose, onUpdated }: Props)
                     {/* Items table */}
                     <div>
                         <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wide mb-2">Fatura Kalemleri</p>
-                        <div className="border border-slate-100 rounded-lg overflow-hidden">
+                        <div className="border border-slate-100 rounded-lg overflow-x-auto"><div className="min-w-[480px]">
                             <div className="grid bg-slate-50 text-[10px] font-semibold text-slate-400 uppercase tracking-wide px-3 py-1.5"
                                 style={{ gridTemplateColumns: '1fr 60px 60px 80px 60px 80px' }}>
                                 <span>HİZMET / ÜRÜN</span>
@@ -230,7 +230,7 @@ export function InvoiceDetailModal({ invoice, open, onClose, onUpdated }: Props)
                                     <span>Fatura Bedeli</span><span>{fmtMoney(invoice.total)}</span>
                                 </div>
                             </div>
-                        </div>
+                        </div></div>
                     </div>
 
                     {/* Payments */}
@@ -239,12 +239,12 @@ export function InvoiceDetailModal({ invoice, open, onClose, onUpdated }: Props)
                             <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wide mb-2">Ödemeler</p>
                             <div className="space-y-1">
                                 {invoice.payments?.map(p => (
-                                    <div key={p.id} className="flex items-center justify-between px-3 py-1.5 bg-slate-50 rounded text-xs border border-slate-100 group">
+                                    <div key={p.id} className="flex flex-wrap items-center justify-between gap-x-2 px-3 py-1.5 bg-slate-50 rounded text-xs border border-slate-100 group">
                                         <span className="text-slate-500">{fmtDate(p.date)}</span>
                                         <span className="text-slate-500">{METHOD_LABEL[p.method]}</span>
                                         <span className="font-semibold text-slate-700">{fmtMoney(p.amount)}</span>
                                         <button onClick={() => handleDeletePayment(p.id)}
-                                            className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-all">
+                                            className="sm:opacity-0 sm:group-hover:opacity-100 text-red-400 hover:text-red-600 transition-all">
                                             <Trash2 size={12} />
                                         </button>
                                     </div>

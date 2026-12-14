@@ -23,6 +23,7 @@ class AccountMovement extends Model
         'opening'        => 'Açılış bakiyesi',
         'transfer'       => 'Virman',
         'adjustment'     => 'Düzeltme',
+        'sale'           => 'Satış bedeli (sözleşme)',
     ];
 
     protected $guarded = ['id'];

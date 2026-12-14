@@ -131,9 +131,9 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
     const now = Date.now();
 
     return (
-        <div className="flex flex-col h-full min-h-0">
+        <div className="flex flex-col h-full min-h-0 min-w-0">
             {!compact && (
-                <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b bg-white">
+                <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-3 border-b bg-white">
                     <Select value={status} onValueChange={setStatus}>
                         <SelectTrigger className="w-44 h-8 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -176,7 +176,7 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
             )}
 
             {selected.size > 0 && (
-                <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-primary/5 border-b text-xs">
+                <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2 bg-primary/5 border-b text-xs">
                     <span className="font-medium">{selected.size} seçili</span>
                     {assignees.length > 0 && (
                         <Select onValueChange={v => bulk('assign', { assigned_to: v === 'none' ? null : Number(v) })}>
@@ -209,7 +209,7 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
             )}
 
             <div className="flex-1 min-h-0 overflow-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[900px] text-sm">
                     <thead className="sticky top-0 bg-slate-50 z-10 text-[11px] uppercase tracking-wide text-slate-500">
                         <tr className="border-b">
                             {!compact && (
@@ -284,7 +284,7 @@ export function LeadListView({ params, onLeadClick, defaultSort = '-submitted_at
             </div>
 
             {meta.last_page > 1 && (
-                <div className="flex items-center justify-between px-4 py-2 border-t bg-white text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-t bg-white text-xs text-slate-600">
                     <span>Sayfa {meta.current_page} / {meta.last_page} · {meta.total} kayıt</span>
                     <div className="flex gap-1">
                         <Button size="icon-sm" variant="outline" disabled={page <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft className="w-4 h-4" /></Button>

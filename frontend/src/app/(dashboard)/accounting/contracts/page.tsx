@@ -191,7 +191,7 @@ function PayModal({ contractId, installment, onClose, onSuccess }: PayModalProps
 
   return (
     <ModalOverlay onClose={onClose}>
-      <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
         <ModalHeader title="Ödeme Kaydet" onClose={onClose} />
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
@@ -280,7 +280,7 @@ function InvoiceModal({ contractId, installment, accounts, onClose, onSuccess }:
 
   return (
     <ModalOverlay onClose={onClose}>
-      <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
         <ModalHeader title="Faturalaştır" onClose={onClose} />
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <FormField label="Hesap">
@@ -393,7 +393,7 @@ function ContractFormModal({ contract, projectId, onClose, onSuccess }: Contract
 
   return (
     <ModalOverlay onClose={onClose}>
-      <div className="w-full max-w-lg bg-white rounded-lg shadow-xl">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
         <ModalHeader title={contract ? 'Sözleşme Düzenle' : 'Yeni Sözleşme'} onClose={onClose} />
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <FormField label="Başlık *">
@@ -504,7 +504,7 @@ function AddInstallmentModal({ contractId, nextNo, onClose, onSuccess }: AddInst
 
   return (
     <ModalOverlay onClose={onClose}>
-      <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
         <ModalHeader title="Taksit Ekle" onClose={onClose} />
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -657,7 +657,7 @@ function EditInstallmentModal({ contractId, installment, onClose, onSuccess }: E
 
   return (
     <ModalOverlay onClose={onClose}>
-      <div className="w-full max-w-lg bg-white rounded-lg shadow-xl">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
         <ModalHeader title={`Taksit Düzenle — #${installment.installment_no}`} onClose={onClose} />
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -808,7 +808,7 @@ function DetailPanel({ contract, accounts, onEdit, onDeleted, onRefresh, onBack 
         </button>
       )}
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-5">
         {/* Alert strip */}
         {overdue.length > 0 && (
           <div className="flex items-center gap-2 px-3 py-2 bg-red-50 border border-red-100 rounded text-sm text-red-700">
@@ -824,7 +824,7 @@ function DetailPanel({ contract, accounts, onEdit, onDeleted, onRefresh, onBack 
         )}
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-slate-400">{contractTypeIcon(contract.type)}</span>
@@ -835,7 +835,7 @@ function DetailPanel({ contract, accounts, onEdit, onDeleted, onRefresh, onBack 
               <p className="text-sm text-slate-500 mt-0.5">{contract.counterparty}</p>
             )}
           </div>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
             <select
               value={contract.status}
               disabled={statusSaving}
@@ -931,8 +931,8 @@ function DetailPanel({ contract, accounts, onEdit, onDeleted, onRefresh, onBack 
           {(!contract.installments || contract.installments.length === 0) ? (
             <p className="text-sm text-slate-400 py-4 text-center">Henüz taksit yok.</p>
           ) : (
-            <div className="overflow-x-auto -mx-5">
-              <table className="w-full text-xs">
+            <div className="overflow-x-auto -mx-3 sm:-mx-5">
+              <table className="w-full min-w-[640px] text-xs">
                 <thead>
                   <tr className="border-y border-slate-100 bg-slate-50">
                     <th className="pl-5 py-2 text-left font-medium text-slate-500 w-8">No</th>
@@ -1211,7 +1211,7 @@ export default function ContractsPage() {
   return (
     <div className="flex flex-col h-full bg-slate-50">
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 py-3 bg-white border-b border-slate-200 flex-shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 bg-white border-b border-slate-200 flex-shrink-0">
         <h1 className="text-sm font-semibold text-slate-900">Sözleşmeler</h1>
         <button
           onClick={() => { setEditContract(undefined); setShowForm(true); }}
@@ -1222,7 +1222,7 @@ export default function ContractsPage() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 px-4 py-3 flex-shrink-0">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 px-3 sm:px-4 py-3 flex-shrink-0">
         <KpiTile
           label="Aktif Sözleşmeler"
           value={String(activeCount)}

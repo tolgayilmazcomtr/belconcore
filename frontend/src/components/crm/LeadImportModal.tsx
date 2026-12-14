@@ -223,8 +223,8 @@ export function LeadImportModal({ onSuccess }: LeadImportModalProps) {
                     <Upload className="h-4 w-4" /> İçe Aktar
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[560px] p-0 overflow-hidden">
-                <div className="bg-slate-50 border-b px-6 py-4">
+            <DialogContent className="sm:max-w-[560px] max-h-[90vh] p-0 overflow-y-auto">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <FileSpreadsheet className="w-5 h-5 text-primary" /> Başak CRM&apos;den İçe Aktar
@@ -235,7 +235,7 @@ export function LeadImportModal({ onSuccess }: LeadImportModalProps) {
                     </DialogHeader>
                 </div>
 
-                <div className="px-6 py-5 space-y-4 max-h-[65vh] overflow-y-auto">
+                <div className="px-4 sm:px-6 py-5 space-y-4 max-h-[65vh] overflow-y-auto">
                     {result ? (
                         /* ── Sonuç ── */
                         <div className="flex flex-col items-center text-center gap-3 py-4">
@@ -283,7 +283,7 @@ export function LeadImportModal({ onSuccess }: LeadImportModalProps) {
                                         <span className="text-xs text-slate-400">Anlaşma Adı, Müşteri, Telefon, Kolon/Aşama, Notlar, Yorumlar...</span>
                                     </button>
                                 ) : (
-                                    <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5">
                                         <div className="flex items-center gap-2 text-sm text-slate-700 min-w-0">
                                             <FileSpreadsheet size={16} className="text-primary shrink-0" />
                                             <span className="truncate font-medium">{fileName}</span>
@@ -323,7 +323,7 @@ export function LeadImportModal({ onSuccess }: LeadImportModalProps) {
                 </div>
 
                 {!result && (
-                    <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-2">
+                    <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-2">
                         <Button variant="outline" type="button" onClick={() => setIsOpen(false)}>İptal</Button>
                         <Button onClick={handleImport} disabled={rows.length === 0 || importing} className="min-w-[150px] gap-2">
                             {importing ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}

@@ -21,14 +21,14 @@ function Templates() {
     const act = async (fn: () => Promise<any>) => { try { const r = await fn(); toast.success(r.data.message); load(); } catch (e) { toast.error(apiError(e)); } };
 
     return (
-        <div className="max-w-[1300px] mx-auto w-full px-4 pt-5 pb-10 space-y-4">
+        <div className="max-w-[1300px] mx-auto w-full px-3 sm:px-4 pt-5 pb-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <Link href="/contracts" className="p-1.5 rounded hover:bg-slate-100"><ArrowLeft className="w-5 h-5" /></Link>
-                    <div><h1 className="text-2xl font-bold">Sözleşme şablonları</h1>
+                <div className="flex items-center gap-2 min-w-0">
+                    <Link href="/contracts" className="p-1.5 rounded hover:bg-slate-100 shrink-0"><ArrowLeft className="w-5 h-5" /></Link>
+                    <div className="min-w-0"><h1 className="text-xl sm:text-2xl font-bold">Sözleşme şablonları</h1>
                         <p className="text-sm text-slate-500">Şablonlar tüm projelerde ortaktır. Sistem şablonlarını düzenleyebilir, kopyalayabilir ya da yeni şablon ekleyebilirsiniz.</p></div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <button onClick={() => setSettings(true)} className="px-3 py-2 text-sm rounded-md border bg-white flex items-center gap-1.5"><Settings2 className="w-4 h-4" /> Sözleşme bilgileri</button>
                     <Link href="/contracts/templates/new" className="px-3 py-2 text-sm rounded-md bg-slate-900 text-white flex items-center gap-1.5"><Plus className="w-4 h-4" /> Yeni şablon</Link>
                 </div>

@@ -55,7 +55,7 @@ export default function CrmTodayPage() {
     ];
 
     return (
-        <div className="max-w-[1600px] mx-auto w-full px-4 pt-6 pb-10 space-y-6">
+        <div className="max-w-[1600px] mx-auto w-full min-w-0 px-3 sm:px-4 pt-6 pb-10 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <Link href="/crm" className="text-xs text-slate-500 hover:text-primary flex items-center gap-1 mb-1"><ArrowLeft className="w-3 h-3" /> Tüm fırsatlar</Link>

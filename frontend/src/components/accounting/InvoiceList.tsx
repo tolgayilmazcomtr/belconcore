@@ -52,17 +52,17 @@ export function InvoiceList({ type, accountId, compact = false }: { type: 'sales
             {s && !compact && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[['Fatura sayısı', String(s.count)], ['Toplam (KDV dahil)', tl(s.total)], [isSales ? 'Tahsil edilecek' : 'Ödenecek', tl(s.remaining)], ['Vadesi geçmiş', tl(s.overdue)]].map(([l, v], i) => (
-                        <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-lg font-bold font-mono ${i === 3 && s.overdue > 0 ? 'text-red-600' : ''}`}>{v}</p></div>
+                        <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-base sm:text-lg font-bold font-mono break-words ${i === 3 && s.overdue > 0 ? 'text-red-600' : ''}`}>{v}</p></div>
                     ))}
                 </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2 bg-white rounded-xl border px-3 py-2">
-                <div className="flex rounded-md border border-slate-200 p-0.5 text-xs">
+                <div className="flex flex-wrap rounded-md border border-slate-200 p-0.5 text-xs">
                     {FILTERS.map(([k, l]) => <button key={k} onClick={() => { setStatus(k); setPage(1); }} className={`px-2.5 py-1 rounded ${status === k ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>{l}</button>)}
                 </div>
-                <div className="relative"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="No, cari, açıklama…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-56" /></div>
+                <div className="relative w-full sm:w-auto"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="No, cari, açıklama…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-full sm:w-56" /></div>
                 <input value={tag} onChange={e => { setTag(e.target.value.replace('#', '')); setPage(1); }} placeholder="#etiket" className="h-8 px-2 text-sm border rounded-md w-28" />
                 <input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} className="h-8 px-2 text-sm border rounded-md" />
                 <span className="text-slate-400">–</span>
@@ -73,7 +73,7 @@ export function InvoiceList({ type, accountId, compact = false }: { type: 'sales
                 {!res ? <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : rows.length === 0 ? (
                     <p className="p-10 text-center text-sm text-slate-500">Fatura bulunamadı.</p>
                 ) : (
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[900px] text-sm">
                         <thead className="text-[11px] uppercase tracking-wide text-slate-500 bg-slate-50"><tr>
                             <th className="text-left py-2 pl-4">Tarih</th><th className="text-left">No</th>{!accountId && <th className="text-left">Cari</th>}<th className="text-left">Açıklama</th>
                             <th className="text-left">Vade</th><th className="text-right">Toplam</th><th className="text-right">Kalan</th><th className="text-left pl-3">Durum</th><th className="w-24" />
@@ -103,7 +103,7 @@ export function InvoiceList({ type, accountId, compact = false }: { type: 'sales
                     </table>
                 )}
                 {res && res.last_page > 1 && (
-                    <div className="flex items-center justify-between px-4 py-2 border-t text-xs text-slate-600">
+                    <div className="sticky left-0 flex items-center justify-between gap-2 px-4 py-2 border-t text-xs text-slate-600">
                         <span>Sayfa {res.current_page} / {res.last_page} · {res.total} fatura</span>
                         <div className="flex gap-1">
                             <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="p-1 border rounded disabled:opacity-40"><ChevronLeft className="w-4 h-4" /></button>

@@ -30,9 +30,9 @@ export function CustomerPicker({ value, onChange }: { value: number | null; onCh
 
     return (
         <div ref={ref} className="relative">
-            <button type="button" onClick={() => setOpen(o => !o)} className="w-full h-9 px-3 border rounded-md bg-white text-sm flex items-center justify-between">
-                <span className={sel ? 'text-slate-900' : 'text-slate-400'}>{sel ? `${customerName(sel)}${sel.phone ? ' · ' + sel.phone : ''}` : 'Müşteri seçin…'}</span>
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+            <button type="button" onClick={() => setOpen(o => !o)} className="w-full h-9 px-3 border rounded-md bg-white text-sm flex items-center justify-between gap-2">
+                <span className={`min-w-0 truncate ${sel ? 'text-slate-900' : 'text-slate-400'}`}>{sel ? `${customerName(sel)}${sel.phone ? ' · ' + sel.phone : ''}` : 'Müşteri seçin…'}</span>
+                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
             </button>
             {open && (
                 <div className="absolute z-30 mt-1 w-full bg-white border rounded-md shadow-lg">

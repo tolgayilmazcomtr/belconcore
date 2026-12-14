@@ -80,11 +80,11 @@ export default function OffersPage() {
     }
 
     return (
-        <div className="h-[calc(100vh-80px)] flex flex-col pt-6 px-6 max-w-[1700px] mx-auto w-full pb-6 gap-5">
+        <div className="md:h-[calc(100vh-80px)] flex flex-col pt-4 sm:pt-6 px-3 sm:px-6 max-w-[1700px] mx-auto w-full min-w-0 pb-6 gap-4 sm:gap-5">
             {/* Page Header */}
-            <div className="flex items-center justify-between shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">
                         Teklifler
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
@@ -97,7 +97,7 @@ export default function OffersPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 shrink-0">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 shrink-0">
                 <button
                     onClick={() => setStatusFilter('all')}
                     className={`bg-white rounded-xl border p-4 text-left transition-all hover:shadow-md ${statusFilter === 'all' ? 'border-primary ring-1 ring-primary/20' : 'border-slate-200'}`}
@@ -160,7 +160,7 @@ export default function OffersPage() {
             </div>
 
             {/* Tab bar for active filter label */}
-            <div className="flex items-center gap-2 shrink-0 -mb-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0 -mb-2">
                 {STATUS_FILTERS.map(f => (
                     <button
                         key={f.value}
@@ -181,7 +181,7 @@ export default function OffersPage() {
             </div>
 
             {/* Offer List */}
-            <div className="flex-grow flex flex-col min-h-0">
+            <div className="flex-grow flex flex-col h-[75vh] md:h-auto min-h-0 min-w-0">
                 {isLoading ? (
                     <div className="flex-auto bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center">
                         <Loader2 className="h-8 w-8 animate-spin text-primary/60" />

@@ -139,7 +139,7 @@ function UserModal({ user, roles, onClose, onSaved }: {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
             <div
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -370,7 +370,7 @@ export default function PermissionsPage() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto p-6 space-y-5">
+        <div className="max-w-4xl mx-auto p-3 sm:p-6 space-y-5">
             {/* Header */}
             <div className="flex items-center gap-3">
                 <button onClick={() => router.back()} className="text-slate-400 hover:text-slate-600">
@@ -402,7 +402,7 @@ export default function PermissionsPage() {
             ) : tab === 'users' ? (
                 /* ── USERS TAB ── */
                 <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 border-b border-slate-100">
                         <p className="text-sm font-semibold text-slate-700">{users.length} kullanıcı</p>
                         <button
                             onClick={() => setUserModal({ open: true })}
@@ -414,7 +414,7 @@ export default function PermissionsPage() {
 
                     <div className="divide-y divide-slate-50">
                         {users.map(u => (
-                            <div key={u.id} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50 group">
+                            <div key={u.id} className="flex items-center gap-2 sm:gap-4 px-3 sm:px-5 py-3 hover:bg-slate-50 group">
                                 {/* Avatar */}
                                 <div className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
                                     {u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
@@ -436,7 +436,7 @@ export default function PermissionsPage() {
                                 {/* Projects */}
                                 <span className="text-[10px] text-slate-400 shrink-0 hidden sm:block">{u.projects_count} proje</span>
                                 {/* Actions */}
-                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 shrink-0">
+                                <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 shrink-0">
                                     <button
                                         onClick={() => setUserModal({ open: true, user: u })}
                                         className="p-1.5 rounded hover:bg-slate-200 text-slate-500"
@@ -463,12 +463,12 @@ export default function PermissionsPage() {
             ) : (
                 /* ── ROLES TAB ── */
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <p className="text-xs text-slate-500">Her rol için hangi modüllere erişileceğini belirleyin. Bu ayarlar o rolü taşıyan tüm kullanıcıları etkiler.</p>
                         <button
                             onClick={handleInitDefaults}
                             disabled={initLoading}
-                            className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 text-xs font-medium text-slate-600 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+                            className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 text-xs font-medium text-slate-600 rounded-lg hover:bg-slate-50 disabled:opacity-50 self-start sm:self-auto shrink-0 whitespace-nowrap"
                         >
                             <RefreshCw size={12} className={initLoading ? 'animate-spin' : ''} />
                             Varsayılana Sıfırla
@@ -482,8 +482,8 @@ export default function PermissionsPage() {
 
                         return (
                             <div key={role.id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 bg-slate-50">
-                                    <div className="flex items-center gap-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 border-b border-slate-100 bg-slate-50">
+                                    <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                                         <span className={`text-xs font-semibold border rounded-full px-2.5 py-0.5 ${ROLE_COLORS[role.name] ?? 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                                             {role.name}
                                         </span>
@@ -509,7 +509,7 @@ export default function PermissionsPage() {
                                         return (
                                             <label
                                                 key={mod.key}
-                                                className={`flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors select-none ${isAdminRole ? 'opacity-60 cursor-not-allowed' : 'hover:bg-slate-50'} ${idx % 2 === 0 && !isAdminRole ? '' : ''}`}
+                                                className={`flex items-center gap-3 px-3 sm:px-5 py-3 cursor-pointer transition-colors select-none ${isAdminRole ? 'opacity-60 cursor-not-allowed' : 'hover:bg-slate-50'} ${idx % 2 === 0 && !isAdminRole ? '' : ''}`}
                                             >
                                                 <div
                                                     className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border-2 transition-colors ${enabled ? 'bg-blue-600 border-blue-600' : 'border-slate-200 bg-white'}`}

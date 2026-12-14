@@ -192,7 +192,7 @@ function ItemModal({
     return (
         <Dialog open={open} onOpenChange={v => !v && onClose()}>
             <DialogContent className="sm:max-w-[680px] p-0 overflow-hidden gap-0">
-                <div className="bg-slate-50 border-b px-6 py-4">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                             <Building2 className="w-5 h-5 text-primary" />
@@ -204,7 +204,7 @@ function ItemModal({
                     </DialogHeader>
                 </div>
 
-                <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5 max-h-[75vh] overflow-y-auto">
+                <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-5 space-y-5 max-h-[75vh] overflow-y-auto">
                     {/* İmalat Adı + Kategori */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5 col-span-2">
@@ -322,7 +322,7 @@ function ItemModal({
                     </div>
                 </form>
 
-                <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-3">
+                <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-3">
                     <Button variant="outline" type="button" onClick={onClose}>İptal</Button>
                     <Button onClick={handleSubmit} disabled={loading} className="min-w-[120px]">
                         {loading ? 'Kaydediliyor...' : editItem ? 'Güncelle' : 'Kaydet'}
@@ -463,7 +463,7 @@ function QuickActualModal({
 
     return (
         <Dialog open={!!item} onOpenChange={v => !v && onClose()}>
-            <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden gap-0">
+            <DialogContent className="sm:max-w-[420px] p-0 gap-0 max-h-[90vh] overflow-y-auto">
                 <div className="bg-emerald-600 px-5 py-4 text-white">
                     <h3 className="font-semibold text-base">{item.name}</h3>
                     <p className="text-emerald-100 text-xs mt-0.5">Gerçekleşen fiyat gir</p>
@@ -639,9 +639,9 @@ export default function CostsPage() {
     );
 
     return (
-        <div className="flex flex-col h-full bg-slate-50/50">
+        <div className="flex flex-col md:h-full bg-slate-50/50">
             {/* ── Header ── */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3.5 bg-white border-b shrink-0">
                 <div>
                     <h1 className="text-sm font-semibold text-slate-800">Maliyet Takip</h1>
                     <p className="text-xs text-slate-400 mt-0.5">{activeProject.name}</p>
@@ -659,7 +659,7 @@ export default function CostsPage() {
             </div>
 
             {/* ── Summary Cards ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 px-5 py-4 shrink-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 px-3 sm:px-5 py-4 shrink-0">
                 {/* Toplam Planlanan */}
                 <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Toplam Planlanan</p>
@@ -742,8 +742,8 @@ export default function CostsPage() {
             </div>
 
             {/* ── Filters ── */}
-            <div className="flex items-center gap-3 px-5 pb-3 shrink-0">
-                <div className="relative flex-1 max-w-xs">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-3 sm:px-5 pb-3 shrink-0">
+                <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-xs">
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                     <Input value={search} onChange={e => setSearch(e.target.value)}
                         placeholder="İmalat veya firma ara..." className="pl-8 h-8 text-sm" />
@@ -785,7 +785,7 @@ export default function CostsPage() {
             </div>
 
             {/* ── Table ── */}
-            <div className="flex-1 overflow-auto px-5 pb-5">
+            <div className="md:flex-1 overflow-auto px-3 sm:px-5 pb-5">
                 {loading ? (
                     <div className="flex items-center justify-center h-40">
                         <RefreshCw className="w-5 h-5 text-slate-300 animate-spin" />
@@ -803,7 +803,7 @@ export default function CostsPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm min-w-[760px]">
                         {/* Table Header */}
                         <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-2 px-4 py-2.5 bg-slate-50 border-b text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
                             <span>İmalat</span>

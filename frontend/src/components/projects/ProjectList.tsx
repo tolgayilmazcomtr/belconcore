@@ -46,6 +46,7 @@ export function ProjectList({ projects, onRowClick }: ProjectListProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
     const [rowSelection, setRowSelection] = useState({});
+    const [editingProject, setEditingProject] = useState<Project | null>(null);
     const { setProjects } = useProjectStore();
 
     const handleExport = () => {
@@ -209,15 +210,10 @@ export function ProjectList({ projects, onRowClick }: ProjectListProps) {
                             <DropdownMenuContent align="end" className="w-48">
                                 <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <ProjectCreateModal
-                                    editProject={project}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer">
-                                            <Edit2 className="mr-2 h-4 w-4" />
-                                            <span>Düzenle</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
+                                <DropdownMenuItem onSelect={() => setEditingProject(project)} className="cursor-pointer">
+                                    <Edit2 className="mr-2 h-4 w-4" />
+                                    <span>Düzenle</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(project.id)} className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     <span>Sil</span>
@@ -250,9 +246,16 @@ export function ProjectList({ projects, onRowClick }: ProjectListProps) {
 
     return (
         <div className="flex flex-col h-full bg-white rounded-md">
+            {editingProject && (
+                <ProjectCreateModal
+                    editProject={editingProject}
+                    open
+                    onOpenChange={(o) => { if (!o) setEditingProject(null); }}
+                />
+            )}
             {/* Odoo Style Toolbar Setup in Component */}
-            <div className="flex items-center justify-between p-3 border-b bg-slate-50/50">
-                <div className="relative group w-72">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b bg-slate-50/50">
+                <div className="relative group w-full sm:w-72">
                     <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" />
                     <Input
                         placeholder="Projelerde ara..."
@@ -269,7 +272,7 @@ export function ProjectList({ projects, onRowClick }: ProjectListProps) {
             </div>
 
             <div className="flex-auto overflow-auto relative">
-                <Table>
+                <Table className="min-w-[760px]">
                     <TableHeader className="bg-slate-50/80 sticky top-0 z-10 backdrop-blur-sm">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="hover:bg-transparent border-b">

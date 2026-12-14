@@ -63,6 +63,8 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
     const [rowSelection, setRowSelection] = useState({});
+    const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
     const { setCustomers } = useCrmStore();
 
     const handleExport = () => {
@@ -208,18 +210,13 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
                                     <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuContent align="end" collisionPadding={8} className="w-48">
                                 <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <CustomerCreateModal
-                                    editCustomer={customer}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e: Event) => e.preventDefault()} className="cursor-pointer">
-                                            <Edit2 className="mr-2 h-4 w-4" />
-                                            <span>Düzenle</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
+                                <DropdownMenuItem onSelect={() => { setEditingCustomer(customer); setIsEditOpen(true); }} className="cursor-pointer">
+                                    <Edit2 className="mr-2 h-4 w-4" />
+                                    <span>Düzenle</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(customer.id)} className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     <span>Sil</span>
@@ -252,9 +249,9 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
     });
 
     return (
-        <div className="flex flex-col h-full bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between p-3 border-b border-slate-100 bg-slate-50/50">
-                <div className="relative group w-[360px]">
+        <div className="flex flex-col h-full min-w-0 bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b border-slate-100 bg-slate-50/50">
+                <div className="relative group w-full sm:w-[360px]">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                     <Input
                         placeholder="İsim, firma, mail veya telefon ile ara..."
@@ -271,7 +268,7 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
             </div>
 
             <div className="flex-auto overflow-auto relative bg-white">
-                <Table>
+                <Table className="min-w-[760px]">
                     <TableHeader className="bg-slate-50 sticky top-0 z-10 shadow-sm border-b border-slate-200">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="hover:bg-transparent border-none">
@@ -307,7 +304,10 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
                                     `}
                                 >
                                     {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id} className="py-3 border-b border-slate-100 px-4">
+                                        <TableCell
+                                            key={cell.id}
+                                            className={`py-3 border-b border-slate-100 px-4 ${cell.column.id === 'actions' ? 'sticky right-0 bg-white/95 group-hover:bg-slate-50' : ''}`}
+                                        >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </TableCell>
                                     ))}
@@ -330,6 +330,12 @@ export function CustomerList({ customers, projectName, onRowClick }: CustomerLis
             <div className="p-3 py-2 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500 flex justify-between items-center shrink-0">
                 <span>Toplam {table.getFilteredRowModel().rows.length} müşteri listeleniyor</span>
             </div>
+
+            <CustomerCreateModal
+                editCustomer={editingCustomer ?? undefined}
+                open={isEditOpen}
+                onOpenChange={setIsEditOpen}
+            />
         </div>
     );
 }

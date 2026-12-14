@@ -182,6 +182,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('contracts/{id}/duplicate', [\App\Http\Controllers\ContractDocumentController::class, 'duplicate'])->whereNumber('id');
         Route::get('contracts/{id}/pdf', [\App\Http\Controllers\ContractDocumentController::class, 'pdf'])->whereNumber('id');
         Route::get('contracts/{id}/word', [\App\Http\Controllers\ContractDocumentController::class, 'word'])->whereNumber('id');
+        // Muhasebe Sheet / Excel aktarımı
+        Route::post('accounting/import/preview', [\App\Http\Controllers\AccountingImportController::class, 'preview']);
+        Route::post('accounting/import', [\App\Http\Controllers\AccountingImportController::class, 'store']);
+        Route::get('accounting/import/batches', [\App\Http\Controllers\AccountingImportController::class, 'batches']);
+        Route::post('accounting/import/batches/{id}/revert', [\App\Http\Controllers\AccountingImportController::class, 'revert'])->whereNumber('id');
         Route::get('contracts/summary', [ContractController::class, 'summary']);
         Route::apiResource('contracts', ContractController::class);
         Route::get('contracts/{contract}/installments', [ContractController::class, 'installments']);

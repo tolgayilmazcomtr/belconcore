@@ -178,7 +178,7 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                     <SheetIcon className="w-4 h-4 text-emerald-600" /> Meta / Sheet
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[620px]">
+            <DialogContent className="sm:max-w-[620px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Meta reklam lead&apos;lerini aktar</DialogTitle>
                     <DialogDescription>
@@ -214,7 +214,7 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                 )}
 
                 {!done && (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button type="button" onClick={() => { setSource({ kind: 'sheet' }); setPreview(null); }}
                             className={`text-left p-3 rounded-lg border ${source.kind === 'sheet' ? 'border-primary ring-1 ring-primary bg-primary/5' : 'border-slate-200'}`}>
                             <div className="flex items-center gap-2 font-medium text-sm"><SheetIcon className="w-4 h-4 text-emerald-600" /> Kayıtlı Google Sheet</div>

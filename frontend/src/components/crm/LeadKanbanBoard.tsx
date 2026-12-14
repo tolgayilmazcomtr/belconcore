@@ -138,7 +138,7 @@ export function LeadKanbanBoard({ onLeadClick, params = {} }: LeadKanbanBoardPro
             )}
 
             <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex h-full overflow-x-auto overflow-y-hidden gap-3 p-4 pb-2 items-start bg-slate-50/50">
+                <div className="flex h-full w-full min-w-0 overflow-x-auto overflow-y-hidden gap-3 p-3 sm:p-4 pb-2 items-start bg-slate-50/50">
                     {columns.map(col => {
                         const def = statusDef(col.status);
                         return (
@@ -191,7 +191,7 @@ export function LeadKanbanBoard({ onLeadClick, params = {} }: LeadKanbanBoardPro
                                                                                     <MoreHorizontal className="w-4 h-4 text-slate-400 hover:text-slate-600" />
                                                                                 </button>
                                                                             </DropdownMenuTrigger>
-                                                                            <DropdownMenuContent align="end" className="w-40 z-50">
+                                                                            <DropdownMenuContent align="end" collisionPadding={8} className="w-40 z-50">
                                                                                 <DropdownMenuItem onClick={e => { e.stopPropagation(); setEditingLead(lead); }} className="gap-2 cursor-pointer">
                                                                                     <Pencil className="w-3.5 h-3.5" /> Düzenle
                                                                                 </DropdownMenuItem>

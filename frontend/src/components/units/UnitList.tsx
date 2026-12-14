@@ -56,6 +56,7 @@ export function UnitList({ units, projectName }: UnitListProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
     const [rowSelection, setRowSelection] = useState({});
+    const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
     const { setUnits } = useProjectStore();
 
     const handleExport = () => {
@@ -259,15 +260,10 @@ export function UnitList({ units, projectName }: UnitListProps) {
                             <DropdownMenuContent align="end" className="w-48">
                                 <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <UnitCreateModal
-                                    editUnit={unit}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer">
-                                            <Edit2 className="mr-2 h-4 w-4" />
-                                            <span>Düzenle</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
+                                <DropdownMenuItem onSelect={() => setEditingUnit(unit)} className="cursor-pointer">
+                                    <Edit2 className="mr-2 h-4 w-4" />
+                                    <span>Düzenle</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(unit.id)} className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     <span>Sil</span>
@@ -301,8 +297,15 @@ export function UnitList({ units, projectName }: UnitListProps) {
 
     return (
         <div className="flex flex-col h-full bg-white rounded-md shadow-sm border overflow-hidden">
-            <div className="flex items-center justify-between p-3 border-b bg-slate-50/50">
-                <div className="relative group w-[320px]">
+            {editingUnit && (
+                <UnitCreateModal
+                    editUnit={editingUnit}
+                    open
+                    onOpenChange={(o) => { if (!o) setEditingUnit(null); }}
+                />
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b bg-slate-50/50">
+                <div className="relative group w-full sm:w-[320px]">
                     <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" />
                     <Input
                         placeholder="Kapı No, Blok Kodu veya Tip ile ara..."
@@ -319,7 +322,7 @@ export function UnitList({ units, projectName }: UnitListProps) {
             </div>
 
             <div className="flex-auto overflow-auto relative bg-white">
-                <Table>
+                <Table className="min-w-[720px]">
                     <TableHeader className="bg-slate-50 sticky top-0 z-10 shadow-sm">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="hover:bg-transparent border-b">

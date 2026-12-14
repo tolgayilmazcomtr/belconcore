@@ -59,26 +59,26 @@ export default function AccountsPage() {
                         ['Toplam alacağımız', t.receivable, 'text-emerald-700'], ['Toplam borcumuz', t.payable, 'text-red-600'],
                         ['Net', t.net, t.net >= 0 ? 'text-emerald-700' : 'text-red-600'], ['Vadesi geçmiş alacak', t.overdue_receivable, 'text-amber-700'], ['Vadesi geçmiş borç', t.overdue_payable, 'text-red-600'],
                     ].map(([l, v, c]) => (
-                        <div key={l as string} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-lg font-bold font-mono ${c}`}>{tl(Math.abs(v as number))}</p></div>
+                        <div key={l as string} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-base sm:text-lg font-bold font-mono break-words ${c}`}>{tl(Math.abs(v as number))}</p></div>
                     ))}
                 </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2 bg-white rounded-xl border px-3 py-2">
-                <div className="flex rounded-md border p-0.5 text-xs">
+                <div className="flex flex-wrap rounded-md border p-0.5 text-xs">
                     {[['', 'Tümü'], ['receivable', 'Alacaklı olduklarımız'], ['payable', 'Borçlu olduklarımız']].map(([k, l]) => <button key={k} onClick={() => setSide(k)} className={`px-2.5 py-1 rounded ${side === k ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>{l}</button>)}
                 </div>
                 <select value={type} onChange={e => setType(e.target.value)} className="h-8 text-sm border rounded-md px-2">
                     <option value="all">Tüm türler</option>{Object.entries(ACCOUNT_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
-                <div className="relative"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari ara…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-56" /></div>
+                <div className="relative w-full sm:w-auto"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari ara…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-full sm:w-56" /></div>
                 <input value={tag} onChange={e => setTag(e.target.value.replace('#', ''))} placeholder="#etiket" className="h-8 px-2 text-sm border rounded-md w-28" />
                 <label className="text-xs text-slate-600 flex items-center gap-1.5 ml-auto"><input type="checkbox" checked={includeZero} onChange={e => setIncludeZero(e.target.checked)} /> Hareketsiz carileri göster</label>
             </div>
 
             <div className="bg-white rounded-xl border overflow-x-auto">
                 {!data ? <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : data.rows.length === 0 ? <p className="p-10 text-center text-sm text-slate-500">Cari bulunamadı.</p> : (
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[860px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr>
                             <th className="text-left py-2 pl-4">Cari</th><th className="text-left">Tür / kategori</th><th className="text-right">Borç</th><th className="text-right">Alacak</th>
                             <th className="text-right">Bakiye</th><th className="text-right">Gecikmiş</th><th className="text-left pl-3">Son hareket</th><th className="w-36" />

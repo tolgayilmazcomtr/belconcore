@@ -158,17 +158,17 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
     if (loading) return <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-slate-400" /></div>;
 
     return (
-        <div className="max-w-[1700px] mx-auto w-full px-4 pt-5 pb-28">
+        <div className="max-w-[1700px] mx-auto w-full px-3 sm:px-4 pt-5 pb-0">
             <div className="flex items-center gap-3 mb-4">
-                <button onClick={() => router.back()} className="p-1.5 rounded hover:bg-slate-100"><ArrowLeft className="w-5 h-5" /></button>
-                <div>
-                    <h1 className="text-xl font-bold">{contractId ? `Sözleşmeyi düzenle · ${contractNo}` : 'Yeni sözleşme'}</h1>
+                <button onClick={() => router.back()} className="p-1.5 rounded hover:bg-slate-100 shrink-0"><ArrowLeft className="w-5 h-5" /></button>
+                <div className="min-w-0">
+                    <h1 className="text-lg sm:text-xl font-bold break-words">{contractId ? `Sözleşmeyi düzenle · ${contractNo}` : 'Yeni sözleşme'}</h1>
                     <p className="text-xs text-slate-500">Bilgileri doldurun; metin sağda canlı oluşur. Kaydettikten sonra metni serbestçe düzenleyebilir, PDF veya Word alabilirsiniz.</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-5 items-start">
-                <div className="space-y-4">
+                <div className="space-y-4 min-w-0">
                     <Section n={1} title="Sözleşme türü ve şablon">
                         <div className="flex flex-wrap gap-1.5">
                             {Object.entries(CONTRACT_TYPES).map(([k, l]) => (
@@ -208,7 +208,7 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
                         {type === 'customer_sale' && (
                             <Section n={3} title="Satılan daire" hint="Satıştaki daireler önce listelenir. Rezerve veya satılmış daireler de seçilebilir.">
                                 <UnitSelect units={units} value={d.unit_id} onChange={u => set({ unit_id: u?.id ?? null, ...(u?.list_price && !num(d.total_value) ? { total_value: Number(u.list_price) } : {}) })} />
-                                {unit && <div className="grid grid-cols-3 gap-2">
+                                {unit && <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                     <label className="space-y-1"><span className={lbl}>Satış kodu</span><input className={inp} value={d.unit_overrides?.kod ?? ''} placeholder={unitLabel(unit).split(' · ')[0]} onChange={e => setIn('unit_overrides', { kod: e.target.value })} /></label>
                                     <label className="space-y-1"><span className={lbl}>Cephe</span><input className={inp} value={d.unit_overrides?.cephe ?? ''} placeholder="ör. Güney / Göl" onChange={e => setIn('unit_overrides', { cephe: e.target.value })} /></label>
                                     <label className="space-y-1"><span className={lbl}>Net m²</span><input className={inp} value={d.unit_overrides?.net_m2 ?? ''} placeholder={unit.net_area ? String(Number(unit.net_area)) : ''} onChange={e => setIn('unit_overrides', { net_m2: e.target.value })} /></label>
@@ -228,8 +228,8 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
                         )}
 
                         <Section n={4} title="Bedel ve tarihler">
-                            <div className="grid grid-cols-2 gap-2">
-                                {type !== 'land_share' && <label className="space-y-1 col-span-2"><span className={lbl}>{type === 'customer_sale' ? 'Satış bedeli (KDV dahil, ₺)' : 'Sözleşme bedeli (₺)'}</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {type !== 'land_share' && <label className="space-y-1 sm:col-span-2"><span className={lbl}>{type === 'customer_sale' ? 'Satış bedeli (KDV dahil, ₺)' : 'Sözleşme bedeli (₺)'}</span>
                                     <input className={`${inp} text-right font-mono`} inputMode="decimal" value={d.total_value ?? ''} onChange={e => set({ total_value: e.target.value })} />
                                     {num(d.total_value) > 0 && <span className="text-[11px] text-slate-500">{tl(num(d.total_value))}{unit?.list_price ? ` · liste fiyatı ${tl(Number(unit.list_price), 0)}` : ''}</span>}</label>}
                                 <label className="space-y-1"><span className={lbl}>Sözleşme tarihi</span><input type="date" className={inp} value={d.contract_date ?? ''} onChange={e => set({ contract_date: e.target.value })} /></label>
@@ -242,7 +242,7 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
 
                         {type !== 'land_share' && (
                             <Section n={5} title="Ödeme planı" hint="Plan, sözleşmede tablo olarak yer alır ve ödeme takibine taksit olarak aktarılır. Ödendi işaretli satırlar geçmiş tahsilatlardır.">
-                                <div className="grid grid-cols-4 gap-2 items-end bg-slate-50 rounded-lg p-2">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-slate-50 rounded-lg p-2">
                                     <label className="space-y-1"><span className={lbl}>Peşinat ₺</span><input className={`${inp} h-8 text-right`} value={gen.down} onChange={e => setGen(g => ({ ...g, down: e.target.value }))} /></label>
                                     <label className="space-y-1"><span className={lbl}>Taksit sayısı</span><input className={`${inp} h-8 text-right`} value={gen.count} onChange={e => setGen(g => ({ ...g, count: e.target.value }))} /></label>
                                     <label className="space-y-1"><span className={lbl}>İlk vade</span><input type="date" className={`${inp} h-8`} value={gen.first} onChange={e => setGen(g => ({ ...g, first: e.target.value }))} /></label>
@@ -252,13 +252,13 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
                                     {(d.payment_plan || []).map((r: Row, i: number) => {
                                         const up = (p: Row) => set({ payment_plan: d.payment_plan.map((x: Row, j: number) => j === i ? { ...x, ...p } : x) });
                                         return (
-                                            <div key={i} className="flex flex-wrap gap-1.5 items-center">
-                                                <input className={`${inp} h-8 flex-[1.4] min-w-[110px]`} placeholder="Açıklama" value={r.label ?? ''} onChange={e => up({ label: e.target.value })} />
-                                                <input type="date" className={`${inp} h-8 w-[135px]`} value={r.date ?? ''} onChange={e => up({ date: e.target.value })} />
-                                                <input className={`${inp} h-8 w-[115px] text-right font-mono`} inputMode="decimal" placeholder="Tutar" value={r.amount ?? ''} onChange={e => up({ amount: e.target.value })} />
-                                                <select className={`${inp} h-8 w-[118px]`} value={r.method ?? 'bank'} onChange={e => up({ method: e.target.value })}>{Object.entries(PLAN_METHODS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                                                <button type="button" onClick={() => up({ status: r.status === 'paid' ? 'pending' : 'paid' })} className={`h-8 px-2 text-[11px] rounded-md border ${r.status === 'paid' ? 'bg-emerald-600 text-white border-emerald-600' : 'text-slate-500'}`}>{r.status === 'paid' ? 'Ödendi' : 'Ödenecek'}</button>
-                                                <button type="button" onClick={() => set({ payment_plan: d.payment_plan.filter((_: Row, j: number) => j !== i) })} className="p-1.5 text-red-500"><Trash2 className="w-4 h-4" /></button>
+                                            <div key={i} className="grid grid-cols-6 gap-1.5 items-center border-b border-slate-100 pb-1.5 sm:border-0 sm:pb-0 sm:flex sm:flex-wrap">
+                                                <input className={`${inp} h-8 col-span-6 min-w-0 sm:flex-[1.4] sm:min-w-[110px]`} placeholder="Açıklama" value={r.label ?? ''} onChange={e => up({ label: e.target.value })} />
+                                                <input type="date" className={`${inp} h-8 col-span-3 min-w-0 sm:w-[135px]`} value={r.date ?? ''} onChange={e => up({ date: e.target.value })} />
+                                                <input className={`${inp} h-8 col-span-3 min-w-0 sm:w-[115px] text-right font-mono`} inputMode="decimal" placeholder="Tutar" value={r.amount ?? ''} onChange={e => up({ amount: e.target.value })} />
+                                                <select className={`${inp} h-8 col-span-3 min-w-0 sm:w-[118px]`} value={r.method ?? 'bank'} onChange={e => up({ method: e.target.value })}>{Object.entries(PLAN_METHODS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                                                <button type="button" onClick={() => up({ status: r.status === 'paid' ? 'pending' : 'paid' })} className={`h-8 px-2 col-span-2 text-[11px] rounded-md border ${r.status === 'paid' ? 'bg-emerald-600 text-white border-emerald-600' : 'text-slate-500'}`}>{r.status === 'paid' ? 'Ödendi' : 'Ödenecek'}</button>
+                                                <button type="button" onClick={() => set({ payment_plan: d.payment_plan.filter((_: Row, j: number) => j !== i) })} className="p-1.5 text-red-500 justify-self-end"><Trash2 className="w-4 h-4" /></button>
                                             </div>
                                         );
                                     })}
@@ -275,9 +275,9 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
 
                         {(tpl.fields || []).length > 0 && (
                             <Section n={6} title="Sözleşmeye özel şartlar" hint="Şablonun varsayılan değerleriyle dolu gelir. Değiştirdiğinizde metin anında güncellenir.">
-                                <div className="grid grid-cols-2 gap-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     {tpl.fields.map((f: Row) => (
-                                        <label key={f.key} className={`space-y-1 ${f.type === 'textarea' ? 'col-span-2' : ''}`}>
+                                        <label key={f.key} className={`space-y-1 ${f.type === 'textarea' ? 'sm:col-span-2' : ''}`}>
                                             <span className={lbl}>{f.label}</span>
                                             {f.type === 'textarea'
                                                 ? <textarea className="w-full border rounded-md text-sm p-2 min-h-[90px] font-mono text-[12px]" value={d.fields?.[f.key] ?? ''} onChange={e => setIn('fields', { [f.key]: e.target.value })} />
@@ -296,7 +296,7 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
                     </>}
                 </div>
 
-                <div className="xl:sticky xl:top-4 space-y-2">
+                <div className="xl:sticky xl:top-4 space-y-2 min-w-0">
                     {missing.length > 0 && (
                         <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800">
                             <p className="font-semibold flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Eksik bilgiler ({missing.length}) — boş kalırsa metinde noktalı boşluk olur</p>
@@ -304,17 +304,17 @@ export function ContractWizard({ contractId, initial }: { contractId?: number; i
                             {missing.some(([k]) => k.startsWith('firma.') || k.startsWith('proje.')) && <p className="mt-1">Firma ve proje bilgileri <a href="/contracts/templates?settings=1" target="_blank" className="underline font-medium">Sözleşme bilgileri</a> ekranından bir kez girilir.</p>}
                         </div>
                     )}
-                    {d.template_id ? <div className="max-h-[calc(100vh-140px)] overflow-y-auto rounded-xl"><ContractPaper html={preview.html} /></div>
-                        : <div className="bg-white border rounded-xl p-16 text-center text-sm text-slate-500"><FileText className="w-8 h-8 mx-auto mb-2 text-slate-300" />Şablon seçince sözleşme metni burada oluşur.</div>}
+                    {d.template_id ? <div className="xl:max-h-[calc(100vh-140px)] xl:overflow-y-auto rounded-xl"><ContractPaper html={preview.html} /></div>
+                        : <div className="bg-white border rounded-xl p-8 sm:p-16 text-center text-sm text-slate-500"><FileText className="w-8 h-8 mx-auto mb-2 text-slate-300" />Şablon seçince sözleşme metni burada oluşur.</div>}
                 </div>
             </div>
 
             {tpl && (
-                <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t px-4 py-3 flex justify-end gap-2">
-                    <button onClick={() => router.back()} className="px-4 py-2 text-sm border rounded-md">Vazgeç</button>
-                    {contractId ? <button disabled={busy} onClick={() => save()} className="px-4 py-2 text-sm rounded-md bg-slate-900 text-white">{busy ? 'Kaydediliyor…' : 'Güncelle ve metni yeniden oluştur'}</button> : <>
-                        <button disabled={busy} onClick={() => save('draft')} className="px-4 py-2 text-sm rounded-md border bg-white">Taslak olarak kaydet</button>
-                        <button disabled={busy} onClick={() => save('active')} className="px-4 py-2 text-sm rounded-md bg-emerald-600 text-white">{busy ? 'Kaydediliyor…' : 'Kaydet · imzalandı'}</button>
+                <div className="sticky bottom-0 z-40 mt-5 -mx-3 sm:-mx-4 bg-white/95 backdrop-blur border-t px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-wrap justify-end gap-2">
+                    <button onClick={() => router.back()} className="px-3 sm:px-4 py-2 text-xs sm:text-sm border rounded-md">Vazgeç</button>
+                    {contractId ? <button disabled={busy} onClick={() => save()} className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-md bg-slate-900 text-white">{busy ? 'Kaydediliyor…' : 'Güncelle ve metni yeniden oluştur'}</button> : <>
+                        <button disabled={busy} onClick={() => save('draft')} className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-md border bg-white">Taslak olarak kaydet</button>
+                        <button disabled={busy} onClick={() => save('active')} className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-md bg-emerald-600 text-white">{busy ? 'Kaydediliyor…' : 'Kaydet · imzalandı'}</button>
                     </>}
                 </div>
             )}
@@ -337,9 +337,9 @@ function payload(d: Row): Row {
 
 function PartyFields({ d, setIn, keys }: { d: Row; setIn: (k: string, p: Row) => void; keys: [string, string, any][] }) {
     return (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {keys.map(([k, l, ph]) => (
-                <label key={k} className={`space-y-1 ${k === 'adres' ? 'col-span-2' : ''}`}><span className={lbl}>{l}</span>
+                <label key={k} className={`space-y-1 ${k === 'adres' ? 'sm:col-span-2' : ''}`}><span className={lbl}>{l}</span>
                     <input className={inp} placeholder={ph || ''} value={d.party?.[k] ?? ''} onChange={e => setIn('party', { [k]: e.target.value })} /></label>
             ))}
         </div>
@@ -368,14 +368,14 @@ function UnitSelect({ units, value, onChange }: { units: any[]; value: number | 
     const sel = units.find(u => u.id === value);
     return (
         <div className="space-y-1.5">
-            {sel && <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm"><span><b>{unitLabel(sel)}</b>{sel.list_price ? ` · ${tl(Number(sel.list_price), 0)}` : ''}</span>
-                <button type="button" onClick={() => onChange(null)} className="text-xs text-slate-500">Değiştir</button></div>}
+            {sel && <div className="flex items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm"><span className="min-w-0 break-words"><b>{unitLabel(sel)}</b>{sel.list_price ? ` · ${tl(Number(sel.list_price), 0)}` : ''}</span>
+                <button type="button" onClick={() => onChange(null)} className="text-xs text-slate-500 shrink-0">Değiştir</button></div>}
             {!sel && <>
                 <input className={inp} placeholder="Blok, daire no veya tip ara…" value={q} onChange={e => setQ(e.target.value)} />
                 <div className="max-h-56 overflow-y-auto border rounded-lg divide-y">
                     {list.map(u => (
                         <button type="button" key={u.id} onClick={() => onChange(u)} className="w-full text-left px-3 py-1.5 text-sm hover:bg-blue-50 flex items-center justify-between gap-2">
-                            <span>{unitLabel(u)}</span>
+                            <span className="min-w-0 truncate">{unitLabel(u)}</span>
                             <span className="flex items-center gap-2 shrink-0"><span className="text-xs text-slate-500 font-mono">{u.list_price ? tl(Number(u.list_price), 0) : ''}</span>
                                 <span className={`text-[10px] px-1.5 rounded ${UNIT_STATUS[u.status]?.cls ?? ''}`}>{UNIT_STATUS[u.status]?.label ?? u.status}</span></span>
                         </button>
@@ -393,14 +393,14 @@ function UnitRows({ units, rows, onChange, valueKey, valueLabel }: { units: any[
         <div className="space-y-1.5">
             {rows.map((r, i) => (
                 <div key={i} className="flex gap-1.5 items-center">
-                    <select className={`${inp} h-8 flex-1`} value={r.unit_id ?? ''} onChange={e => {
+                    <select className={`${inp} h-8 flex-1 min-w-0`} value={r.unit_id ?? ''} onChange={e => {
                         const u = units.find(x => x.id === Number(e.target.value));
                         onChange(rows.map((x, j) => j === i ? { ...x, unit_id: u?.id ?? null, [valueKey]: x[valueKey] || (u?.list_price ? Number(u.list_price) : '') } : x));
                     }}>
                         <option value="">Daire seçin…</option>
                         {sorted.map(u => <option key={u.id} value={u.id}>{unitLabel(u)} — {UNIT_STATUS[u.status]?.label ?? u.status}</option>)}
                     </select>
-                    <input className={`${inp} h-8 w-36 text-right font-mono`} placeholder={valueLabel} value={r[valueKey] ?? ''} onChange={e => onChange(rows.map((x, j) => j === i ? { ...x, [valueKey]: e.target.value } : x))} />
+                    <input className={`${inp} h-8 w-28 sm:w-36 shrink-0 text-right font-mono`} placeholder={valueLabel} value={r[valueKey] ?? ''} onChange={e => onChange(rows.map((x, j) => j === i ? { ...x, [valueKey]: e.target.value } : x))} />
                     <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="p-1 text-red-500"><Trash2 className="w-4 h-4" /></button>
                 </div>
             ))}
@@ -416,7 +416,7 @@ function DistributionRows({ units, rows, owners, onChange }: { units: any[]; row
         <div className="space-y-1.5">
             {rows.map((r, i) => (
                 <div key={i} className="flex flex-wrap gap-1.5 items-center">
-                    <select className={`${inp} h-8 flex-[2] min-w-[200px]`} value={r.unit_id ?? ''} onChange={e => onChange(rows.map((x, j) => j === i ? { ...x, unit_id: Number(e.target.value) || null } : x))}>
+                    <select className={`${inp} h-8 flex-[2] min-w-[min(200px,100%)]`} value={r.unit_id ?? ''} onChange={e => onChange(rows.map((x, j) => j === i ? { ...x, unit_id: Number(e.target.value) || null } : x))}>
                         <option value="">Daire seçin…</option>
                         {sorted.map(u => <option key={u.id} value={u.id} disabled={used.has(u.id) && u.id !== r.unit_id}>{unitLabel(u)}</option>)}
                     </select>

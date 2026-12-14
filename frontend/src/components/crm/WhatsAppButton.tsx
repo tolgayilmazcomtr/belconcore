@@ -96,7 +96,7 @@ export function WhatsAppButton({ phoneNormalized, fullName, leadId, variant = 'b
         <>
             <DropdownMenu onOpenChange={o => { if (o && activeProject) load(activeProject.id); }}>
                 <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>{trigger}</DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 max-h-[420px] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                <DropdownMenuContent align="end" collisionPadding={8} className="w-80 max-w-[calc(100vw-1rem)] max-h-[420px] overflow-y-auto" onClick={e => e.stopPropagation()}>
                     <DropdownMenuLabel className="text-xs text-slate-500">Hazır mesaj seçin, WhatsApp Web&apos;de açılır</DropdownMenuLabel>
                     {loading && templates.length === 0 && (
                         <div className="px-2 py-3 text-xs text-slate-500 flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Yükleniyor…</div>
@@ -156,7 +156,7 @@ function TemplateManager({ open, onOpenChange }: { open: boolean; onOpenChange: 
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[640px]">
+            <DialogContent className="sm:max-w-[640px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Hazır WhatsApp mesajları</DialogTitle>
                     <DialogDescription>

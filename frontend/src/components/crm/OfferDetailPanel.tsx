@@ -131,9 +131,9 @@ export function OfferDetailPanel({ offer, open, onClose, onUpdated }: OfferDetai
 
     return (
         <Sheet open={open} onOpenChange={onClose}>
-            <SheetContent className="w-[500px] sm:max-w-[500px] p-0 flex flex-col h-screen bg-slate-50/50 overflow-hidden">
+            <SheetContent className="w-full sm:max-w-[500px] p-0 flex flex-col h-full bg-slate-50/50 overflow-hidden">
                 {/* Header */}
-                <div className="bg-white border-b px-6 py-5 shrink-0 shadow-sm">
+                <div className="bg-white border-b px-4 sm:px-6 py-5 shrink-0 shadow-sm">
                     <SheetHeader>
                         <div className="flex items-start gap-3">
                             <div className="bg-primary/10 p-3 rounded-xl shrink-0 mt-0.5">
@@ -143,7 +143,7 @@ export function OfferDetailPanel({ offer, open, onClose, onUpdated }: OfferDetai
                                 <SheetTitle className="text-xl font-bold text-slate-800 leading-tight">
                                     {offer.offer_no}
                                 </SheetTitle>
-                                <div className="flex items-center gap-2 mt-1.5">
+                                <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                     <Badge variant="outline" className={`flex items-center gap-1 text-xs ${statusCfg.className}`}>
                                         {statusCfg.icon}
                                         {statusCfg.label}
@@ -166,7 +166,7 @@ export function OfferDetailPanel({ offer, open, onClose, onUpdated }: OfferDetai
                 </div>
 
                 <div className="flex-1 overflow-y-auto min-h-0">
-                    <div className="p-5 space-y-4">
+                    <div className="p-4 sm:p-5 space-y-4">
 
                         {/* İndirim Onayı Kartı */}
                         {approvalStatus === 'pending' && (
@@ -331,7 +331,7 @@ export function OfferDetailPanel({ offer, open, onClose, onUpdated }: OfferDetai
                 </div>
 
                 {/* Footer Actions */}
-                <div className="bg-white border-t px-5 py-4 flex gap-3 shrink-0">
+                <div className="bg-white border-t px-4 sm:px-5 py-4 flex flex-wrap gap-3 shrink-0">
                     <Button
                         variant="outline"
                         className="flex-1 gap-2 border-primary/30 text-primary hover:bg-primary/5"

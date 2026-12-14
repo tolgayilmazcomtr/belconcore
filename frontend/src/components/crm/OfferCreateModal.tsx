@@ -33,10 +33,19 @@ interface OfferCreateModalProps {
     editOffer?: Offer;
     trigger?: React.ReactNode;
     onSuccess?: () => void;
+    /** Kontrollü kullanım: verilirse tetikleyici render edilmez (trigger verilmedikçe). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export function OfferCreateModal({ lead, editOffer, trigger, onSuccess }: OfferCreateModalProps) {
-    const [isOpen, setIsOpen] = useState(false);
+export function OfferCreateModal({ lead, editOffer, trigger, onSuccess, open, onOpenChange }: OfferCreateModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const isControlled = open !== undefined;
+    const isOpen = isControlled ? open : internalOpen;
+    const setIsOpen = (value: boolean) => {
+        if (!isControlled) setInternalOpen(value);
+        onOpenChange?.(value);
+    };
     const [isLoading, setIsLoading] = useState(false);
     const { activeProject } = useProjectStore();
     const { offers, setOffers } = useCrmStore();
@@ -156,16 +165,18 @@ export function OfferCreateModal({ lead, editOffer, trigger, onSuccess }: OfferC
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                {trigger ? trigger : (
-                    <Button variant="outline" className="h-9">
-                        <FileText className="mr-2 h-4 w-4" />
-                        Teklif Hazırla
-                    </Button>
-                )}
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[800px] p-0 overflow-hidden">
-                <div className="bg-slate-50 border-b px-6 py-4">
+            {(!isControlled || trigger) && (
+                <DialogTrigger asChild>
+                    {trigger ? trigger : (
+                        <Button variant="outline" className="h-9">
+                            <FileText className="mr-2 h-4 w-4" />
+                            Teklif Hazırla
+                        </Button>
+                    )}
+                </DialogTrigger>
+            )}
+            <DialogContent className="sm:max-w-[800px] max-h-[90vh] p-0 overflow-y-auto">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-xl font-semibold text-slate-800 flex items-center">
                             <Calculator className="w-5 h-5 mr-2 text-primary" />
@@ -177,8 +188,8 @@ export function OfferCreateModal({ lead, editOffer, trigger, onSuccess }: OfferC
                     </DialogHeader>
                 </div>
 
-                <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6 max-h-[70vh] overflow-y-auto">
-                    <div className="grid grid-cols-2 gap-6">
+                <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 space-y-6 max-h-[70vh] overflow-y-auto">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Sol Kolon: Ünite ve Bilgiler */}
                         <div className="space-y-4">
                             <div className="space-y-2">
@@ -342,7 +353,7 @@ export function OfferCreateModal({ lead, editOffer, trigger, onSuccess }: OfferC
 
                 </form>
 
-                <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-3">
+                <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-3">
                     <Button variant="outline" onClick={() => setIsOpen(false)} type="button">
                         İptal
                     </Button>

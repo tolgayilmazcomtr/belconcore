@@ -40,10 +40,16 @@ const formSchema = z.object({
 interface ProjectCreateModalProps {
     editProject?: Project;
     trigger?: React.ReactNode;
+    /** Kontrollü kullanım: verilirse tetikleyici buton çizilmez (trigger verilmediyse). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export function ProjectCreateModal({ editProject, trigger }: ProjectCreateModalProps) {
-    const [open, setOpen] = useState(false)
+export function ProjectCreateModal({ editProject, trigger, open: openProp, onOpenChange }: ProjectCreateModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const isControlled = openProp !== undefined
+    const open = isControlled ? openProp : internalOpen
+    const setOpen = (v: boolean) => { if (!isControlled) setInternalOpen(v); onOpenChange?.(v) }
     const [loading, setLoading] = useState(false)
     const { projects, setProjects } = useProjectStore()
     const isEditing = !!editProject;
@@ -118,15 +124,17 @@ export function ProjectCreateModal({ editProject, trigger }: ProjectCreateModalP
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                {trigger ? trigger : (
-                    <Button className="bg-primary hover:bg-primary/90">
-                        {isEditing ? <Edit2 className="mr-2 h-4 w-4" /> : <PlusCircle className="mr-2 h-4 w-4" />}
-                        {isEditing ? 'Düzenle' : 'Yeni Proje'}
-                    </Button>
-                )}
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px]">
+            {(trigger || !isControlled) && (
+                <DialogTrigger asChild>
+                    {trigger ? trigger : (
+                        <Button className="bg-primary hover:bg-primary/90">
+                            {isEditing ? <Edit2 className="mr-2 h-4 w-4" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                            {isEditing ? 'Düzenle' : 'Yeni Proje'}
+                        </Button>
+                    )}
+                </DialogTrigger>
+            )}
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{isEditing ? 'Proje Düzenle' : 'Yeni Proje Ekle'}</DialogTitle>
                     <DialogDescription>
@@ -164,7 +172,7 @@ export function ProjectCreateModal({ editProject, trigger }: ProjectCreateModalP
                             )}
                         />
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField
                                 control={form.control}
                                 name="start_date"

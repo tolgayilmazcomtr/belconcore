@@ -83,9 +83,9 @@ export default function ProgressPaymentsPage() {
     if (!activeProject) return <div className="p-10 text-center text-slate-500">Lütfen bir proje seçin.</div>;
 
     return (
-        <div className="max-w-[1500px] mx-auto w-full px-4 pt-6 pb-10">
+        <div className="max-w-[1500px] mx-auto w-full px-3 sm:px-4 pt-6 pb-10">
             <div className="mb-4">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2"><HardHat className="w-6 h-6" /> Taşeron Hakedişleri</h1>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2"><HardHat className="w-6 h-6" /> Taşeron Hakedişleri</h1>
                 <p className="text-sm text-slate-500 mt-1">Kesintiler (KDV tevkifatı, stopaj, teminat, avans) otomatik hesaplanır. Ödenen hakediş seçilen kasadan gider olarak düşer.</p>
             </div>
 
@@ -114,7 +114,7 @@ export default function ProgressPaymentsPage() {
                                     ['Ödenen (net)', tl(summary.paid)],
                                     ['Tutulan teminat', tl(summary.teminat_held)],
                                 ].map(([l, v]) => (
-                                    <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className="text-lg font-bold font-mono mt-0.5">{v}</p></div>
+                                    <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className="text-base sm:text-lg font-bold font-mono break-words mt-0.5">{v}</p></div>
                                 ))}
                             </div>
                         )}
@@ -127,13 +127,13 @@ export default function ProgressPaymentsPage() {
                                 onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
                         ) : (
                             <section className="bg-white rounded-xl border border-slate-200 shadow-sm">
-                                <div className="flex items-center justify-between px-4 py-3 border-b">
+                                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b">
                                     <h2 className="text-sm font-semibold text-slate-800">{selected.counterparty || selected.title} · hakedişler</h2>
                                     <button onClick={() => setEditing('new')} className="text-xs px-3 py-1.5 rounded bg-slate-900 text-white flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> Yeni hakediş</button>
                                 </div>
                                 {list.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Bu sözleşme için henüz hakediş yok.</p> : (
                                     <div className="overflow-x-auto">
-                                        <table className="w-full text-sm">
+                                        <table className="w-full min-w-[820px] text-sm">
                                             <thead className="text-[11px] uppercase tracking-wide text-slate-500"><tr className="border-b">
                                                 <th className="text-left py-2 px-3">No</th><th className="text-left px-2">Tarih / dönem</th><th className="text-left px-2">Durum</th>
                                                 <th className="text-right px-2">Brüt</th><th className="text-right px-2">KDV</th><th className="text-right px-2">Kesintiler</th><th className="text-right px-2">Net ödenecek</th><th className="px-3" />
@@ -201,7 +201,7 @@ function PayDialog({ pp, onClose, onPaid }: { pp: PP; onClose: () => void; onPai
     };
     return (
         <div className="fixed inset-0 z-[500] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-sm p-5 space-y-3" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-lg shadow-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-3" onClick={e => e.stopPropagation()}>
                 <h3 className="font-semibold">Hakediş #{pp.no} ödemesi</h3>
                 <p className="text-sm">Net ödenecek: <b>{tl(pp.net_payable)}</b></p>
                 <label className="block text-xs text-slate-500">Kasa / banka</label>
@@ -276,11 +276,11 @@ function PPForm({ contract, pp, lastRates, onCancel, onSaved }: {
     const inp = 'h-8 text-sm border border-slate-200 rounded px-2 bg-white w-full';
     return (
         <section className="bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
-                <h2 className="text-sm font-semibold">{pp ? `Hakediş #${pp.no} düzenle` : 'Yeni hakediş'} · {contract.counterparty || contract.title}</h2>
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b">
+                <h2 className="text-sm font-semibold min-w-0">{pp ? `Hakediş #${pp.no} düzenle` : 'Yeni hakediş'} · {contract.counterparty || contract.title}</h2>
                 <button onClick={onCancel} className="p-1 rounded hover:bg-slate-100"><X className="w-4 h-4" /></button>
             </div>
-            <div className="p-4 space-y-4">
+            <div className="p-3 sm:p-4 space-y-4">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                     <label className="space-y-1"><span className="text-slate-500">Hakediş tarihi</span><input type="date" className={inp} value={f.date} onChange={e => set('date', e.target.value)} /></label>
                     <label className="space-y-1"><span className="text-slate-500">Dönem başı</span><input type="date" className={inp} value={f.period_start} onChange={e => set('period_start', e.target.value)} /></label>
@@ -289,7 +289,7 @@ function PPForm({ contract, pp, lastRates, onCancel, onSaved }: {
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[760px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500"><tr className="border-b">
                             <th className="text-left py-1.5 w-[34%]">Yapılan iş</th><th className="text-left">Birim</th><th className="text-right">Miktar</th><th className="text-right">Birim fiyat</th><th className="text-right">Tutar</th><th className="text-left pl-2">İş kalemi</th><th />
                         </tr></thead>

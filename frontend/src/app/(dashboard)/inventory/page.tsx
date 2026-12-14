@@ -121,7 +121,7 @@ function KpiCard({
         </span>
         <span className="text-slate-400">{icon}</span>
       </div>
-      <p className={`text-xl font-bold font-mono ${valueClass || 'text-slate-800'}`}>{value}</p>
+      <p className={`text-lg sm:text-xl font-bold font-mono break-words ${valueClass || 'text-slate-800'}`}>{value}</p>
       {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
     </div>
   );
@@ -907,7 +907,7 @@ export default function InventoryPage() {
 
   if (!activeProject) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-80px)]">
+      <div className="flex items-center justify-center h-full min-h-[60vh] p-4">
         <div className="text-center space-y-3">
           <Package className="mx-auto text-slate-300" size={40} />
           <p className="text-slate-500 text-sm">Stok yönetimi için lütfen bir proje seçin.</p>
@@ -919,9 +919,9 @@ export default function InventoryPage() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto w-full">
+    <div className="p-3 sm:p-5 space-y-4 max-w-[1600px] mx-auto w-full min-w-0">
       {/* Page header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-800">Stok & Depo Yönetimi</h1>
           <p className="text-xs text-slate-400 mt-0.5">{activeProject.name}</p>
@@ -972,7 +972,7 @@ export default function InventoryPage() {
 
       {/* Tabs */}
       <div className="border-b border-slate-200">
-        <nav className="flex gap-0 -mb-px">
+        <nav className="flex gap-0 -mb-px overflow-x-auto">
           {(
             [
               { key: 'items', label: 'Stok Kalemleri' },
@@ -983,7 +983,7 @@ export default function InventoryPage() {
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key)}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === t.key
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
@@ -1052,8 +1052,8 @@ export default function InventoryPage() {
             </div>
           )}
 
-          <div className="border border-slate-200 rounded-sm overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="border border-slate-200 rounded-sm overflow-x-auto">
+            <table className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   {[
@@ -1259,8 +1259,8 @@ export default function InventoryPage() {
             </div>
           </div>
 
-          <div className="border border-slate-200 rounded-sm overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="border border-slate-200 rounded-sm overflow-x-auto">
+            <table className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   {[

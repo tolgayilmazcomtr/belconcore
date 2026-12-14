@@ -781,7 +781,7 @@ export default function PresentationViewer() {
 
             {/* HEADER: proje adı + sunum kontrolleri */}
             <div className="flex items-center gap-3 px-4 py-2 bg-white border-b border-[#DDE1E7] shrink-0">
-                <div className="font-[Bebas_Neue] text-lg md:text-xl tracking-[3px] text-[#C8102E] whitespace-nowrap">
+                <div className="font-[Bebas_Neue] text-lg md:text-xl tracking-[3px] text-[#C8102E] truncate min-w-0">
                     {activeProject.name}
                 </div>
                 <div className="hidden md:flex items-center gap-4 md:gap-6 overflow-x-auto hide-scrollbar flex-nowrap whitespace-nowrap flex-1 justify-center">
@@ -792,7 +792,7 @@ export default function PresentationViewer() {
                         </div>
                     ))}
                 </div>
-                <div className="flex items-center gap-1.5 ml-auto md:ml-0">
+                <div className="flex items-center gap-1.5 ml-auto md:ml-0 shrink-0">
                     <button
                         onClick={togglePrices}
                         title={showPrices ? 'Fiyatları gizle' : 'Fiyatları göster'}

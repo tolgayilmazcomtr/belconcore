@@ -97,7 +97,7 @@ function ItemModal({ item, blocks, onClose, onSaved }: {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
             <form
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4"
                 onClick={e => e.stopPropagation()}
                 onSubmit={handleSubmit}
             >
@@ -162,7 +162,7 @@ function ItemModal({ item, blocks, onClose, onSaved }: {
 
 function ProgressBar({ value, showLabel = false }: { value: number; showLabel?: boolean }) {
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-2">
             <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div
                     className={`h-full rounded-full transition-all duration-500 ${progressColor(value)}`}
@@ -198,12 +198,12 @@ function BlockCard({ block, items, onEdit, onDelete, onAdd }: {
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             {/* Header */}
             <div
-                className="flex items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50 cursor-pointer select-none"
+                className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 border-b border-slate-100 bg-slate-50 cursor-pointer select-none"
                 onClick={() => setOpen(o => !o)}
             >
                 <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
                 <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-slate-800 truncate">
                         {block.code ? `[${block.code}] ` : ''}{block.name}
                     </p>
                     <div className="flex items-center gap-3 mt-1">
@@ -230,12 +230,12 @@ function BlockCard({ block, items, onEdit, onDelete, onAdd }: {
                     )}
                     {Object.entries(grouped).map(([cat, catItems]) => (
                         <div key={cat}>
-                            <div className="flex items-center gap-2 px-5 py-1.5 bg-slate-50/70">
+                            <div className="flex items-center gap-2 px-3 sm:px-5 py-1.5 bg-slate-50/70">
                                 <div className={`w-2 h-2 rounded-full ${CATEGORY_COLORS[cat] ?? 'bg-slate-400'}`} />
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{cat}</span>
                             </div>
                             {catItems.map(item => (
-                                <div key={item.id} className="flex items-center gap-4 px-5 py-2.5 hover:bg-slate-50 group">
+                                <div key={item.id} className="flex items-center gap-2 sm:gap-4 px-3 sm:px-5 py-2.5 hover:bg-slate-50 group">
                                     <div className="flex-1 min-w-0">
                                         <p className="text-xs font-medium text-slate-700 truncate">{item.name}</p>
                                         {item.note && <p className="text-[10px] text-slate-400 truncate">{item.note}</p>}
@@ -243,7 +243,7 @@ function BlockCard({ block, items, onEdit, onDelete, onAdd }: {
                                             <ProgressBar value={item.progress} showLabel />
                                         </div>
                                     </div>
-                                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 shrink-0">
+                                    <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 shrink-0">
                                         <button onClick={() => onEdit(item)} className="p-1.5 rounded hover:bg-slate-200 text-slate-500">
                                             <Edit2 size={12} />
                                         </button>
@@ -315,9 +315,9 @@ export default function SiteProgressPage() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto p-6 space-y-5">
+        <div className="max-w-4xl mx-auto p-3 sm:p-6 space-y-5">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                         <HardHat className="w-5 h-5 text-amber-500" /> Şantiye İlerleme
@@ -365,19 +365,19 @@ export default function SiteProgressPage() {
                     {/* Proje geneli iş kalemleri */}
                     {generalItems.length > 0 && (
                         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                            <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50">
+                            <div className="flex items-center gap-3 px-3 sm:px-5 py-3 border-b border-slate-100 bg-slate-50">
                                 <HardHat className="w-4 h-4 text-slate-400" />
                                 <p className="text-sm font-semibold text-slate-800 flex-1">Proje Geneli</p>
                             </div>
                             <div className="divide-y divide-slate-50">
                                 {generalItems.map(item => (
-                                    <div key={item.id} className="flex items-center gap-4 px-5 py-2.5 hover:bg-slate-50 group">
+                                    <div key={item.id} className="flex items-center gap-2 sm:gap-4 px-3 sm:px-5 py-2.5 hover:bg-slate-50 group">
                                         <div className="flex-1 min-w-0">
                                             <p className="text-xs font-medium text-slate-700 truncate">{item.name}</p>
                                             {item.note && <p className="text-[10px] text-slate-400 truncate">{item.note}</p>}
                                             <div className="mt-1.5"><ProgressBar value={item.progress} showLabel /></div>
                                         </div>
-                                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 shrink-0">
+                                        <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 shrink-0">
                                             <button onClick={() => openEdit(item)} className="p-1.5 rounded hover:bg-slate-200 text-slate-500"><Edit2 size={12} /></button>
                                             <button onClick={() => handleDelete(item)} className="p-1.5 rounded hover:bg-red-50 text-red-400"><Trash2 size={12} /></button>
                                         </div>

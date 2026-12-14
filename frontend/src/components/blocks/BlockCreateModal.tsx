@@ -38,10 +38,16 @@ const formSchema = z.object({
 interface BlockCreateModalProps {
     editBlock?: Block;
     trigger?: React.ReactNode;
+    /** Kontrollü kullanım: verilirse tetikleyici buton çizilmez (trigger verilmediyse). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export function BlockCreateModal({ editBlock, trigger }: BlockCreateModalProps) {
-    const [open, setOpen] = useState(false)
+export function BlockCreateModal({ editBlock, trigger, open: openProp, onOpenChange }: BlockCreateModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const isControlled = openProp !== undefined
+    const open = isControlled ? openProp : internalOpen
+    const setOpen = (v: boolean) => { if (!isControlled) setInternalOpen(v); onOpenChange?.(v) }
     const [loading, setLoading] = useState(false)
     const { activeProject, blocks, setBlocks } = useProjectStore()
     const isEditing = !!editBlock;
@@ -115,15 +121,17 @@ export function BlockCreateModal({ editBlock, trigger }: BlockCreateModalProps) 
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                {trigger ? trigger : (
-                    <Button className="bg-primary hover:bg-primary/90 shadow-sm h-8 px-3">
-                        {isEditing ? <Edit2 className="mr-1.5 h-4 w-4" /> : <Plus className="mr-1.5 h-4 w-4" />}
-                        {isEditing ? 'Düzenle' : 'Yeni Blok'}
-                    </Button>
-                )}
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px]">
+            {(trigger || !isControlled) && (
+                <DialogTrigger asChild>
+                    {trigger ? trigger : (
+                        <Button className="bg-primary hover:bg-primary/90 shadow-sm h-8 px-3">
+                            {isEditing ? <Edit2 className="mr-1.5 h-4 w-4" /> : <Plus className="mr-1.5 h-4 w-4" />}
+                            {isEditing ? 'Düzenle' : 'Yeni Blok'}
+                        </Button>
+                    )}
+                </DialogTrigger>
+            )}
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{isEditing ? 'Blok Düzenle' : 'Yeni Blok Ekle'}</DialogTitle>
                     <DialogDescription>

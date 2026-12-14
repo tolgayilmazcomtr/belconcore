@@ -74,8 +74,8 @@ export default function DuplicateCustomersPage() {
                 const k = `${g.match}:${g.key}`;
                 return (
                     <section key={k} className="bg-white rounded-xl border border-slate-200 shadow-sm">
-                        <div className="flex items-center justify-between px-4 py-3 border-b">
-                            <p className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b">
+                            <p className="text-sm font-medium text-slate-700 flex flex-wrap items-center gap-2 min-w-0 break-all">
                                 {g.match === 'phone' ? <Phone className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
                                 Aynı {g.match === 'phone' ? 'telefon' : 'e-posta'}: <span className="font-mono">{g.key}</span>
                                 <span className="text-xs text-slate-400">({g.customers.length} kayıt)</span>
@@ -84,7 +84,8 @@ export default function DuplicateCustomersPage() {
                                 {busy === k ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Merge className="w-3.5 h-3.5" />} Birleştir
                             </Button>
                         </div>
-                        <table className="w-full text-sm">
+                        <div className="overflow-x-auto">
+                        <table className="w-full min-w-[640px] text-sm">
                             <tbody>
                                 {g.customers.map(c => (
                                     <tr key={c.id} className={`border-b last:border-0 ${keep[k] === c.id ? 'bg-emerald-50/60' : ''}`}>
@@ -100,6 +101,7 @@ export default function DuplicateCustomersPage() {
                                 ))}
                             </tbody>
                         </table>
+                        </div>
                     </section>
                 );
             })}

@@ -73,7 +73,7 @@ export default function SettingsPage() {
   const router = useRouter();
 
   return (
-    <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="max-w-2xl mx-auto p-3 sm:p-6 space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Sistem Ayarları</h1>
@@ -81,20 +81,20 @@ export default function SettingsPage() {
       </div>
 
       {/* Profile card */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 flex items-center gap-4">
-        <div className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 flex items-center gap-3 sm:gap-4">
+        <div className="w-12 h-12 shrink-0 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">
           {(user?.name ?? '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-slate-900">{user?.name ?? '—'}</p>
-          <p className="text-sm text-slate-500">{user?.email ?? ''}</p>
+          <p className="font-semibold text-slate-900 truncate">{user?.name ?? '—'}</p>
+          <p className="text-sm text-slate-500 truncate">{user?.email ?? ''}</p>
           <span className="inline-block mt-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-medium rounded">
             {user?.roles?.[0]?.name ?? 'Yönetici'}
           </span>
         </div>
         <button
           onClick={() => router.push('/settings/profile')}
-          className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+          className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1 shrink-0"
         >
           Düzenle <ChevronRight size={14} />
         </button>

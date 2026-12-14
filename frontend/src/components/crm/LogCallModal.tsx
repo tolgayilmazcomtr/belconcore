@@ -88,7 +88,7 @@ export function LogCallModal({ lead, open, onOpenChange, onSaved }: LogCallModal
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[560px]">
+            <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Görüşme Kaydet — {leadDisplayName(lead)}</DialogTitle>
                     <DialogDescription>

@@ -31,10 +31,19 @@ import { Textarea } from '@/components/ui/textarea';
 interface CustomerCreateModalProps {
     editCustomer?: Customer;
     trigger?: React.ReactNode;
+    /** Kontrollü kullanım: verilirse tetikleyici render edilmez (trigger verilmedikçe). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateModalProps) {
-    const [isOpen, setIsOpen] = useState(false);
+export function CustomerCreateModal({ editCustomer, trigger, open, onOpenChange }: CustomerCreateModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const isControlled = open !== undefined;
+    const isOpen = isControlled ? open : internalOpen;
+    const setIsOpen = (value: boolean) => {
+        if (!isControlled) setInternalOpen(value);
+        onOpenChange?.(value);
+    };
     const [isLoading, setIsLoading] = useState(false);
     const { activeProject } = useProjectStore();
     const { customers, setCustomers } = useCrmStore();
@@ -124,16 +133,18 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                {trigger ? trigger : (
-                    <Button className="h-9 font-medium shadow-sm">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Yeni Müşteri
-                    </Button>
-                )}
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden gap-0">
-                <div className="bg-slate-50 border-b px-6 py-4">
+            {(!isControlled || trigger) && (
+                <DialogTrigger asChild>
+                    {trigger ? trigger : (
+                        <Button className="h-9 font-medium shadow-sm">
+                            <Plus className="mr-2 h-4 w-4" />
+                            Yeni Müşteri
+                        </Button>
+                    )}
+                </DialogTrigger>
+            )}
+            <DialogContent className="sm:max-w-[700px] max-h-[90vh] p-0 overflow-y-auto gap-0">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-xl font-semibold text-slate-800">
                             {editCustomer ? 'Müşteri Düzenle' : 'Yeni Müşteri Ekle'}
@@ -144,9 +155,9 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                     </DialogHeader>
                 </div>
 
-                <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6">
+                <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 space-y-6">
                     <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Müşteri Tipi</Label>
                                 <Select
@@ -187,7 +198,7 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                                     </div>
                                 </>
                             ) : (
-                                <div className="space-y-2 col-span-2">
+                                <div className="space-y-2 sm:col-span-2">
                                     <Label htmlFor="company_name">Firma Adı</Label>
                                     <Input
                                         id="company_name"
@@ -200,7 +211,7 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                             )}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phone">Telefon</Label>
                                 <Input
@@ -223,7 +234,7 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                         </div>
 
                         {formData.type === 'corporate' && (
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="tax_office">Vergi Dairesi</Label>
                                     <Input
@@ -257,7 +268,7 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                             />
                         </div>
 
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="city">Şehir</Label>
                                 <Input
@@ -290,7 +301,7 @@ export function CustomerCreateModal({ editCustomer, trigger }: CustomerCreateMod
                     </div>
                 </form>
 
-                <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-3">
+                <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-3">
                     <Button variant="outline" onClick={() => setIsOpen(false)} type="button">
                         İptal
                     </Button>

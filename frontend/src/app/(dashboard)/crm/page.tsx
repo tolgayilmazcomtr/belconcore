@@ -118,15 +118,15 @@ export default function CRMPage() {
     ];
 
     return (
-        <div className="h-[calc(100vh-80px)] flex flex-col pt-6 px-4 max-w-[1800px] mx-auto w-full pb-4">
+        <div className="md:h-[calc(100vh-80px)] flex flex-col pt-4 sm:pt-6 px-2 sm:px-4 max-w-[1800px] mx-auto w-full min-w-0 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3 shrink-0 px-2">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">Satış Fırsatları (Pipeline)</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 border-b-2 border-primary inline-block pb-1">Satış Fırsatları (Pipeline)</h1>
                     <p className="text-sm text-slate-500 mt-1">
                         {stats ? `${stats.total} kayıt · ${stats.open} açık · bu hafta ${stats.new_this_week} yeni` : 'Müşteri potansiyellerini aşamalara göre yönetin.'}
                     </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     <div className="flex rounded-md border border-slate-200 bg-white p-0.5">
                         <button onClick={() => changeView('list')} className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded ${view === 'list' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>
                             <List className="w-3.5 h-3.5" /> Liste
@@ -135,13 +135,13 @@ export default function CRMPage() {
                             <Columns3 className="w-3.5 h-3.5" /> Kanban
                         </button>
                     </div>
-                    <div className="relative">
+                    <div className="relative w-full sm:w-auto order-last sm:order-none">
                         <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <Input
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             placeholder="Ad, telefon, e-posta veya not ara…"
-                            className="pl-8 w-72 bg-white"
+                            className="pl-8 w-full sm:w-72 bg-white"
                         />
                     </div>
                     <SheetImportModal onSuccess={() => { fetchBoard(false); refreshBoard(); }} />
@@ -163,7 +163,7 @@ export default function CRMPage() {
                 ))}
             </div>
 
-            <div className="flex-grow flex flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="flex-grow flex flex-col h-[75vh] md:h-auto min-h-0 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {view === 'list' ? (
                     <LeadListView
                         params={params}

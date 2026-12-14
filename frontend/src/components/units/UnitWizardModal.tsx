@@ -41,6 +41,9 @@ interface UnitWizardModalProps {
     block: Block;
     trigger?: React.ReactNode;
     onSuccess?: () => void;
+    /** Kontrollü kullanım: verilirse tetikleyici çizilmez (trigger verilmediyse). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
 // ============================================================
@@ -135,8 +138,11 @@ function generateUnits(blockCode: string, floors: FloorDef[], faces: FaceDef[], 
 // ============================================================
 // Component
 // ============================================================
-export function UnitWizardModal({ block, trigger, onSuccess }: UnitWizardModalProps) {
-    const [open, setOpen] = useState(false);
+export function UnitWizardModal({ block, trigger, onSuccess, open: openProp, onOpenChange }: UnitWizardModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const isControlled = openProp !== undefined;
+    const open = isControlled ? openProp : internalOpen;
+    const setOpen = (v: boolean) => { if (!isControlled) setInternalOpen(v); onOpenChange?.(v); };
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const { activeProject, units, setUnits } = useProjectStore();
@@ -248,18 +254,20 @@ export function UnitWizardModal({ block, trigger, onSuccess }: UnitWizardModalPr
     // ============================================================
     return (
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
-            <div onClick={() => setOpen(true)}>
-                {trigger ?? (
-                    <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5 border-primary/40 text-primary hover:bg-primary/5">
-                        <Wand2 size={13} /> Ünite Sihirbazı
-                    </Button>
-                )}
-            </div>
+            {(trigger || !isControlled) && (
+                <div onClick={() => setOpen(true)}>
+                    {trigger ?? (
+                        <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5 border-primary/40 text-primary hover:bg-primary/5">
+                            <Wand2 size={13} /> Ünite Sihirbazı
+                        </Button>
+                    )}
+                </div>
+            )}
 
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+            <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
                 {/* Header */}
-                <DialogHeader className="px-6 pt-5 pb-4 border-b shrink-0">
-                    <DialogTitle className="flex items-center gap-2 text-lg">
+                <DialogHeader className="px-4 sm:px-6 pt-5 pb-4 border-b shrink-0">
+                    <DialogTitle className="flex flex-wrap items-center gap-2 text-lg pr-6">
                         <Building2 size={20} className="text-primary" />
                         <span className="font-bold">{block.name}</span>
                         <span className="text-slate-400 font-normal">— Ünite Sihirbazı</span>
@@ -275,7 +283,7 @@ export function UnitWizardModal({ block, trigger, onSuccess }: UnitWizardModalPr
                 </DialogHeader>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto px-6 py-5">
+                <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
 
                     {/* ================================================ STEP 1 */}
                     {step === 1 && (
@@ -363,12 +371,12 @@ export function UnitWizardModal({ block, trigger, onSuccess }: UnitWizardModalPr
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Daire #{i + 1}</span>
                                         {faces.length > 1 && (
-                                            <button onClick={() => removeFace(i)} className="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button onClick={() => removeFace(i)} className="text-red-400 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                                 <Trash2 size={14} />
                                             </button>
                                         )}
                                     </div>
-                                    <div className="grid grid-cols-3 gap-3">
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                         <div>
                                             <label className="text-[10px] text-slate-400 uppercase tracking-wide font-semibold mb-1 block">Kısa Kod *</label>
                                             <Input
@@ -462,7 +470,7 @@ export function UnitWizardModal({ block, trigger, onSuccess }: UnitWizardModalPr
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-4 border-t bg-slate-50/50 flex items-center justify-between shrink-0">
+                <div className="px-4 sm:px-6 py-4 border-t bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
                     <div className="text-xs text-slate-400">
                         Adım {step} / 3 — {block.name} Bloğu
                     </div>

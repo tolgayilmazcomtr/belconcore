@@ -222,13 +222,15 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
   const totalBadge = contractBadge + visibleChecks.length + crmUnread;
 
   const top = anchorRect ? anchorRect.bottom + 8 : 60;
-  const right = anchorRect ? window.innerWidth - anchorRect.right : 8;
+  // Dar ekranda panel sola taşmasın: genişliği ve sağ boşluğu ekrana göre sınırla
+  const width = Math.min(320, window.innerWidth - 16);
+  const right = Math.max(8, Math.min(anchorRect ? window.innerWidth - anchorRect.right : 8, window.innerWidth - width - 8));
 
   return ReactDOM.createPortal(
     <div
       ref={panelRef}
-      style={{ top, right }}
-      className="fixed w-80 bg-white border border-slate-200 rounded-lg shadow-xl z-[999] overflow-hidden"
+      style={{ top, right, width }}
+      className="fixed bg-white border border-slate-200 rounded-lg shadow-xl z-[999] overflow-hidden"
     >
 
       {/* Header */}
@@ -248,7 +250,7 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
       </div>
 
       {/* Body */}
-      <div className="max-h-[420px] overflow-y-auto">
+      <div className="max-h-[min(420px,calc(100dvh-8rem))] overflow-y-auto">
         {loading ? (
           <div className="px-4 py-6 text-sm text-slate-400 text-center">Yükleniyor...</div>
         ) : !projectId ? (
@@ -449,7 +451,7 @@ function ProfileDropdown({ user, onClose, onLogout, anchorRect }: ProfileDropdow
   function nav(href: string) { router.push(href); onClose(); }
 
   const top = anchorRect ? anchorRect.bottom + 8 : 60;
-  const right = anchorRect ? window.innerWidth - anchorRect.right : 8;
+  const right = Math.max(8, Math.min(anchorRect ? window.innerWidth - anchorRect.right : 8, window.innerWidth - 224 - 8));
 
   return ReactDOM.createPortal(
     <div
@@ -665,7 +667,7 @@ export function Topbar() {
           </button>
 
           {/* Profile */}
-          <div className="relative ml-1 border-l border-white/10 pl-1">
+          <div className="relative ml-0.5 sm:ml-1 border-l border-white/10 pl-0.5 sm:pl-1">
             <button
               ref={profileBtnRef}
               onClick={() => {
@@ -673,7 +675,7 @@ export function Topbar() {
                 setProfileOpen((v) => !v);
                 setNotifOpen(false);
               }}
-              className="flex items-center gap-1.5 hover:bg-white/20 p-1 pl-1.5 pr-2 rounded transition-colors"
+              className="flex items-center gap-1.5 hover:bg-white/20 p-1 sm:pl-1.5 sm:pr-2 rounded transition-colors"
             >
               <div className="w-7 h-7 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-xs font-bold">
                 {(user?.name ?? "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}

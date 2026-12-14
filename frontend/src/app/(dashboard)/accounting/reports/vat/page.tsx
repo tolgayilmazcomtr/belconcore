@@ -39,8 +39,8 @@ export default function VatReport() {
     if (!activeProject) return <div className="flex items-center justify-center h-full"><p className="text-slate-400 text-sm">Aktif proje seçilmedi.</p></div>;
 
     return (
-        <div className="p-6 space-y-6 w-full">
-            <div className="flex items-center justify-between">
+        <div className="p-3 sm:p-6 space-y-6 w-full">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base font-semibold text-slate-800 flex items-center gap-2"><Receipt className="w-4 h-4 text-primary" />KDV Raporu</h1>
                     <p className="text-xs text-slate-400 mt-0.5">{activeProject.name} · Tahsil Edilen / İndirilecek KDV</p>
@@ -50,7 +50,7 @@ export default function VatReport() {
                 </select>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-green-50 rounded-xl p-4 border border-green-100">
                     <p className="text-[10px] font-semibold text-green-500 uppercase tracking-wide mb-1">Tahsil Edilen KDV</p>
                     <p className="text-xl font-bold text-green-700 font-mono">{fmt(totals.salesVat)}</p>
@@ -67,7 +67,7 @@ export default function VatReport() {
             </div>
 
             {loading ? <p className="text-slate-400 text-sm">Yükleniyor...</p> : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm"><div className="min-w-[520px]">
                     <div className="grid grid-cols-4 px-4 py-2.5 bg-slate-50 border-b text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
                         <span>Ay</span>
                         <span className="text-right">Tahsil Edilen</span>
@@ -90,7 +90,7 @@ export default function VatReport() {
                         <span className="text-right font-mono text-red-400">{fmt(totals.purchaseVat)}</span>
                         <span className={`text-right font-mono ${totals.net >= 0 ? 'text-blue-400' : 'text-amber-400'}`}>{fmt(Math.abs(totals.net))}</span>
                     </div>
-                </div>
+                </div></div>
             )}
         </div>
     );

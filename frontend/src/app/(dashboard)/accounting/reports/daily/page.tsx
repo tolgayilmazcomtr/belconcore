@@ -36,8 +36,8 @@ export default function DailyReport() {
     if (!activeProject) return <div className="flex items-center justify-center h-full"><p className="text-slate-400 text-sm">Aktif proje seçilmedi.</p></div>;
 
     return (
-        <div className="p-6 space-y-6 w-full">
-            <div className="flex items-center justify-between">
+        <div className="p-3 sm:p-6 space-y-6 w-full">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base font-semibold text-slate-800 flex items-center gap-2"><Calendar className="w-4 h-4 text-primary" />Gün Sonu Raporu</h1>
                     <p className="text-xs text-slate-400 mt-0.5">{activeProject.name}</p>
@@ -46,7 +46,7 @@ export default function DailyReport() {
                     className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700" />
             </div>
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                     { label: 'Nakit Gelir', value: fmt(stats.income), color: 'text-green-600', bg: 'bg-green-50' },
                     { label: 'Nakit Gider', value: fmt(stats.expense), color: 'text-red-600', bg: 'bg-red-50' },
@@ -61,7 +61,7 @@ export default function DailyReport() {
             </div>
 
             {loading ? <p className="text-slate-400 text-sm">Yükleniyor...</p> : (
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Kasa Hareketleri */}
                     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                         <div className="px-4 py-2.5 bg-slate-50 border-b">

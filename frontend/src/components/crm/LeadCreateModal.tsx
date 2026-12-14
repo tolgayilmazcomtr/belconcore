@@ -137,8 +137,8 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden gap-0">
-                <div className="bg-slate-50 border-b px-6 py-4">
+            <DialogContent className="sm:max-w-[700px] max-h-[90vh] p-0 overflow-y-auto gap-0">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-xl font-semibold text-slate-800">
                             {editLead ? 'Fırsatı Düzenle' : 'Yeni Fırsat Ekle'}
@@ -149,7 +149,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                     </DialogHeader>
                 </div>
 
-                <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6">
+                <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="title">Fırsat Başlığı <span className="text-red-500">*</span></Label>
@@ -162,7 +162,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Müşteri Seçimi</Label>
                                 <Select
@@ -204,7 +204,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="expected_value">Beklenen Tutar (₺)</Label>
                                 <Input
@@ -272,7 +272,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                     </div>
                 </form>
 
-                <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-3">
+                <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-3">
                     <Button variant="outline" onClick={() => setOpen(false)} type="button">
                         İptal
                     </Button>

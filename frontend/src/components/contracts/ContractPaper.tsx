@@ -23,7 +23,7 @@ export function ContractPaper({ html, className = '' }: { html: string; classNam
     return (
         <div className={`bg-slate-100 rounded-xl p-3 sm:p-6 overflow-x-auto ${className}`}>
             <style>{CONTRACT_DOC_CSS}</style>
-            <div className="contract-doc bg-white shadow-sm border border-slate-200 mx-auto w-full max-w-[820px] px-6 sm:px-14 py-10 min-h-[600px]"
+            <div className="contract-doc bg-white shadow-sm border border-slate-200 mx-auto w-full max-w-[820px] px-4 sm:px-14 py-6 sm:py-10 min-h-[400px] sm:min-h-[600px] break-words"
                 dangerouslySetInnerHTML={{ __html: html || '<p style="color:#94a3b8">Metin yok.</p>' }} />
         </div>
     );

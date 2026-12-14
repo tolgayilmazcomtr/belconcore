@@ -17,7 +17,7 @@ export function VariablePalette({ onInsert, extra = [] }: { onInsert: (key: stri
     }, [groups, extra, q]);
 
     return (
-        <div className="bg-white border rounded-xl flex flex-col max-h-[calc(100vh-160px)]">
+        <div className="bg-white border rounded-xl flex flex-col max-h-[60vh] lg:max-h-[calc(100vh-160px)]">
             <div className="p-3 border-b">
                 <p className="text-sm font-semibold flex items-center gap-1.5"><Braces className="w-4 h-4" /> Değişkenler</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">Tıklayınca imlecin olduğu yere eklenir. Sözleşme oluşturulurken gerçek bilgiyle dolar.</p>

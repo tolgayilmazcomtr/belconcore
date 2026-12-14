@@ -101,15 +101,15 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
 
     return (
         <Sheet open={open} onOpenChange={onClose}>
-            <SheetContent className="w-[1000px] sm:max-w-[1000px] p-0 flex flex-col h-full bg-slate-50/50">
-                <div className="bg-white border-b px-6 py-5 shrink-0 shadow-sm relative z-10">
+            <SheetContent className="w-full sm:max-w-[1000px] p-0 flex flex-col h-full bg-slate-50/50">
+                <div className="bg-white border-b px-4 sm:px-6 py-4 sm:py-5 shrink-0 shadow-sm relative z-10">
                     <SheetHeader>
                         <div className="flex items-start gap-4">
                             <div className="bg-slate-100 p-3 rounded-xl shrink-0">
                                 <User className="h-7 w-7 text-primary" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <SheetTitle className="text-2xl font-bold text-slate-800 leading-tight flex items-center gap-2">
+                                <SheetTitle className="text-xl sm:text-2xl font-bold text-slate-800 leading-tight flex items-center gap-2">
                                     {lead.priority === 'high' && <Flame className="w-5 h-5 text-orange-500" />}
                                     <span className="truncate">{leadDisplayName(lead)}</span>
                                 </SheetTitle>
@@ -135,7 +135,7 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
                                         </span>
                                     )}
                                     {email && (
-                                        <a href={`mailto:${email}`} className="flex items-center gap-1.5 text-slate-600 hover:text-primary">
+                                        <a href={`mailto:${email}`} className="flex items-center gap-1.5 text-slate-600 hover:text-primary min-w-0 break-all">
                                             <Mail className="w-3.5 h-3.5" />{email}
                                         </a>
                                     )}
@@ -171,8 +171,8 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
 
                 <div className="flex-1 overflow-hidden flex flex-col bg-slate-50">
                     <Tabs defaultValue="timeline" className="h-full flex flex-col w-full">
-                        <div className="px-6 pt-3 bg-white border-b">
-                            <TabsList className="bg-transparent border-b-0 space-x-6 h-auto p-0">
+                        <div className="px-4 sm:px-6 pt-3 bg-white border-b overflow-x-auto">
+                            <TabsList className="bg-transparent border-b-0 gap-6 h-auto p-0 w-max justify-start">
                                 {[['timeline', `Zaman Tüneli (${timeline.length})`], ['details', 'Kaynak ve Detaylar'], ['offers', `Teklifler (${offers.length})`]].map(([v, l]) => (
                                     <TabsTrigger key={v} value={v}
                                         className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none shadow-none pb-3 px-1 text-sm font-medium text-slate-500 data-[state=active]:text-primary">
@@ -183,14 +183,14 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
                         </div>
 
                         <div className="flex-1 overflow-hidden">
-                            <ScrollArea className="h-full">
-                                <div className="p-6">
+                            <ScrollArea className="h-full [&_[data-radix-scroll-area-viewport]>div]:!block">
+                                <div className="p-4 sm:p-6">
                                     <TabsContent value="timeline" className="m-0">
                                         <LeadTimeline leadId={lead.id} items={timeline} loading={timelineLoading} onNoteAdded={load} />
                                     </TabsContent>
 
                                     <TabsContent value="details" className="m-0 space-y-6">
-                                        <div className="grid grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 space-y-4">
                                                 <h3 className="font-semibold text-slate-800 border-b border-slate-100 pb-2">Reklam ve Form</h3>
                                                 <InfoRow icon={<Megaphone className="w-4 h-4" />} label="Kaynak" value={lead.source} />
@@ -234,7 +234,7 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
 
                                     <TabsContent value="offers" className="m-0">
                                         <div className="space-y-4">
-                                            <div className="flex justify-between items-center bg-white px-5 py-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div className="flex flex-wrap justify-between items-center gap-3 bg-white px-4 sm:px-5 py-3 rounded-lg border border-slate-200 shadow-sm">
                                                 <div>
                                                     <h3 className="text-slate-800 font-semibold">Teklifler</h3>
                                                     <p className="text-xs text-slate-500">Müşteriye sunulan fiyatlandırmalar ve PDF dokümanları</p>
@@ -246,22 +246,22 @@ export function LeadDetailPanel({ lead: initialLead, open, onClose, onChanged }:
                                                     Henüz bu fırsat için bir teklif oluşturulmadı.
                                                 </div>
                                             ) : offers.map(offer => (
-                                                <div key={offer.id} className="bg-white border hover:border-primary/30 transition-colors p-4 rounded-xl shadow-sm flex items-center justify-between">
-                                                    <div className="flex items-start gap-4">
+                                                <div key={offer.id} className="bg-white border hover:border-primary/30 transition-colors p-4 rounded-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                    <div className="flex items-start gap-4 min-w-0">
                                                         <div className="bg-primary/10 p-3 rounded-lg text-primary"><FileText className="w-6 h-6" /></div>
                                                         <div>
                                                             <div className="flex items-center gap-2 mb-1">
                                                                 <h4 className="font-bold text-slate-800 text-sm">{offer.offer_no}</h4>
                                                                 <Badge variant="outline" className="text-[10px] h-5 rounded-sm capitalize">{offer.status}</Badge>
                                                             </div>
-                                                            <div className="flex text-xs text-slate-500 gap-4">
+                                                            <div className="flex flex-wrap text-xs text-slate-500 gap-x-4 gap-y-1">
                                                                 <span className="flex items-center"><Calendar className="w-3 h-3 mr-1" /> O: {new Date(offer.created_at || '').toLocaleDateString('tr-TR')}</span>
                                                                 <span className="flex items-center text-orange-500"><Calendar className="w-3 h-3 mr-1" /> S: {offer.valid_until ? new Date(offer.valid_until).toLocaleDateString('tr-TR') : '-'}</span>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="flex items-center gap-4">
-                                                        <div className="text-right">
+                                                    <div className="flex items-center justify-between sm:justify-end gap-4">
+                                                        <div className="sm:text-right">
                                                             <p className="text-xs text-slate-500">Net Tutar</p>
                                                             <p className="font-bold text-slate-800">{fmtMoney(offer.final_price)}</p>
                                                         </div>

@@ -44,7 +44,7 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2">
             {/* Sol Taraf - Form */}
-            <div className="flex items-center justify-center p-8 bg-background relative z-10">
+            <div className="flex items-center justify-center p-6 sm:p-8 bg-background relative z-10">
                 <div className="w-full max-w-[400px] space-y-8">
                     <div className="space-y-3 text-center lg:text-left">
                         <div className="flex justify-center lg:justify-start items-center gap-2 mb-8">

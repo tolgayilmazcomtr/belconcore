@@ -746,10 +746,14 @@ export default function ThreeDViewer() {
             renderer.setSize(W, H);
         };
         window.addEventListener('resize', onResize);
+        // Kenar çubuğu açılıp kapanınca da tuvali kapsayıcıya sığdır
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+        ro?.observe(mountRef.current);
 
         return () => {
             cancelAnimationFrame(reqId);
             window.removeEventListener('resize', onResize);
+            ro?.disconnect();
             document.removeEventListener('mousemove', onMouseMoveDoc);
             document.removeEventListener('mouseup', onMouseUpDoc);
             if (mountRef.current) mountRef.current.removeChild(renderer.domElement);
@@ -925,7 +929,7 @@ export default function ThreeDViewer() {
 
                     {/* Block Layout Editor Panel */}
                     {layoutMode && isAdmin && (
-                        <div className="absolute top-3 left-14 z-20 bg-white/95 border border-amber-300 rounded-xl shadow-xl p-4 w-72 max-h-[80vh] overflow-y-auto">
+                        <div className="absolute top-3 left-14 z-20 bg-white/95 border border-amber-300 rounded-xl shadow-xl p-4 w-72 max-w-[calc(100%-4.5rem)] max-h-[80vh] overflow-y-auto">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="font-bold text-sm text-amber-700">Blok Konumu Ayarla</span>
                                 <button onClick={() => setLayoutMode(false)} className="text-slate-400 hover:text-slate-600"><X size={14} /></button>
@@ -1302,7 +1306,7 @@ export default function ThreeDViewer() {
             {/* TOOLTIP */}
             <div
                 className={`fixed pointer-events-none z-[2000] bg-white border border-[#DDE1E7] border-l-[3px] border-l-[#C8102E] px-3 md:px-3.5 py-2 md:py-2.5 rounded shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-opacity duration-100 min-w-[150px] md:min-w-[180px] ${hoverId && !showEdit ? 'opacity-100' : 'opacity-0'}`}
-                style={{ left: tooltipPos.x + 16, top: tooltipPos.y - 8 }}
+                style={{ left: typeof window !== 'undefined' ? Math.max(8, Math.min(tooltipPos.x + 16, window.innerWidth - 200)) : tooltipPos.x + 16, top: tooltipPos.y - 8 }}
             >
                 {hoverId && data[hoverId] && (
                     <>

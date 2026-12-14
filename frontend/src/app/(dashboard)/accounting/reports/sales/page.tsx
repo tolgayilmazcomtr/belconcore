@@ -36,13 +36,13 @@ export default function SalesReport() {
     if (!activeProject) return <div className="flex items-center justify-center h-full"><p className="text-slate-400 text-sm">Aktif proje seçilmedi.</p></div>;
 
     return (
-        <div className="p-6 space-y-6 w-full">
-            <div className="flex items-center justify-between">
+        <div className="p-3 sm:p-6 space-y-6 w-full">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base font-semibold text-slate-800 flex items-center gap-2"><ShoppingCart className="w-4 h-4 text-blue-600" />Satış Raporu</h1>
                     <p className="text-xs text-slate-400 mt-0.5">{activeProject.name}</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <select value={month} onChange={e => setMonth(parseInt(e.target.value))} className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700">
                         <option value={0}>Tüm Yıl</option>
                         {['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'].map((m,i) => <option key={i} value={i+1}>{m}</option>)}
@@ -53,7 +53,7 @@ export default function SalesReport() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {[
                     { label: 'Toplam Satış', value: fmt(stats.total), color: 'text-blue-700', bg: 'bg-blue-50' },
                     { label: 'Tahsil Edilen', value: fmt(stats.paid), color: 'text-green-600', bg: 'bg-green-50' },
@@ -71,7 +71,7 @@ export default function SalesReport() {
             {loading ? <p className="text-slate-400 text-sm">Yükleniyor...</p> : invoices.length === 0 ? (
                 <div className="py-16 text-center"><p className="text-slate-400 text-sm">Seçili dönemde satış faturası bulunamadı.</p></div>
             ) : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm"><div className="min-w-[720px]">
                     <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] px-4 py-2.5 bg-slate-50 border-b text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
                         <span>Fatura</span><span className="text-center">Tarih</span><span className="text-center">Cari</span>
                         <span className="text-right">Toplam</span><span className="text-right">Kalan</span><span className="text-center">Durum</span>
@@ -92,7 +92,7 @@ export default function SalesReport() {
                         <span className="text-right font-mono text-amber-400">{fmt(stats.remaining)}</span>
                         <span />
                     </div>
-                </div>
+                </div></div>
             )}
         </div>
     );

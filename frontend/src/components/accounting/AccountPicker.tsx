@@ -54,7 +54,7 @@ export function AccountPicker({ value, onChange, type, placeholder = 'Cari seçi
                 </span>
             </button>
             {open && (
-                <div className="absolute z-50 mt-1 w-full min-w-[320px] bg-white border border-slate-200 rounded-md shadow-lg">
+                <div className="absolute z-50 mt-1 w-full min-w-[min(320px,calc(100vw-2rem))] bg-white border border-slate-200 rounded-md shadow-lg">
                     <div className="p-2 border-b flex items-center gap-2">
                         <Search className="w-4 h-4 text-slate-400" />
                         <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Ünvan, VKN veya telefon…" className="flex-1 text-sm outline-none" />

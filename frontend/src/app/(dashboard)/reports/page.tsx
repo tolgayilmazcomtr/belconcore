@@ -30,7 +30,7 @@ function KpiCard({ label, value, sub, icon, color, trend }: {
     color: string; trend?: 'up' | 'down' | 'neutral';
 }) {
     return (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col gap-2.5">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col gap-2.5 min-w-0">
             <div className="flex items-start justify-between">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${color}`}>{icon}</div>
                 {trend === 'up'      && <ArrowUpRight   className="w-3.5 h-3.5 text-green-500" />}
@@ -38,7 +38,7 @@ function KpiCard({ label, value, sub, icon, color, trend }: {
                 {trend === 'neutral' && <Minus           className="w-3.5 h-3.5 text-slate-400" />}
             </div>
             <div>
-                <p className="text-xl font-bold font-mono text-slate-900">{value}</p>
+                <p className="text-lg sm:text-xl font-bold font-mono text-slate-900 wrap-anywhere">{value}</p>
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">{label}</p>
                 {sub && <p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}
             </div>
@@ -49,8 +49,8 @@ function KpiCard({ label, value, sub, icon, color, trend }: {
 function Bar({ value, max, color, label }: { value: number; max: number; color: string; label?: string }) {
     const h = max > 0 ? Math.max((value / max) * 100, 2) : 0;
     return (
-        <div className="flex flex-col items-center gap-1" style={{ flex: 1 }}>
-            <span className="text-[9px] text-slate-400 font-mono">{value > 0 ? fmtK(value) : ''}</span>
+        <div className="flex flex-col items-center gap-1 min-w-0" style={{ flex: 1 }}>
+            <span className="text-[9px] text-slate-400 font-mono max-w-full truncate">{value > 0 ? fmtK(value) : ''}</span>
             <div className="w-full flex items-end" style={{ height: 80 }}>
                 <div className={`w-full rounded-t-sm transition-all duration-500 ${color}`} style={{ height: `${h}%` }} />
             </div>
@@ -63,11 +63,11 @@ function HBar({ label, value, max, color, badge }: { label: string; value: numbe
     const w = max > 0 ? Math.max(pct(value, max), value > 0 ? 2 : 0) : 0;
     return (
         <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-600 w-28 shrink-0 truncate">{label}</span>
+            <span className="text-xs text-slate-600 w-24 sm:w-28 shrink-0 truncate">{label}</span>
             <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${w}%` }} />
             </div>
-            <span className="text-xs font-mono font-semibold text-slate-700 w-8 text-right">{badge ?? value}</span>
+            <span className="text-xs font-mono font-semibold text-slate-700 min-w-8 text-right whitespace-nowrap">{badge ?? value}</span>
         </div>
     );
 }
@@ -241,7 +241,7 @@ export default function ReportsPage() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto p-6 space-y-5">
+        <div className="max-w-5xl mx-auto p-3 sm:p-6 space-y-5">
             {/* Header */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
@@ -264,12 +264,12 @@ export default function ReportsPage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex rounded-lg border border-slate-200 overflow-hidden w-fit">
+            <div className="flex rounded-lg border border-slate-200 overflow-x-auto w-fit max-w-full">
                 {TABS.map(t => (
                     <button
                         key={t.id}
                         onClick={() => setTab(t.id)}
-                        className={`flex items-center gap-1.5 px-4 py-2 text-xs font-medium transition-colors ${tab === t.id ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                        className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${tab === t.id ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
                     >
                         {t.icon} {t.label}
                     </button>
@@ -404,7 +404,7 @@ export default function ReportsPage() {
                                 <div className="px-5 py-3 bg-slate-50 border-b border-slate-100">
                                     <h3 className="text-xs font-semibold text-slate-700">Blok Bazlı Satış Durumu</h3>
                                 </div>
-                                <table className="w-full text-xs">
+                                <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-xs">
                                     <thead>
                                         <tr className="border-b border-slate-100">
                                             <th className="text-left px-5 py-2.5 text-[10px] text-slate-400 uppercase font-semibold">Blok</th>
@@ -440,7 +440,7 @@ export default function ReportsPage() {
                                             <tr><td colSpan={6} className="text-center px-5 py-8 text-slate-400">Blok bulunamadı</td></tr>
                                         )}
                                     </tbody>
-                                </table>
+                                </table></div>
                             </div>
                         </div>
                     )}
@@ -476,7 +476,7 @@ export default function ReportsPage() {
                                     ))}
                                 </div>
                                 {leadStats.total > 0 && (
-                                    <div className="mt-4 pt-4 border-t border-slate-100 flex gap-6">
+                                    <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-3">
                                         <div>
                                             <p className="text-[10px] text-slate-400 uppercase font-semibold">Dönüşüm Oranı</p>
                                             <p className="text-2xl font-bold font-mono text-green-600">%{pct(leadStats.won, leadStats.total)}</p>

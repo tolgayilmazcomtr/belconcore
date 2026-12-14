@@ -96,18 +96,18 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
 
     return (
         <Sheet open={open} onOpenChange={onClose}>
-            <SheetContent className="w-[1000px] sm:max-w-[1000px] p-0 flex flex-col h-screen bg-slate-50/50 overflow-hidden">
-                <div className="bg-white border-b px-6 py-5 shrink-0">
+            <SheetContent className="w-full sm:max-w-[1000px] p-0 flex flex-col h-full bg-slate-50/50 overflow-hidden">
+                <div className="bg-white border-b px-4 sm:px-6 py-5 shrink-0">
                     <SheetHeader>
-                        <div className="flex items-center space-x-4">
-                            <div className="bg-slate-100 p-3 rounded-xl">
+                        <div className="flex items-center gap-4 min-w-0">
+                            <div className="bg-slate-100 p-3 rounded-xl shrink-0">
                                 {customer.type === 'corporate'
                                     ? <Building2 className="h-8 w-8 text-blue-600" />
                                     : <User2 className="h-8 w-8 text-emerald-600" />
                                 }
                             </div>
-                            <div>
-                                <SheetTitle className="text-2xl font-bold text-slate-800">{customerName}</SheetTitle>
+                            <div className="min-w-0">
+                                <SheetTitle className="text-xl sm:text-2xl font-bold text-slate-800 break-words">{customerName}</SheetTitle>
                                 <SheetDescription className="text-slate-500 mt-1 flex items-center space-x-2 border border-slate-200 bg-slate-50 rounded-md px-2 py-0.5 w-max">
                                     <span className="font-medium text-xs">
                                         {customer.type === 'corporate' ? 'Kurumsal Müşteri' : 'Bireysel Müşteri'}
@@ -120,8 +120,8 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
 
                 <div className="flex-1 overflow-hidden flex flex-col bg-slate-50">
                     <Tabs defaultValue="details" className="h-full flex flex-col w-full">
-                        <div className="px-6 pt-3 bg-white border-b shrink-0">
-                            <TabsList className="bg-transparent border-b-0 space-x-6 h-auto p-0">
+                        <div className="px-4 sm:px-6 pt-3 bg-white border-b shrink-0 overflow-x-auto">
+                            <TabsList className="bg-transparent border-b-0 gap-6 h-auto p-0 w-max justify-start">
                                 <TabsTrigger value="details" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none shadow-none pb-3 px-1 text-sm font-medium text-slate-500 data-[state=active]:text-primary">
                                     Genel Detaylar
                                 </TabsTrigger>
@@ -141,18 +141,18 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                         </div>
 
                         <div className="flex-1 overflow-hidden">
-                            <ScrollArea className="h-full">
-                                <div className="p-6">
+                            <ScrollArea className="h-full [&_[data-radix-scroll-area-viewport]>div]:!block">
+                                <div className="p-4 sm:p-6">
                                     {/* Genel Detaylar */}
                                     <TabsContent value="details" className="m-0 focus-visible:outline-none data-[state=active]:block">
-                                        <div className="grid grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div className="space-y-6">
                                                 <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
                                                     <h3 className="font-semibold text-slate-800 border-b border-slate-100 pb-2 mb-4">İletişim Bilgileri</h3>
                                                     <div className="space-y-4">
                                                         <div className="flex items-start">
                                                             <Phone className="w-5 h-5 text-slate-400 mr-3 mt-0.5 shrink-0" />
-                                                            <div className="flex-1">
+                                                            <div className="flex-1 min-w-0">
                                                                 <p className="text-sm font-medium text-slate-800">{customer.phone || 'Girilmemiş'}</p>
                                                                 <p className="text-xs text-slate-500">Telefon</p>
                                                             </div>
@@ -164,8 +164,8 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                                         </div>
                                                         <div className="flex items-start">
                                                             <Mail className="w-5 h-5 text-slate-400 mr-3 mt-0.5 shrink-0" />
-                                                            <div>
-                                                                <p className="text-sm font-medium text-slate-800">{customer.email || 'Girilmemiş'}</p>
+                                                            <div className="min-w-0">
+                                                                <p className="text-sm font-medium text-slate-800 break-all">{customer.email || 'Girilmemiş'}</p>
                                                                 <p className="text-xs text-slate-500">E-posta</p>
                                                             </div>
                                                         </div>
@@ -218,14 +218,14 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                                 {leads.map(lead => {
                                                     const sc = LEAD_STATUS_MAP[lead.status] || { label: lead.status, className: 'bg-slate-100 text-slate-600' };
                                                     return (
-                                                        <div key={lead.id} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex items-center justify-between hover:border-primary/20 transition-colors">
-                                                            <div className="flex items-start gap-3">
+                                                        <div key={lead.id} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex items-center justify-between gap-3 hover:border-primary/20 transition-colors">
+                                                            <div className="flex items-start gap-3 min-w-0">
                                                                 <div className="bg-primary/10 p-2 rounded-lg shrink-0">
                                                                     <Target className="w-4 h-4 text-primary" />
                                                                 </div>
-                                                                <div>
-                                                                    <p className="font-semibold text-slate-800 text-sm">{lead.title}</p>
-                                                                    <div className="flex items-center gap-3 mt-1">
+                                                                <div className="min-w-0">
+                                                                    <p className="font-semibold text-slate-800 text-sm break-words">{lead.title}</p>
+                                                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                                                                         <Badge className={`text-xs ${sc.className} shadow-none`}>{sc.label}</Badge>
                                                                         {lead.expected_value && (
                                                                             <span className="text-xs text-slate-500">{formatMoney(lead.expected_value)}</span>
@@ -269,14 +269,14 @@ export function CustomerDetailPanel({ customer, open, onClose }: CustomerDetailP
                                                 {offers.map(offer => {
                                                     const oc = OFFER_STATUS_MAP[offer.status] || { label: offer.status, className: 'bg-slate-100 text-slate-600' };
                                                     return (
-                                                        <div key={offer.id} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex items-center justify-between hover:border-primary/20 transition-colors">
-                                                            <div className="flex items-start gap-3">
+                                                        <div key={offer.id} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex items-center justify-between gap-3 hover:border-primary/20 transition-colors">
+                                                            <div className="flex items-start gap-3 min-w-0">
                                                                 <div className="bg-primary/10 p-2 rounded-lg shrink-0">
                                                                     <FileText className="w-4 h-4 text-primary" />
                                                                 </div>
-                                                                <div>
-                                                                    <p className="font-semibold text-slate-800 text-sm">{offer.offer_no}</p>
-                                                                    <div className="flex items-center gap-3 mt-1">
+                                                                <div className="min-w-0">
+                                                                    <p className="font-semibold text-slate-800 text-sm break-words">{offer.offer_no}</p>
+                                                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                                                                         <Badge variant="outline" className={`text-xs ${oc.className} border-0`}>{oc.label}</Badge>
                                                                         <span className="text-xs font-medium text-slate-700">{formatMoney(offer.final_price)}</span>
                                                                         {offer.valid_until && (

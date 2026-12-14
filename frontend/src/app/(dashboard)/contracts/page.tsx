@@ -43,13 +43,13 @@ export default function ContractsPage() {
     if (!activeProject) return <div className="p-10 text-center text-sm text-slate-500">Lütfen bir proje seçin.</div>;
 
     return (
-        <div className="max-w-[1500px] mx-auto w-full px-4 pt-5 pb-10 space-y-4">
+        <div className="max-w-[1500px] mx-auto w-full px-3 sm:px-4 pt-5 pb-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold">Sözleşmeler</h1>
+                <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold">Sözleşmeler</h1>
                     <p className="text-sm text-slate-500">Daire satış, kat karşılığı, taşeron ve tedarik sözleşmeleri. Şablondan oluşturun, düzenleyin, PDF veya Word alın.</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Link href="/contracts/templates" className="px-3 py-2 text-sm rounded-md border bg-white flex items-center gap-1.5"><Library className="w-4 h-4" /> Şablonlar</Link>
                     <Link href="/contracts/new" className="px-3 py-2 text-sm rounded-md bg-slate-900 text-white flex items-center gap-1.5"><FilePlus2 className="w-4 h-4" /> Yeni sözleşme</Link>
                 </div>
@@ -57,14 +57,14 @@ export default function ContractsPage() {
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {[['Sözleşme', String(k.total)], ['Taslak', String(k.draft)], ['İmzalı / yürürlükte', String(k.active)], ['Toplam bedel', tl(k.value, 0)], ['Gecikmiş taksit', String(k.overdue)]].map(([l, v], i) => (
-                    <div key={l} className="bg-white border rounded-xl p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-lg font-bold font-mono ${i === 4 && k.overdue ? 'text-red-600' : ''}`}>{v}</p></div>
+                    <div key={l} className="bg-white border rounded-xl p-3 min-w-0"><p className="text-xs text-slate-500">{l}</p><p className={`text-base sm:text-lg font-bold font-mono wrap-anywhere ${i === 4 && k.overdue ? 'text-red-600' : ''}`}>{v}</p></div>
                 ))}
             </div>
 
             <div className="bg-white border rounded-xl">
                 <div className="flex flex-wrap items-center gap-2 p-3 border-b">
-                    <div className="relative"><Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
-                        <input value={q} onChange={e => setQ(e.target.value)} placeholder="No, başlık veya taraf ara…" className="h-8 pl-8 pr-2 border rounded-md text-sm w-64" /></div>
+                    <div className="relative w-full sm:w-auto"><Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+                        <input value={q} onChange={e => setQ(e.target.value)} placeholder="No, başlık veya taraf ara…" className="h-8 pl-8 pr-2 border rounded-md text-sm w-full sm:w-64" /></div>
                     <div className="flex flex-wrap gap-1">
                         {[['', 'Tümü'], ...Object.entries(CONTRACT_TYPES)].map(([kk, l]) => <button key={kk} onClick={() => setType(kk)} className={`text-xs px-2.5 py-1.5 rounded-md border ${type === kk ? 'bg-slate-900 text-white border-slate-900' : 'text-slate-600'}`}>{l}</button>)}
                     </div>
@@ -76,7 +76,7 @@ export default function ContractsPage() {
                     <div className="p-12 text-center text-sm text-slate-500"><FileText className="w-8 h-8 mx-auto mb-2 text-slate-300" />Sözleşme yok. <Link href="/contracts/new" className="text-blue-700 underline">İlk sözleşmeyi oluşturun</Link>.</div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                        <table className="w-full min-w-[900px] text-sm">
                             <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr>
                                 <th className="text-left py-2 pl-4">No</th><th className="text-left">Sözleşme</th><th className="text-left">Tür</th><th className="text-left">Taraf</th><th className="text-left">Daire</th>
                                 <th className="text-left">Tarih</th><th className="text-right">Bedel</th><th className="text-right">Ödenen</th><th className="text-left pl-4">Durum</th></tr></thead>

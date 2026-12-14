@@ -457,6 +457,14 @@ Verilen tarih itibarıyla:
 - Firma ve proje bilgileri (yetki belge no, ada/parsel, ruhsat, teslim tarihi, mahkeme) proje bazlı `contract_settings` ayarındadır.
 - Güvenlik: sözleşme uç noktaları artık aktif projeyi denetler (önceden başka projenin sözleşmesi id ile açılabiliyordu).
 
+## 8d. Muhasebe Sheet / Excel aktarımı (uygulandı, Aralık 2026)
+
+- Ekran: Ön Muhasebe › Sheet / Excel Aktarımı (`/accounting/import`). Excel dosyası tarayıcıda okunur (SheetJS) veya "bağlantıya sahip herkes" paylaşımlı Sheet sunucudan CSV olarak çekilir. Sheet kimliği depoya ve env'e yazılmaz.
+- Biçim: GİDER, GELİR (No, Tarih, Cari Adı / Harcama, Tutar, Etiket, Açıklama, İmalat/Daire), ALACAKLAR ve BORÇLAR (Cari, Tutar, Ödenen, Kalan), DASHBOARD (KASA, TOPLAM GELİR/GİDER, ortak bakiyeleri). TR ve EN sayı biçimi ile Excel seri tarihleri okunur.
+- Roller (önizlemede değiştirilebilir): ortak → ortak hareketi (sermaye / çekiş, kasaya bağlı); müşteri / tedarikçi → cari + tahsilat / ödeme fişi; borç-avans etiketli gider → ödeme fişi (cari bize borçlanır); diğer cari gideri → faturasız gider faturası + ödeme; gider kalemi → carisiz kasa gideri (kategori = etiket). ALACAKLAR'da satışı olan müşteriye satış bedeli cari borcu (`sale` hareketi) ve satış sözleşmesi; BORÇLAR'da kalanı olan satır açılış alacağı.
+- Güvence: kasa, toplam gelir/gider, ortak verilen/çekilen ve alacak kalanları Sheet ile karşılaştırılır; tutmazsa veya aynı veri daha önce aktarıldıysa aktarım yapılmaz. Her aktarım `import_batches` / `import_records` ile izlenir ve tek tıkla geri alınır.
+- NEST dosyası yerelde (depoya yazılmadan) denendi: kasa, toplam gelir/gider, ortak bakiyeleri ve müşteri kalanları Sheet'teki DASHBOARD ile birebir tuttu. Ortak pay oranları Sheet'te yok; aktarımdan sonra elle girilmeli. Daire satışları fatura değil cari borcu olarak işlendiğinden kâr-zarar raporunda "gelir" olarak görünmez; tapu devrinde fatura kesilince gelire girer.
+
 ## 9. Kesişen işler
 - [ ] Excel export altyapısı (`openspout/openspout` veya `maatwebsite/excel`) + PDF şablonları (dompdf mevcut) — tüm raporlarda ortak `ExportButton`.
 - [ ] Rol/izinler: `module.partners`, ayrıca aksiyon izinleri `leads.assign`, `leads.bulk`, `leads.delete`, `accounting.approve`, `accounting.lock_period`.

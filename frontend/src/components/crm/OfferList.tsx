@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Offer } from '@/types/project.types';
+import { Lead, Offer } from '@/types/project.types';
 import {
     Table,
     TableBody,
@@ -80,6 +80,8 @@ const multiColumnFilterFn: FilterFn<Offer> = (row, _columnId, value) => {
 export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
+    const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
     const { setOffers } = useCrmStore();
 
     const handlePdf = async (offer: Offer, e: React.MouseEvent) => {
@@ -257,8 +259,6 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
             id: 'actions',
             cell: ({ row }) => {
                 const offer = row.original;
-                // We need a dummy lead object for OfferCreateModal edit mode
-                const fakeLead = { id: offer.lead_id, customer_id: offer.customer_id, title: offer.offer_no } as any;
                 return (
                     <div className="flex items-center justify-end gap-1.5 pr-2" onClick={e => e.stopPropagation()}>
                         <Button
@@ -277,19 +277,13 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
                                     <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuContent align="end" collisionPadding={8} className="w-48">
                                 <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <OfferCreateModal
-                                    lead={fakeLead}
-                                    editOffer={offer}
-                                    trigger={
-                                        <DropdownMenuItem onSelect={(e: Event) => e.preventDefault()} className="cursor-pointer">
-                                            <Edit2 className="mr-2 h-4 w-4" />
-                                            <span>Düzenle</span>
-                                        </DropdownMenuItem>
-                                    }
-                                />
+                                <DropdownMenuItem onSelect={() => { setEditingOffer(offer); setIsEditOpen(true); }} className="cursor-pointer">
+                                    <Edit2 className="mr-2 h-4 w-4" />
+                                    <span>Düzenle</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem
                                     onClick={(e) => handleDelete(offer.id, e)}
                                     className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer"
@@ -319,10 +313,10 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
     });
 
     return (
-        <div className="flex flex-col h-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="flex flex-col h-full min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             {/* Toolbar */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/50 shrink-0">
-                <div className="relative w-[340px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-slate-100 bg-slate-50/50 shrink-0">
+                <div className="relative w-full sm:w-[340px]">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                     <Input
                         placeholder="Teklif no veya müşteri adıyla ara..."
@@ -338,7 +332,7 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
 
             {/* Table */}
             <div className="flex-auto overflow-auto relative bg-white">
-                <Table>
+                <Table className="min-w-[860px]">
                     <TableHeader className="bg-slate-50 sticky top-0 z-10 shadow-sm border-b border-slate-200">
                         {table.getHeaderGroups().map(headerGroup => (
                             <TableRow key={headerGroup.id} className="hover:bg-transparent border-none">
@@ -360,10 +354,13 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
                                 <TableRow
                                     key={row.id}
                                     onClick={() => onRowClick && onRowClick(row.original)}
-                                    className="cursor-pointer hover:bg-slate-50 transition-colors border-b border-slate-100"
+                                    className="group cursor-pointer hover:bg-slate-50 transition-colors border-b border-slate-100"
                                 >
                                     {row.getVisibleCells().map(cell => (
-                                        <TableCell key={cell.id} className="py-3 px-4">
+                                        <TableCell
+                                            key={cell.id}
+                                            className={`py-3 px-4 ${cell.column.id === 'actions' ? 'sticky right-0 bg-white/95 group-hover:bg-slate-50' : ''}`}
+                                        >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </TableCell>
                                     ))}
@@ -387,6 +384,16 @@ export function OfferList({ offers, projectName, onRowClick }: OfferListProps) {
             <div className="px-4 py-2 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500 flex justify-between items-center shrink-0">
                 <span>Toplam {table.getFilteredRowModel().rows.length} teklif listeleniyor</span>
             </div>
+
+            {editingOffer && (
+                <OfferCreateModal
+                    // Düzenleme modu için asgari lead nesnesi
+                    lead={{ id: editingOffer.lead_id, customer_id: editingOffer.customer_id, title: editingOffer.offer_no } as Lead}
+                    editOffer={editingOffer}
+                    open={isEditOpen}
+                    onOpenChange={setIsEditOpen}
+                />
+            )}
         </div>
     );
 }

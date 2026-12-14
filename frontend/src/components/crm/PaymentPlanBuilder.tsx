@@ -199,7 +199,7 @@ export function PaymentPlanBuilder({ finalPrice, offerDate, value, onChange }: P
     return (
         <div className="space-y-4 border border-slate-200 rounded-xl p-4 bg-slate-50/60">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-amber-500" />
                     <span className="font-semibold text-sm text-slate-800">Gelişmiş Ödeme Planı</span>
@@ -213,7 +213,7 @@ export function PaymentPlanBuilder({ finalPrice, offerDate, value, onChange }: P
             </div>
 
             {/* Inflation rate */}
-            <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                 <TrendingUp className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="text-xs text-amber-700 font-medium">Aylık Enflasyon Oranı:</span>
                 <Input
@@ -403,12 +403,12 @@ export function PaymentPlanBuilder({ finalPrice, offerDate, value, onChange }: P
             {/* Plan preview table */}
             {isBuilt && planData && planData.items.length > 0 && (
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-500 px-1">
                         <span>{planData.items.length} ödeme kalemi</span>
                         <span>Toplam nominal: <strong className="text-slate-800">{fmt(planData.total_nominal)} ₺</strong></span>
                     </div>
-                    <div className="overflow-hidden rounded-lg border border-slate-200">
-                        <table className="w-full text-xs">
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                        <table className="w-full min-w-[480px] text-xs">
                             <thead>
                                 <tr className="bg-slate-800 text-white">
                                     <th className="text-left px-2 py-1.5 font-medium">#</th>

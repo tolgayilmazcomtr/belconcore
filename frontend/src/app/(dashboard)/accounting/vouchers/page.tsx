@@ -38,7 +38,7 @@ export default function VouchersPage() {
                 <Link href="/accounting/vouchers/new?direction=payment" className="px-3 py-2 text-sm rounded-md bg-red-600 text-white flex items-center gap-1.5"><Plus className="w-4 h-4" /> Ödeme</Link>
             </div>
             {res?.summary && (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">Tahsilatlar</p><p className="text-lg font-bold font-mono text-emerald-700">{tl(res.summary.receipts)}</p></div>
                     <div className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">Ödemeler</p><p className="text-lg font-bold font-mono text-red-600">{tl(res.summary.payments)}</p></div>
                     <div className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">Net</p><p className="text-lg font-bold font-mono">{tl(res.summary.receipts - res.summary.payments)}</p></div>
@@ -48,14 +48,14 @@ export default function VouchersPage() {
                 <div className="flex rounded-md border p-0.5 text-xs">
                     {[['', 'Tümü'], ['receipt', 'Tahsilat'], ['payment', 'Ödeme']].map(([k, l]) => <button key={k} onClick={() => { setDirection(k); setPage(1); }} className={`px-2.5 py-1 rounded ${direction === k ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>{l}</button>)}
                 </div>
-                <div className="relative"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Fiş no, cari, açıklama…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-60" /></div>
+                <div className="relative w-full sm:w-auto"><Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Fiş no, cari, açıklama…" className="h-8 pl-7 pr-2 text-sm border rounded-md w-full sm:w-60" /></div>
                 <input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} className="h-8 px-2 text-sm border rounded-md" />
                 <span className="text-slate-400">–</span>
                 <input type="date" value={to} onChange={e => { setTo(e.target.value); setPage(1); }} className="h-8 px-2 text-sm border rounded-md" />
             </div>
             <div className="bg-white rounded-xl border overflow-x-auto">
                 {!res ? <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : res.data.length === 0 ? <p className="p-10 text-center text-sm text-slate-500">Fiş yok.</p> : (
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[720px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Tarih</th><th className="text-left">Fiş no</th><th className="text-left">Cari</th><th className="text-left">Şekil</th><th className="text-left">Açıklama</th><th className="text-right pr-4">Tutar</th></tr></thead>
                         <tbody>{res.data.map((v: any) => (
                             <tr key={v.id} onClick={() => router.push(`/accounting/vouchers/${v.id}`)} className="border-t hover:bg-slate-50 cursor-pointer">

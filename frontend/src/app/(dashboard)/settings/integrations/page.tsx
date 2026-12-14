@@ -27,11 +27,11 @@ const dt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('tr-TR',
 function Section({ icon, title, sub, children }: { icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode }) {
     return (
         <section className="bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div className="px-5 pt-4 pb-3 border-b border-slate-100">
+            <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-slate-100">
                 <h2 className="text-sm font-semibold text-slate-800 flex items-center gap-2">{icon}{title}</h2>
                 {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
             </div>
-            <div className="p-5">{children}</div>
+            <div className="p-4 sm:p-5 min-w-0">{children}</div>
         </section>
     );
 }
@@ -111,9 +111,9 @@ export default function IntegrationsPage() {
     const apiBase = (process.env.NEXT_PUBLIC_API_URL || '') + '/api/integrations/leads';
 
     return (
-        <div className="max-w-4xl mx-auto w-full px-4 pt-6 pb-10 space-y-5">
+        <div className="max-w-4xl mx-auto w-full px-3 sm:px-4 pt-6 pb-10 space-y-5">
             <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">Entegrasyonlar ve CRM Ayarları</h1>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Entegrasyonlar ve CRM Ayarları</h1>
                 <p className="text-sm text-slate-500 mt-1">{activeProject.name} projesi için lead akışı, atama ve uyarılar</p>
             </div>
 
@@ -144,7 +144,7 @@ export default function IntegrationsPage() {
                         <div>
                             <p className="text-xs font-semibold text-slate-600 mb-2">Son senkronlar (değişiklik olan turlar)</p>
                             {(settings?.sync_history?.length ?? 0) === 0 ? <p className="text-xs text-slate-400">Henüz kayıt yok.</p> : (
-                                <table className="w-full text-xs">
+                                <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-xs">
                                     <thead className="text-slate-500"><tr className="border-b"><th className="text-left py-1.5">Zaman</th><th className="text-right">Yeni lead</th><th className="text-right">Güncellenen</th><th className="text-right">Not</th><th className="text-right">Test lead</th><th className="text-left pl-3">Sonuç</th></tr></thead>
                                     <tbody>
                                         {settings!.sync_history.map((r, i) => (
@@ -158,7 +158,7 @@ export default function IntegrationsPage() {
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </table></div>
                             )}
                         </div>
                     </div>
@@ -222,9 +222,9 @@ export default function IntegrationsPage() {
                 <Section icon={<KeyRound className="w-4 h-4 text-violet-600" />} title="API anahtarları (n8n, Zapier, Make)" sub="Sheet yerine doğrudan CRM'e lead göndermek için. Anahtar yalnızca oluşturulduğunda bir kez gösterilir.">
                     <div className="space-y-3 text-sm">
                         <div className="rounded-lg bg-slate-50 border p-3 text-xs space-y-1">
-                            <p><b>Adres:</b> <code>POST {apiBase}</code></p>
+                            <p className="break-all"><b>Adres:</b> <code>POST {apiBase}</code></p>
                             <p><b>Başlık:</b> <code>X-Api-Key: bc_…</code></p>
-                            <p><b>Gövde (JSON):</b> <code>{'{ "full_name", "phone", "email", "external_id", "platform", "campaign_name", "ad_name", "note" }'}</code></p>
+                            <p className="break-words"><b>Gövde (JSON):</b> <code>{'{ "full_name", "phone", "email", "external_id", "platform", "campaign_name", "ad_name", "note" }'}</code></p>
                         </div>
                         {newKey && (
                             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs">
@@ -235,12 +235,12 @@ export default function IntegrationsPage() {
                                 </div>
                             </div>
                         )}
-                        <div className="flex gap-2">
-                            <Input value={keyName} onChange={e => setKeyName(e.target.value)} placeholder="Anahtar adı" className="w-60" />
+                        <div className="flex flex-wrap gap-2">
+                            <Input value={keyName} onChange={e => setKeyName(e.target.value)} placeholder="Anahtar adı" className="w-full sm:w-60" />
                             <Button onClick={createKey}>Anahtar oluştur</Button>
                         </div>
                         {keys.length > 0 && (
-                            <table className="w-full text-xs">
+                            <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-xs">
                                 <thead className="text-slate-500"><tr className="border-b"><th className="text-left py-1.5">Ad</th><th className="text-left">Anahtar</th><th className="text-left">Son kullanım</th><th className="text-left">Durum</th><th /></tr></thead>
                                 <tbody>
                                     {keys.map(k => (
@@ -253,7 +253,7 @@ export default function IntegrationsPage() {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         )}
                     </div>
                 </Section>

@@ -167,7 +167,7 @@ function CheckFormModal({ check, initialDocumentType, onClose, onSaved, projectI
     return ReactDOM.createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
             <form
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4"
                 onClick={e => e.stopPropagation()}
                 onSubmit={handleSubmit}
             >
@@ -289,11 +289,13 @@ function CtxMenuPortal({ x, y, check, onEdit, onStatus, onDelete, onCopy, onClos
     onDelete: () => void; onCopy: () => void; onClose: () => void;
 }) {
     const menuW = 180;
-    const left = x + menuW > window.innerWidth ? x - menuW : x;
+    // Ekran dışına taşmasın (sağ kenardaki üç nokta butonu, alt kenar)
+    const left = Math.max(8, Math.min(x + menuW > window.innerWidth ? x - menuW : x, window.innerWidth - menuW - 8));
+    const top = Math.max(8, Math.min(y, window.innerHeight - 290));
     return ReactDOM.createPortal(
         <>
             <div className="fixed inset-0 z-40" onClick={onClose} />
-            <div className="fixed z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-1 w-44" style={{ top: y, left }}>
+            <div className="fixed z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-1 w-44 max-h-[calc(100vh-16px)] overflow-y-auto" style={{ top, left }}>
                 <button onClick={onEdit} className="w-full px-4 py-2 text-xs text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2">
                     <Edit2 className="w-3.5 h-3.5" /> Düzenle
                 </button>
@@ -525,7 +527,7 @@ export default function ChecksPage() {
                     </h1>
                     <p className="text-xs text-slate-400 mt-0.5">{activeProject.name} · Çek ve senet takibi</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <div className="flex rounded-lg border border-slate-200 overflow-hidden">
                         <button onClick={() => setView('list')} className={`px-3 py-1.5 text-xs font-medium ${view === 'list' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}>
                             <List className="w-3.5 h-3.5" />
@@ -606,7 +608,7 @@ export default function ChecksPage() {
                         <div className="p-8 text-center text-xs text-slate-400">Kayıt bulunamadı</div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-xs">
+                            <table className="w-full min-w-[820px] text-xs">
                                 <thead>
                                     <tr className="text-[10px] text-slate-400 uppercase tracking-wide border-b border-slate-100">
                                         <th className="px-4 py-2 text-left font-semibold">Tür</th>
@@ -657,7 +659,7 @@ export default function ChecksPage() {
                                             </td>
                                             <td className="px-2 py-2.5">
                                                 <button
-                                                    className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-slate-200"
+                                                    className="md:opacity-0 md:group-hover:opacity-100 p-1 rounded hover:bg-slate-200"
                                                     onClick={e => { e.stopPropagation(); setCtxMenu({ x: e.clientX, y: e.clientY, check: c }); }}
                                                 >
                                                     <MoreVertical className="w-3.5 h-3.5 text-slate-400" />
@@ -717,7 +719,7 @@ export default function ChecksPage() {
             {/* Context Menu */}
             {clearing && (
                 <div className="fixed inset-0 z-[500] bg-black/40 flex items-center justify-center p-4" onClick={() => setClearing(null)}>
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-sm p-5 space-y-3" onClick={e => e.stopPropagation()}>
+                    <div className="bg-white rounded-lg shadow-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-3" onClick={e => e.stopPropagation()}>
                         <h3 className="font-semibold text-slate-800">{clearing.type === 'received' ? 'Çek tahsil edildi' : 'Çek ödendi'}</h3>
                         <p className="text-xs text-slate-500">
                             {new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(clearing.amount)} hangi kasaya / bankaya işlensin?

@@ -39,10 +39,10 @@ export default function ProjectsPage() {
     };
 
     return (
-        <div className="flex h-full flex-col gap-6 p-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Projeler</h1>
+        <div className="flex h-full min-w-0 flex-col gap-4 sm:gap-6 p-3 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Projeler</h1>
                     <p className="text-muted-foreground">
                         Tüm projelerinizi, blok ve ünite detaylarını tek merkezden yönetin.
                     </p>
@@ -52,7 +52,7 @@ export default function ProjectsPage() {
                 </Button>
             </div>
 
-            <div className="flex-1 rounded-lg border bg-background shadow-sm">
+            <div className="flex-1 min-w-0 rounded-lg border bg-background shadow-sm overflow-hidden">
                 <ProjectList
                     projects={projects}
                     onRowClick={(project: Project) => {

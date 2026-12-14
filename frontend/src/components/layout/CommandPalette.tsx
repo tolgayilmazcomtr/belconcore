@@ -48,6 +48,7 @@ export const COMMANDS: CommandItem[] = [
     { label: 'Kasa ve Bankalar', href: '/accounting/finance', section: 'FİNANS', module: 'module.accounting', shortcut: ['G', 'K'], keywords: 'kasa banka nakit' },
     { label: 'Maliyet Takip', href: '/accounting/costs', section: 'FİNANS', module: 'module.stock', shortcut: ['G', 'M'], keywords: 'maliyet imalat inşaat bütçe' },
     { label: 'Gelişmiş Raporlar', href: '/accounting/reports/advanced', section: 'RAPORLAR', module: 'module.reports', keywords: 'rapor gelir gider kâr zarar nakit akış tahmin yaşlandırma alacak borç bütçe m2 daire satış kdv ekstre dönem kilidi' },
+    { label: 'Muhasebe Aktarımı (Sheet / Excel)', href: '/accounting/import', section: 'FİNANS', module: 'module.accounting', keywords: 'aktar içe aktar sheet excel google tablo muhasebe nest' },
     { label: 'Ortak Hesapları', href: '/accounting/partners', section: 'FİNANS', module: 'module.accounting', keywords: 'ortak ortaklar pay sermaye kim kime borçlu kâr dağıtım' },
     { label: 'Taşeron Hakedişleri', href: '/accounting/progress-payments', section: 'FİNANS', module: 'module.accounting', keywords: 'hakediş taşeron stopaj teminat tevkifat' },
     { label: 'Gün Sonu Raporu', href: '/accounting/reports/daily', section: 'RAPORLAR', module: 'module.reports', shortcut: ['G', 'R'], keywords: 'gün sonu rapor' },

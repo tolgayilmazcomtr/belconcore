@@ -136,10 +136,10 @@ export function InvoiceEditor({ invoiceId, initialType = 'purchase', initialKind
     const title = `${type === 'sales' ? 'Satış' : 'Alış'}${kind === 'return' ? ' iade' : ''} faturası`;
 
     return (
-        <div className="max-w-[1400px] mx-auto w-full px-4 pt-5 pb-24 space-y-4">
+        <div className="max-w-[1400px] mx-auto w-full px-3 sm:px-4 pt-5 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
                 <button onClick={() => router.back()} className="p-1.5 rounded hover:bg-white"><ArrowLeft className="w-5 h-5" /></button>
-                <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><FileText className="w-5 h-5" /> {invoiceId ? 'Faturayı düzenle' : `Yeni ${title.toLocaleLowerCase('tr')}`}</h1>
+                <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2 min-w-0"><FileText className="w-5 h-5" /> {invoiceId ? 'Faturayı düzenle' : `Yeni ${title.toLocaleLowerCase('tr')}`}</h1>
                 <div className="ml-auto flex rounded-md border border-slate-200 bg-white p-0.5 text-xs">
                     {(['purchase', 'sales'] as const).map(t => (
                         <button key={t} disabled={!!invoiceId} onClick={() => { setType(t); setAccountId(null); }}
@@ -249,7 +249,7 @@ export function InvoiceEditor({ invoiceId, initialType = 'purchase', initialKind
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                         <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.xml" className="hidden" onChange={e => setFile(e.target.files?.[0] ?? null)} />
                         <button onClick={() => fileRef.current?.click()} className="px-3 py-1.5 border rounded-md flex items-center gap-1.5"><Paperclip className="w-4 h-4" /> Fatura görseli / PDF ekle</button>
-                        {file ? <span className="text-slate-600">{file.name}</span> : existingAttachment?.name ? <span className="text-slate-600">Mevcut ek: {existingAttachment.name}</span> : <span className="text-slate-400 text-xs">e-Fatura PDF, XML veya fotoğraf</span>}
+                        {file ? <span className="text-slate-600 break-all">{file.name}</span> : existingAttachment?.name ? <span className="text-slate-600 break-all">Mevcut ek: {existingAttachment.name}</span> : <span className="text-slate-400 text-xs">e-Fatura PDF, XML veya fotoğraf</span>}
                     </div>
                     {paid > 0 && <p className="text-xs text-amber-700">Bu faturaya {tl(paid)} ödeme/tahsilat bağlı. Toplam bunun altına indirilemez.</p>}
                 </section>
@@ -270,8 +270,8 @@ export function InvoiceEditor({ invoiceId, initialType = 'purchase', initialKind
                 </section>
             </div>
 
-            {/* Sabit eylem çubuğu */}
-            <div className="fixed bottom-0 left-0 right-0 md:left-[var(--sidebar-w,0px)] bg-white/95 backdrop-blur border-t px-4 py-3 flex flex-wrap justify-end gap-2 z-30">
+            {/* Eylem çubuğu: kaydırma alanının altına yapışık (fixed değil; kenar çubuğunun üstüne binmez, içeriği örtmez) */}
+            <div className="sticky bottom-0 -mx-3 sm:-mx-4 bg-white/95 backdrop-blur border-t px-3 sm:px-4 py-3 flex flex-wrap justify-end gap-2 z-30">
                 <button onClick={() => router.back()} className="px-4 py-2 text-sm border rounded-md">Vazgeç</button>
                 {!invoiceId && <button onClick={() => save({ draft: true })} disabled={saving} className="px-4 py-2 text-sm border rounded-md">Taslak kaydet</button>}
                 <button onClick={() => save()} disabled={saving} className="px-4 py-2 text-sm bg-slate-900 text-white rounded-md flex items-center gap-1.5">

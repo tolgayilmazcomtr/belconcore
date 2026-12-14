@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard, Building2, Users, FileText, WalletCards, FileSignature, FilePlus2, Library,
+  LayoutDashboard, Building2, Users, FileText, WalletCards, FileSignature, FilePlus2, Library, Upload,
   Warehouse, HardHat, PieChart, Settings2, LayoutTemplate,
   Building, Home, ChevronDown, TrendingUp, TrendingDown,
   Landmark, FileCheck, BarChart2, Calendar, Wallet,
@@ -93,6 +93,7 @@ const NAV: NavEntry[] = [
           { label: "Maliyet Takip", href: "/accounting/costs", icon: <Hammer size={13} /> },
           { label: "Hakedişler", href: "/accounting/progress-payments", icon: <HardHat size={13} /> },
           { label: "Ortak Hesapları", href: "/accounting/partners", icon: <Handshake size={13} /> },
+          { label: "Sheet / Excel Aktarımı", href: "/accounting/import", icon: <Upload size={13} /> },
         ],
       },
       {

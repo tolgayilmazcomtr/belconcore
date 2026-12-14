@@ -64,10 +64,10 @@ export default function PartnersPage() {
     if (forbidden) return <div className="p-10 text-center text-slate-500">Ortak hesaplarını yalnızca yönetici ve muhasebe rolleri görebilir.</div>;
 
     return (
-        <div className="max-w-[1500px] mx-auto w-full px-4 pt-6 pb-10 space-y-4">
+        <div className="max-w-[1500px] mx-auto w-full px-3 sm:px-4 pt-6 pb-10 space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2"><Handshake className="w-6 h-6" /> Ortak Hesapları</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2"><Handshake className="w-6 h-6" /> Ortak Hesapları</h1>
                     <p className="text-sm text-slate-500 mt-1">Kim ne koydu, ne aldı, kim kime borçlu · {activeProject.name}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -119,7 +119,7 @@ function Summary({ r, color, method, setMethod, asOf, setAsOf, onPdf, onSettled,
                     <option value="expense">Toplam gider (her gider pay oranında paylaşılır)</option>
                     <option value="net_funding">Net finansman (gider − gelir)</option>
                 </select>
-                <span className="text-slate-500 ml-2">Tarih itibarıyla:</span>
+                <span className="text-slate-500 sm:ml-2">Tarih itibarıyla:</span>
                 <input type="date" value={asOf} onChange={e => setAsOf(e.target.value)} className="border rounded px-2 py-1 bg-white" />
                 <button onClick={onPdf} className="ml-auto px-3 py-1.5 rounded border bg-white flex items-center gap-1"><FileText className="w-3.5 h-3.5" /> Toplantı için PDF</button>
             </div>
@@ -135,7 +135,7 @@ function Summary({ r, color, method, setMethod, asOf, setAsOf, onPdf, onSettled,
                     ['Ortakların net katkısı', tl(r.project.partner_balance_total), 'koyulan − alınan'],
                     ['Projede kullanılmayan', tl(r.project.residual), 'pay oranında ayrıldı'],
                 ].map(([l, v, s]) => (
-                    <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className="text-lg font-bold font-mono mt-0.5">{v}</p><p className="text-[11px] text-slate-400">{s}</p></div>
+                    <div key={l} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className="text-base sm:text-lg font-bold font-mono break-words mt-0.5">{v}</p><p className="text-[11px] text-slate-400">{s}</p></div>
                 ))}
             </div>
 
@@ -201,7 +201,7 @@ function Summary({ r, color, method, setMethod, asOf, setAsOf, onPdf, onSettled,
                     Gerçekleşen kâr (gelir − gider): <b>{tl(r.profit.realized)}</b> · Tahmini proje kârı: <b>{tl(r.profit.projected)}</b>
                     {' '}(satış sözleşmeleri {tl(r.profit.sales_contracts)} + satılmamış stok {tl(r.profit.unsold_stock)} − maliyet tahmini {tl(r.profit.cost_estimate)})
                 </p>
-                <table className="w-full text-sm">
+                <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
                     <thead className="text-[11px] uppercase text-slate-500"><tr className="border-b"><th className="text-left py-2">Ortak</th><th className="text-right">Pay</th><th className="text-right">Gerçekleşen kâr payı</th><th className="text-right">Tahmini kâr payı</th><th className="text-right">Alınan kâr payı</th><th className="text-right">Kalan (tahmini)</th></tr></thead>
                     <tbody>{r.profit.per_partner.map((p: any) => (
                         <tr key={p.partner_id} className="border-b last:border-0">
@@ -210,7 +210,7 @@ function Summary({ r, color, method, setMethod, asOf, setAsOf, onPdf, onSettled,
                             <td className="text-right font-mono">{tl(p.distributed)}</td><td className="text-right font-mono font-semibold">{tl(p.remaining_projected)}</td>
                         </tr>
                     ))}</tbody>
-                </table>
+                </table></div>
             </section>
         </div>
     );
@@ -296,7 +296,7 @@ function Transactions({ partners, color, onChanged }: { partners: any[]; color: 
                     )}
                     <label className="space-y-1 md:col-span-2"><span className="text-slate-500">Açıklama</span><input className={inp} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} /></label>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-[11px] text-slate-500">{info.hint} {info.cash ? 'Kasa seçilirse proje kasasına otomatik işlenir.' : ''}</p>
                     <button onClick={save} disabled={saving} className="px-4 py-1.5 text-sm bg-slate-900 text-white rounded flex items-center gap-1">{saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Kaydet</button>
                 </div>
@@ -311,15 +311,15 @@ function Transactions({ partners, color, onChanged }: { partners: any[]; color: 
                     {filter && <button onClick={csv} className="text-xs px-2.5 py-1 rounded border flex items-center gap-1"><Download className="w-3.5 h-3.5" /> Excel</button>}
                 </div>
                 {statement ? (
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500"><tr className="border-b"><th className="text-left py-2 px-3">Tarih</th><th className="text-left">İşlem</th><th className="text-left">Açıklama</th><th className="text-right">Lehine (+)</th><th className="text-right">Aleyhine (−)</th><th className="text-right px-3">Bakiye</th></tr></thead>
                         <tbody>{statement.rows.map((r: any) => (
                             <tr key={r.id} className="border-b last:border-0"><td className="py-1.5 px-3">{dateTR(r.date)}</td><td>{r.label}</td><td className="text-slate-600">{r.description}{r.finance_account ? ` · ${r.finance_account}` : ''}</td>
                                 <td className="text-right font-mono text-emerald-700">{r.plus ? tl(r.plus) : ''}</td><td className="text-right font-mono text-red-600">{r.minus ? tl(r.minus) : ''}</td><td className="text-right font-mono font-semibold px-3">{tl(r.balance)}</td></tr>
                         ))}</tbody>
-                    </table>
+                    </table></div>
                 ) : list === null ? <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin" /></div> : list.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">Henüz hareket yok.</p> : (
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
                         <thead className="text-[11px] uppercase text-slate-500"><tr className="border-b"><th className="text-left py-2 px-3">Tarih</th><th className="text-left">Ortak</th><th className="text-left">İşlem</th><th className="text-left">Açıklama</th><th className="text-right">Tutar</th><th className="px-3" /></tr></thead>
                         <tbody>{list.map(t => {
                             const ti = TYPE_INFO[t.type];
@@ -334,7 +334,7 @@ function Transactions({ partners, color, onChanged }: { partners: any[]; color: 
                                 </tr>
                             );
                         })}</tbody>
-                    </table>
+                    </table></div>
                 )}
             </section>
         </div>
@@ -371,13 +371,13 @@ function PartnersTab({ partners, shareSum, color, onChanged }: { partners: any[]
                 {partners.map(p => (
                     <div key={p.id} className="flex items-center gap-3 border rounded-lg px-3 py-2">
                         <span className="w-3 h-3 rounded-full" style={{ background: color(p.id) }} />
-                        <span className="font-medium flex-1">{p.name}</span>
+                        <span className="font-medium flex-1 min-w-0 break-words">{p.name}</span>
                         <span className="text-xs text-slate-500">bakiye {tl(p.balance)}</span>
                         <button onClick={() => remove(p)} className="p-1 text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                 ))}
                 <div className="flex gap-2">
-                    <input value={name} onChange={e => setName(e.target.value)} placeholder="Ortak adı (kişi veya şirket)" className="flex-1 h-9 border rounded px-2 text-sm" onKeyDown={e => { if (e.key === 'Enter') add(); }} />
+                    <input value={name} onChange={e => setName(e.target.value)} placeholder="Ortak adı (kişi veya şirket)" className="flex-1 min-w-0 h-9 border rounded px-2 text-sm" onKeyDown={e => { if (e.key === 'Enter') add(); }} />
                     <button onClick={add} className="px-3 h-9 rounded bg-slate-900 text-white text-sm flex items-center gap-1"><Plus className="w-4 h-4" /> Ekle</button>
                 </div>
             </section>
@@ -385,16 +385,16 @@ function PartnersTab({ partners, shareSum, color, onChanged }: { partners: any[]
             <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
                 <h2 className="text-sm font-semibold text-slate-800">Pay oranları</h2>
                 <p className="text-[11px] text-slate-500">Paylar değişirse yeni oranları değişiklik tarihiyle kaydedin; önceki giderler eski oranla, sonrakiler yeni oranla paylaştırılır. Şu anki toplam: %{shareSum}.</p>
-                <div className="flex items-center gap-2 text-xs"><span className="text-slate-500">Geçerlilik başlangıcı</span><input type="date" value={effective} onChange={e => setEffective(e.target.value)} className="border rounded px-2 py-1" /></div>
+                <div className="flex flex-wrap items-center gap-2 text-xs"><span className="text-slate-500">Geçerlilik başlangıcı</span><input type="date" value={effective} onChange={e => setEffective(e.target.value)} className="border rounded px-2 py-1" /></div>
                 {partners.map(p => (
                     <div key={p.id} className="flex items-center gap-3">
                         <span className="w-3 h-3 rounded-full" style={{ background: color(p.id) }} />
-                        <span className="flex-1 text-sm">{p.name}</span>
+                        <span className="flex-1 min-w-0 break-words text-sm">{p.name}</span>
                         <input inputMode="decimal" value={pcts[p.id] ?? ''} onChange={e => setPcts(s => ({ ...s, [p.id]: e.target.value }))} className="w-24 h-8 border rounded px-2 text-right text-sm" />
                         <span className="text-sm text-slate-500">%</span>
                     </div>
                 ))}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`text-sm font-semibold ${Math.abs(sum - 100) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>Toplam %{Number(sum.toFixed(2))}</span>
                     <button onClick={saveShares} disabled={Math.abs(sum - 100) > 0.01} className="px-4 py-1.5 text-sm bg-slate-900 text-white rounded disabled:opacity-50">Payları kaydet</button>
                 </div>

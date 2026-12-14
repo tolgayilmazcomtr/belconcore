@@ -23,6 +23,7 @@ export default function AccountCardPage() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
     const [card, setCard] = useState<any>(null);
+    const [failed, setFailed] = useState(false);
     const [tab, setTab] = useState<Tab>('summary');
     const [editOpen, setEditOpen] = useState(false);
     const [dialog, setDialog] = useState<'opening' | 'transfer' | null>(null);
@@ -31,10 +32,22 @@ export default function AccountCardPage() {
 
     useEffect(() => {
         let alive = true;
-        api.get(`/accounting/accounts/${id}/card`).then(r => { if (alive) setCard(r.data.data); }).catch(() => toast.error('Cari bulunamadı.'));
+        api.get(`/accounting/accounts/${id}/card`)
+            .then(r => { if (alive) { setCard(r.data.data); setFailed(false); } })
+            .catch(e => { if (!alive) return; setFailed(true); toast.error(e?.response?.data?.message || 'Cari kartı yüklenemedi.'); });
         return () => { alive = false; };
     }, [id, key]);
 
+    // Yükleme hatasında sonsuz spinner yerine geri dönüş / yeniden dene göster
+    if (!card && failed) return (
+        <div className="flex flex-col items-center gap-3 py-24 px-4 text-center">
+            <p className="text-sm text-slate-600">Cari kartı yüklenemedi.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+                <button onClick={() => router.push('/accounting/accounts')} className="px-3 py-1.5 text-sm border rounded-md bg-white">Carilere dön</button>
+                <button onClick={reload} className="px-3 py-1.5 text-sm rounded-md bg-slate-900 text-white">Tekrar dene</button>
+            </div>
+        </div>
+    );
     if (!card) return <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-slate-400" /></div>;
     const a = card.account, s = card.summary;
     const b = balanceText(s.balance);
@@ -48,13 +61,13 @@ export default function AccountCardPage() {
         ['vouchers', `Tahsilat / ödemeler (${card.vouchers.length})`], ['checks', `Çek / senet (${card.checks.length})`], ['contracts', `Sözleşmeler (${card.contracts.length})`]];
 
     return (
-        <div className="max-w-[1500px] mx-auto w-full px-4 pt-5 pb-10 space-y-4 overflow-y-auto">
+        <div className="max-w-[1500px] mx-auto w-full px-3 sm:px-4 pt-5 pb-10 space-y-4 overflow-y-auto">
             {/* Başlık */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                 <div className="flex flex-wrap items-start gap-3">
                     <button onClick={() => router.push('/accounting/accounts')} className="p-1.5 rounded hover:bg-slate-100"><ArrowLeft className="w-5 h-5" /></button>
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-2xl font-bold text-slate-900">{a.name}</h1>
+                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 break-words">{a.name}</h1>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600 mt-1">
                             <span>{ACCOUNT_TYPES[a.type] ?? a.type}{a.category ? ` · ${a.category}` : ''}</span>
                             {a.tax_number && <span>VKN/TCKN {a.tax_number}{a.tax_office ? ` · ${a.tax_office}` : ''}</span>}
@@ -62,14 +75,14 @@ export default function AccountCardPage() {
                             {a.phone && <a href={`tel:${a.phone}`} className="flex items-center gap-1 hover:text-blue-700"><Phone className="w-3.5 h-3.5" />{a.phone}</a>}
                             {a.email && <a href={`mailto:${a.email}`} className="flex items-center gap-1 hover:text-blue-700"><Mail className="w-3.5 h-3.5" />{a.email}</a>}
                             {a.city && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{a.city}</span>}
-                            {a.iban && <span className="flex items-center gap-1 font-mono text-xs"><Landmark className="w-3.5 h-3.5" />{a.iban}</span>}
+                            {a.iban && <span className="flex items-center gap-1 font-mono text-xs break-all"><Landmark className="w-3.5 h-3.5" />{a.iban}</span>}
                             {a.payment_term_days ? <span>Vade {a.payment_term_days} gün</span> : null}
                         </div>
-                        {(a.tags ?? []).length > 0 && <div className="flex gap-1 mt-1">{a.tags.map((t: string) => <span key={t} className="text-xs bg-slate-100 rounded px-1.5">#{t}</span>)}</div>}
+                        {(a.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1 mt-1">{a.tags.map((t: string) => <span key={t} className="text-xs bg-slate-100 rounded px-1.5">#{t}</span>)}</div>}
                     </div>
-                    <div className="text-right">
+                    <div className="text-right ml-auto">
                         <p className="text-xs text-slate-500">Bakiye</p>
-                        <p className={`text-2xl font-bold font-mono ${b.cls}`}>{b.text}</p>
+                        <p className={`text-xl sm:text-2xl font-bold font-mono ${b.cls}`}>{b.text}</p>
                         {s.credit_limit_exceeded && <p className="text-xs text-red-600 flex items-center gap-1 justify-end"><AlertTriangle className="w-3.5 h-3.5" /> Risk limiti ({tl(a.credit_limit, 0)}) aşıldı</p>}
                     </div>
                 </div>
@@ -97,7 +110,7 @@ export default function AccountCardPage() {
             {tab === 'vouchers' && (
                 <div className="bg-white rounded-xl border overflow-x-auto">
                     {card.vouchers.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Tahsilat / ödeme yok.</p> : (
-                        <table className="w-full text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Tarih</th><th className="text-left">Fiş</th><th className="text-left">Şekil</th><th className="text-left">Açıklama</th><th className="text-right pr-4">Tutar</th></tr></thead>
+                        <table className="w-full min-w-[640px] text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Tarih</th><th className="text-left">Fiş</th><th className="text-left">Şekil</th><th className="text-left">Açıklama</th><th className="text-right pr-4">Tutar</th></tr></thead>
                             <tbody>{card.vouchers.map((v: any) => (
                                 <tr key={v.id} onClick={() => router.push(`/accounting/vouchers/${v.id}`)} className="border-t hover:bg-slate-50 cursor-pointer">
                                     <td className="py-2 pl-4">{dateTR(v.date)}</td><td className="font-mono text-xs">{v.no}</td>
@@ -112,7 +125,7 @@ export default function AccountCardPage() {
             {tab === 'checks' && (
                 <div className="bg-white rounded-xl border overflow-x-auto">
                     {card.checks.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Çek / senet yok.</p> : (
-                        <table className="w-full text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Vade</th><th className="text-left">No</th><th className="text-left">Tür</th><th className="text-left">Banka</th><th className="text-left">Durum</th><th className="text-right pr-4">Tutar</th></tr></thead>
+                        <table className="w-full min-w-[680px] text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Vade</th><th className="text-left">No</th><th className="text-left">Tür</th><th className="text-left">Banka</th><th className="text-left">Durum</th><th className="text-right pr-4">Tutar</th></tr></thead>
                             <tbody>{card.checks.map((c: any) => (
                                 <tr key={c.id} className="border-t"><td className="py-2 pl-4">{dateTR(c.due_date)}</td><td>{c.check_no || `#${c.id}`}</td>
                                     <td className="text-xs">{c.endorsed_to_account_id === a.id ? 'Bize ciro edilen → ona verdiğimiz' : c.type === 'received' ? 'Aldığımız' : 'Verdiğimiz'} {c.document_type === 'note' ? 'senet' : 'çek'}</td>
@@ -126,7 +139,7 @@ export default function AccountCardPage() {
                 <div className="bg-white rounded-xl border overflow-x-auto">
                     <div className="px-4 py-2 border-b flex justify-end"><Link href={`/contracts/new?type=contractor&account_id=${a.id}`} className="text-xs px-2.5 py-1.5 rounded-md bg-slate-900 text-white">Yeni sözleşme</Link></div>
                     {card.contracts.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Sözleşme yok.</p> : (
-                        <table className="w-full text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Sözleşme</th><th className="text-left">Tür</th><th className="text-right">Bedel</th><th className="text-right">Taksit planı</th><th className="text-right pr-4">Ödenen</th></tr></thead>
+                        <table className="w-full min-w-[640px] text-sm"><thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Sözleşme</th><th className="text-left">Tür</th><th className="text-right">Bedel</th><th className="text-right">Taksit planı</th><th className="text-right pr-4">Ödenen</th></tr></thead>
                             <tbody>{card.contracts.map((c: any) => (
                                 <tr key={c.id} onClick={() => router.push(`/contracts/${c.id}`)} className="border-t hover:bg-slate-50 cursor-pointer"><td className="py-2 pl-4 text-blue-700">{c.title}</td><td className="text-xs">{({ customer_sale: 'Daire satışı', land_share: 'Kat karşılığı', contractor: 'Taşeron', supplier: 'Tedarikçi', other: 'Diğer' } as any)[c.type] ?? c.type}</td>
                                     <td className="text-right font-mono">{tl(c.total_value)}</td><td className="text-right font-mono">{tl(c.installments_total ?? 0)}</td><td className="text-right font-mono pr-4">{tl(c.installments_paid ?? 0)}</td></tr>
@@ -153,13 +166,13 @@ function Summary({ card }: { card: any }) {
                     ['Toplam borç', s.debit], ['Toplam alacak', s.credit], ['Açık satış faturası', s.open_sales], ['Açık alış faturası', s.open_purchases],
                     ['Vadesi geçmiş', Math.abs(s.overdue)], ['Portföy çek (alınan)', s.pending_checks_in], ['Verilen bekleyen çek', s.pending_checks_out],
                 ].map(([l, v], i) => (
-                    <div key={l as string} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-base font-bold font-mono ${i === 4 && v ? 'text-red-600' : ''}`}>{tl(v as number)}</p></div>
+                    <div key={l as string} className="bg-white rounded-xl border p-3"><p className="text-xs text-slate-500">{l}</p><p className={`text-base font-bold font-mono break-words ${i === 4 && v ? 'text-red-600' : ''}`}>{tl(v as number)}</p></div>
                 ))}
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <section className="bg-white rounded-xl border p-4">
                     <h2 className="text-sm font-semibold mb-1">Son 12 ay hareketleri</h2>
-                    <div className="flex gap-4 text-xs text-slate-600 mb-2">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 mb-2">
                         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: C_DEBIT }} />Borç (fatura vb.)</span>
                         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: C_CREDIT }} />Alacak (ödeme vb.)</span>
                     </div>
@@ -168,7 +181,7 @@ function Summary({ card }: { card: any }) {
                             <div key={m.month} className="flex-1 flex items-end justify-center gap-[2px] h-full relative" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
                                 <div className="w-1/3 rounded-t" style={{ height: `${(m.debit / max) * 100}%`, background: C_DEBIT }} />
                                 <div className="w-1/3 rounded-t" style={{ height: `${(m.credit / max) * 100}%`, background: C_CREDIT }} />
-                                {hover === i && <div className="absolute bottom-full mb-1 z-10 bg-white border shadow rounded px-2 py-1 text-[11px] whitespace-nowrap pointer-events-none">
+                                {hover === i && <div className={`absolute bottom-full mb-1 z-10 ${i >= card.months.length / 2 ? 'right-0' : 'left-0'} bg-white border shadow rounded px-2 py-1 text-[11px] whitespace-nowrap pointer-events-none`}>
                                     <b>{m.month}</b><div>Borç: {tl(m.debit, 0)}</div><div>Alacak: {tl(m.credit, 0)}</div></div>}
                             </div>
                         ))}
@@ -224,13 +237,13 @@ function Movements({ accountId, onChanged }: { accountId: number; onChanged: () 
         <div className="bg-white rounded-xl border overflow-x-auto">
             <div className="flex flex-wrap items-center gap-2 px-4 py-2 border-b text-sm">
                 <span className="text-slate-500">Tarih aralığı</span>
-                <input type="date" value={from} onChange={e => setFrom(e.target.value)} className="h-8 px-2 border rounded-md" />
+                <input type="date" value={from} onChange={e => setFrom(e.target.value)} className="h-8 px-2 border rounded-md min-w-0" />
                 <span className="text-slate-400">–</span>
-                <input type="date" value={to} onChange={e => setTo(e.target.value)} className="h-8 px-2 border rounded-md" />
+                <input type="date" value={to} onChange={e => setTo(e.target.value)} className="h-8 px-2 border rounded-md min-w-0" />
                 <button onClick={csv} className="ml-auto text-xs px-2.5 py-1.5 border rounded-md flex items-center gap-1"><Download className="w-3.5 h-3.5" /> Excel</button>
             </div>
             {!d ? <div className="p-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin" /></div> : (
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[760px] text-sm">
                     <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr><th className="text-left py-2 pl-4">Tarih</th><th className="text-left">İşlem</th><th className="text-left">Belge</th><th className="text-left">Açıklama</th><th className="text-right">Borç</th><th className="text-right">Alacak</th><th className="text-right">Bakiye</th><th className="w-8" /></tr></thead>
                     <tbody>
                         {from && <tr className="border-t bg-slate-50"><td className="py-1.5 pl-4" colSpan={6}>Devreden bakiye</td><td className="text-right font-mono font-semibold">{tl(d.opening_balance)}</td><td /></tr>}
@@ -279,10 +292,10 @@ function EntryDialog({ kind, accountId, onClose, onSaved }: { kind: 'opening' | 
     const inp = 'w-full h-9 border rounded-md px-2 text-sm';
     return (
         <div className="fixed inset-0 z-[500] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-5 space-y-3" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3" onClick={e => e.stopPropagation()}>
                 <h3 className="font-semibold">{kind === 'opening' ? 'Açılış bakiyesi (devir)' : 'Virman — bakiyeyi başka cariye aktar'}</h3>
                 {kind === 'opening' ? (
-                    <div className="flex rounded-md border p-0.5 text-xs w-fit">
+                    <div className="flex flex-wrap rounded-md border p-0.5 text-xs w-fit max-w-full">
                         <button onClick={() => setSide('debit')} className={`px-3 py-1.5 rounded ${side === 'debit' ? 'bg-slate-900 text-white' : ''}`}>Cari bize borçlu</button>
                         <button onClick={() => setSide('credit')} className={`px-3 py-1.5 rounded ${side === 'credit' ? 'bg-slate-900 text-white' : ''}`}>Biz cariye borçluyuz</button>
                     </div>

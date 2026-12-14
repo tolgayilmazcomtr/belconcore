@@ -63,8 +63,8 @@ function QuickCustomerModal({ open, onClose, onCreated }: QuickCustomerModalProp
 
     return (
         <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-            <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden">
-                <div className="bg-slate-50 border-b px-6 py-4">
+            <DialogContent className="sm:max-w-[480px] max-h-[90vh] p-0 overflow-y-auto">
+                <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <UserPlus className="w-4 h-4 text-primary" /> Hızlı Müşteri Ekle
@@ -72,7 +72,7 @@ function QuickCustomerModal({ open, onClose, onCreated }: QuickCustomerModalProp
                         <DialogDescription>Yeni müşteri kaydı oluşturup teklif oluşturmaya devam edin.</DialogDescription>
                     </DialogHeader>
                 </div>
-                <div className="px-6 py-5 space-y-4">
+                <div className="px-4 sm:px-6 py-5 space-y-4">
                     {/* Type */}
                     <div className="flex gap-2">
                         {(['individual', 'corporate'] as const).map(t => (
@@ -112,7 +112,7 @@ function QuickCustomerModal({ open, onClose, onCreated }: QuickCustomerModalProp
                         </div>
                     </div>
                 </div>
-                <div className="bg-slate-50 border-t px-6 py-3 flex justify-end gap-2">
+                <div className="bg-slate-50 border-t px-4 sm:px-6 py-3 flex justify-end gap-2">
                     <Button variant="outline" onClick={onClose} type="button">İptal</Button>
                     <Button onClick={handleSave} disabled={loading}>
                         {loading ? 'Kaydediliyor...' : 'Müşteri Ekle ve Devam Et'}
@@ -346,8 +346,8 @@ export function StandaloneOfferCreateModal({ trigger, onSuccess }: StandaloneOff
                         </Button>
                     )}
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[820px] p-0 overflow-hidden">
-                    <div className="bg-slate-50 border-b px-6 py-4">
+                <DialogContent className="sm:max-w-[820px] max-h-[90vh] p-0 overflow-y-auto">
+                    <div className="bg-slate-50 border-b px-4 sm:px-6 py-4">
                         <DialogHeader>
                             <DialogTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
                                 <Calculator className="w-5 h-5 text-primary" />
@@ -359,7 +359,7 @@ export function StandaloneOfferCreateModal({ trigger, onSuccess }: StandaloneOff
                         </DialogHeader>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5 max-h-[72vh] overflow-y-auto">
+                    <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-5 space-y-5 max-h-[72vh] overflow-y-auto">
 
                         {/* Müşteri seçimi */}
                         <div className="space-y-1.5">
@@ -374,7 +374,7 @@ export function StandaloneOfferCreateModal({ trigger, onSuccess }: StandaloneOff
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             {/* Sol: Birim, tarih, durum */}
                             <div className="space-y-4">
                                 <div className="space-y-1.5">
@@ -525,7 +525,7 @@ export function StandaloneOfferCreateModal({ trigger, onSuccess }: StandaloneOff
                         </div>
                     </form>
 
-                    <div className="bg-slate-50 border-t px-6 py-4 flex justify-end gap-3">
+                    <div className="bg-slate-50 border-t px-4 sm:px-6 py-4 flex justify-end gap-3">
                         <Button variant="outline" onClick={() => setIsOpen(false)} type="button">İptal</Button>
                         <Button onClick={handleSubmit} disabled={isLoading} className="min-w-[130px]">
                             {isLoading ? 'Kaydediliyor...' : 'Teklifi Oluştur'}

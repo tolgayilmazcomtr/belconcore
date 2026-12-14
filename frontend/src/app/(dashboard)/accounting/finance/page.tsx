@@ -140,7 +140,7 @@ function AccountFormModal({ open, onClose, onSaved, editing, projectId }: Accoun
 
     return (
         <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-            <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden gap-0">
+            <DialogContent className="sm:max-w-[500px] p-0 gap-0 max-h-[90vh] overflow-y-auto">
                 <div className="bg-slate-50 border-b px-5 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-[15px] font-semibold">
@@ -280,7 +280,7 @@ function TxFormModal({ open, onClose, onSaved, accounts, projectId, defaultAccou
 
     return (
         <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-            <DialogContent className="sm:max-w-[460px] p-0 overflow-hidden gap-0">
+            <DialogContent className="sm:max-w-[460px] p-0 gap-0 max-h-[90vh] overflow-y-auto">
                 <div className="bg-slate-50 border-b px-5 py-4">
                     <DialogHeader>
                         <DialogTitle className="text-[15px] font-semibold">Yeni Hareket</DialogTitle>
@@ -466,10 +466,10 @@ export default function FinancePage() {
     const txExpense = filteredTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
 
     return (
-        <div className="flex h-full" onClick={() => setContextMenu(null)}>
+        <div className="flex flex-col md:flex-row md:h-full" onClick={() => setContextMenu(null)}>
 
             {/* ── LEFT: Account list ────────────────────────────────────── */}
-            <div className="w-[260px] shrink-0 border-r border-slate-200 bg-white flex flex-col">
+            <div className="w-full md:w-[260px] shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-white flex flex-col">
                 {/* Summary header */}
                 <div className="px-4 py-3 border-b border-slate-100">
                     <div className="flex items-center justify-between mb-3">
@@ -487,7 +487,7 @@ export default function FinancePage() {
                     <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl px-4 py-3 text-white">
                         <p className="text-[10px] font-semibold tracking-widest opacity-80 uppercase mb-1">Toplam Bakiye</p>
                         <p className="text-2xl font-bold font-mono">{fmtMoney(totalBalance)}</p>
-                        <div className="flex gap-3 mt-2 text-[11px] opacity-80">
+                        <div className="flex flex-wrap gap-x-3 mt-2 text-[11px] opacity-80">
                             <span>Kasa: {fmtMoney(cashAccounts.reduce((s, a) => s + a.balance, 0))}</span>
                             <span>•</span>
                             <span>Banka: {fmtMoney(bankAccounts.reduce((s, a) => s + a.balance, 0))}</span>
@@ -496,7 +496,7 @@ export default function FinancePage() {
                 </div>
 
                 {/* Account list */}
-                <div className="flex-1 overflow-y-auto py-2">
+                <div className="max-h-64 md:max-h-none md:flex-1 overflow-y-auto py-2">
                     {/* "Tümü" button */}
                     <button onClick={() => setSelectedAccountId(null)}
                         className={`w-full flex items-center gap-2 px-4 py-2 text-[12.5px] transition-colors ${!selectedAccountId ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'}`}>
@@ -553,11 +553,11 @@ export default function FinancePage() {
             </div>
 
             {/* ── RIGHT: Transactions ──────────────────────────────────── */}
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 min-w-0 flex flex-col md:overflow-hidden">
                 {/* Toolbar */}
-                <div className="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-2 shrink-0">
+                <div className="bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex flex-wrap items-center gap-2 shrink-0">
                     {selectedAccount ? (
-                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700 min-w-0">
                             {selectedAccount.type === 'cash' ? <Wallet size={14} className="text-slate-400" /> : <Building size={14} className="text-slate-400" />}
                             {selectedAccount.name}
                             <span className={`ml-1 text-base font-bold font-mono ${selectedAccount.balance >= 0 ? 'text-green-600' : 'text-red-500'}`}>
@@ -576,10 +576,10 @@ export default function FinancePage() {
                         <option value="expense">Gider</option>
                         <option value="transfer">Transfer</option>
                     </select>
-                    <div className="relative">
+                    <div className="relative flex-1 sm:flex-none">
                         <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input value={txSearch} onChange={e => setTxSearch(e.target.value)} placeholder="Ara..."
-                            className="h-7 pl-6 pr-2 text-xs border border-slate-200 rounded w-40 bg-white focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                            className="h-7 pl-6 pr-2 text-xs border border-slate-200 rounded w-full sm:w-40 bg-white focus:outline-none focus:ring-1 focus:ring-blue-400" />
                     </div>
                     <Button size="sm" className="h-7 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700"
                         onClick={() => setTxFormOpen(true)} title="Yeni Hareket (N)">
@@ -589,7 +589,7 @@ export default function FinancePage() {
 
                 {/* Mini summary bar when account selected */}
                 {filteredTx.length > 0 && (
-                    <div className="bg-white border-b border-slate-100 px-4 py-1.5 flex items-center gap-4 text-xs shrink-0">
+                    <div className="bg-white border-b border-slate-100 px-3 sm:px-4 py-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs shrink-0">
                         <div className="flex items-center gap-1 text-green-600">
                             <TrendingUp size={12} />
                             <span>Toplam Gelir: <span className="font-mono font-semibold">{fmtMoney(txIncome)}</span></span>
@@ -605,6 +605,8 @@ export default function FinancePage() {
                     </div>
                 )}
 
+                {/* Tablo: mobilde yalnızca bu alan yatay kayar */}
+                <div className="flex-1 min-h-0 overflow-x-auto"><div className="min-w-[560px] h-full flex flex-col">
                 {/* Table header */}
                 <div className="bg-white border-b border-slate-200 shrink-0">
                     <div className="grid text-[10px] font-semibold text-slate-400 uppercase tracking-wide px-4 py-1.5"
@@ -662,7 +664,7 @@ export default function FinancePage() {
                                             </span>
                                         </div>
                                         <button onClick={e => { e.stopPropagation(); setContextMenu({ id: tx.id, x: e.clientX, y: e.clientY, kind: 'tx' }); }}
-                                            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-slate-200 transition-all">
+                                            className="md:opacity-0 md:group-hover:opacity-100 p-1 rounded hover:bg-slate-200 transition-all">
                                             <MoreVertical size={12} className="text-slate-400" />
                                         </button>
                                     </div>
@@ -671,18 +673,19 @@ export default function FinancePage() {
                         </div>
                     )}
                 </div>
+                </div></div>
 
                 {/* Status bar */}
-                <div className="bg-white border-t border-slate-200 px-4 py-1 flex items-center gap-4 shrink-0 text-[11px] text-slate-400">
+                <div className="bg-white border-t border-slate-200 px-3 sm:px-4 py-1 flex items-center gap-4 shrink-0 text-[11px] text-slate-400">
                     <span>{filteredTx.length} hareket</span>
-                    <span>N = Yeni Hareket · H = Yeni Hesap · Sağ Tık = Menü</span>
+                    <span className="hidden sm:inline">N = Yeni Hareket · H = Yeni Hesap · Sağ Tık = Menü</span>
                 </div>
             </div>
 
             {/* Context Menu */}
             {contextMenu && (
                 <div className="fixed z-50 bg-white border border-slate-200 shadow-xl rounded-lg py-1 min-w-[150px]"
-                    style={{ top: contextMenu.y, left: contextMenu.x }}
+                    style={{ top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 140)), left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 168)) }}
                     onClick={e => e.stopPropagation()}>
                     {contextMenu.kind === 'account' ? (
                         <>

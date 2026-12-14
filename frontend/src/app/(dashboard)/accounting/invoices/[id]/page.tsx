@@ -49,10 +49,10 @@ export default function InvoiceViewPage() {
     ];
 
     return (
-        <div className="max-w-[1200px] mx-auto w-full px-4 pt-5 pb-10 space-y-4">
+        <div className="max-w-[1200px] mx-auto w-full px-3 sm:px-4 pt-5 pb-10 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
                 <button onClick={() => router.back()} className="p-1.5 rounded hover:bg-white"><ArrowLeft className="w-5 h-5" /></button>
-                <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2 min-w-0 break-words">
                     <FileText className="w-5 h-5" /> {inv.type === 'sales' ? 'Satış' : 'Alış'}{isReturn ? ' iade' : ''} faturası {inv.invoice_no ? `· ${inv.invoice_no}` : `#${inv.id}`}
                 </h1>
                 <span className={`text-xs px-2 py-0.5 rounded ${st.cls}`}>{st.label}</span>
@@ -68,7 +68,7 @@ export default function InvoiceViewPage() {
                 </div>
             </div>
 
-            <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm break-words">
                 <div><p className="text-xs text-slate-500">Cari</p>
                     {inv.account ? <Link href={`/accounting/accounts/${inv.account.id}`} className="font-medium text-blue-700 hover:underline">{inv.account.name}</Link> : '—'}</div>
                 <div><p className="text-xs text-slate-500">Fatura / vade tarihi</p><p>{dateTR(inv.date)} · {dateTR(inv.due_date)}</p></div>
@@ -83,7 +83,7 @@ export default function InvoiceViewPage() {
             </section>
 
             <section className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[820px] text-sm">
                     <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr>
                         <th className="text-left py-2 pl-4">Mal / hizmet</th><th className="text-right">Miktar</th><th className="text-right">Birim fiyat</th><th className="text-right">İsk.</th>
                         <th className="text-right">Matrah</th><th className="text-right">KDV</th><th className="text-right">Tevkifat</th><th className="text-right pr-4">Tutar</th>
