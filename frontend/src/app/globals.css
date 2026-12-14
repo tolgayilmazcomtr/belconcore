@@ -133,3 +133,14 @@
   td.text-right, th.text-right { padding-left: 0.75rem; }
   td.font-mono, td.tabular-nums { white-space: nowrap; }
 }
+
+/* iOS Safari, 16px'ten küçük yazılı alana odaklanınca sayfayı otomatik yakınlaştırır.
+   Telefonda form alanları 16px: otomatik zoom olmaz, parmakla yakınlaştırma yine çalışır. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+}
