@@ -9,7 +9,7 @@ import {
   Building, Home, ChevronDown, TrendingUp, TrendingDown,
   Landmark, FileCheck, BarChart2, Calendar, Wallet,
   FileBarChart, Receipt, ShoppingCart, ShoppingBag,
-  Menu, X, ChevronRight, Search, Box, Hammer, MonitorPlay, Sun } from "lucide-react";
+  Menu, X, ChevronRight, Search, Box, Hammer, MonitorPlay, Sun, Plug, Copy } from "lucide-react";
 import { CommandPalette, COMMANDS } from "./CommandPalette";
 import { useAuthStore } from "@/store/useAuthStore";
 
@@ -54,7 +54,8 @@ const NAV: NavEntry[] = [
   {
     label: "CRM & Satış", href: "/crm/dashboard", icon: <Users size={17} />, module: "module.crm",
     children: [
-      { label: "Müşteriler", href: "/customers", icon: <Users size={13} /> },
+      { label: "Müşteriler", href: "/customers", exact: true, icon: <Users size={13} /> },
+      { label: "Mükerrer Müşteriler", href: "/customers/duplicates", icon: <Copy size={13} /> },
       { label: "CRM Özeti", href: "/crm/dashboard", icon: <BarChart2 size={13} /> },
       { label: "Bugün", href: "/crm/today", icon: <Sun size={13} /> },
       { label: "Fırsatlar", href: "/crm", exact: true, icon: <PieChart size={13} /> },
@@ -104,6 +105,7 @@ const NAV: NavEntry[] = [
     label: "Sistem Ayarları", href: "/settings", icon: <Settings2 size={17} />, module: "module.settings",
     children: [
       { label: "Şablon Editörü", href: "/settings/templates", icon: <LayoutTemplate size={13} /> },
+      { label: "Entegrasyonlar", href: "/settings/integrations", icon: <Plug size={13} /> },
     ],
   },
 ];

@@ -49,7 +49,8 @@ class SyncSheetLeads extends Command
 
             Setting::put('crm.sheet_last_hash', $hash);
             Setting::put('crm.sheet_last_check', $started->toIso8601String());
-            Setting::put('crm.sheet_last_sync', [
+            $this->notifyUnassigned((int) $projectId, $r['new_lead_ids'] ?? []);
+            $this->pushHistory($run = [
                 'at'            => $started->toIso8601String(),
                 'project_id'    => (int) $projectId,
                 'leads_created' => $r['leads_created'],
@@ -59,16 +60,37 @@ class SyncSheetLeads extends Command
                 'errors'        => count($r['errors']),
                 'ok'            => true,
             ]);
+            Setting::put('crm.sheet_last_sync', $run);
             $this->info("Yeni lead: {$r['leads_created']}, güncellenen: {$r['leads_updated']}, eklenen not: {$r['notes_added']}");
             return self::SUCCESS;
         } catch (Throwable $e) {
             Setting::put('crm.sheet_last_check', $started->toIso8601String());
-            Setting::put('crm.sheet_last_sync', [
-                'at' => $started->toIso8601String(), 'project_id' => (int) $projectId, 'ok' => false, 'error' => $e->getMessage(),
-            ]);
+            $run = ['at' => $started->toIso8601String(), 'project_id' => (int) $projectId, 'ok' => false, 'error' => $e->getMessage()];
+            Setting::put('crm.sheet_last_sync', $run);
+            $this->pushHistory($run);
             report($e);
             $this->error('Senkron hatası: ' . $e->getMessage());
             return self::FAILURE;
+        }
+    }
+
+    /** Son 30 senkron (yalnızca değişiklik olan veya hatalı turlar) */
+    private function pushHistory(array $run): void
+    {
+        $h = Setting::get('crm.sheet_sync_history', []) ?: [];
+        array_unshift($h, $run);
+        Setting::put('crm.sheet_sync_history', array_slice($h, 0, 30));
+    }
+
+    /** Kimseye atanmamış yeni lead'ler için yöneticilere tek özet bildirim */
+    private function notifyUnassigned(int $projectId, array $newIds): void
+    {
+        if (!$newIds) return;
+        $leads = \App\Models\Lead::withoutGlobalScopes()->whereIn('id', $newIds)->whereNull('assigned_to')->get(['id', 'priority']);
+        if ($leads->isEmpty()) return;
+        $project = \App\Models\Project::find($projectId);
+        foreach (\App\Services\Crm\CrmRecipients::managers($projectId) as $u) {
+            $u->notify(new \App\Notifications\NewLeadsDigest($projectId, $project?->name ?? '', $leads->count(), $leads->where('priority', 'high')->count()));
         }
     }
 }

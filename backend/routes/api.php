@@ -80,6 +80,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('customers/merge', [CustomerController::class, 'merge']);
         Route::apiResource('customers', CustomerController::class);
         Route::get('crm/dashboard', [\App\Http\Controllers\CrmDashboardController::class, 'index']);
+        Route::get('crm/settings', [\App\Http\Controllers\CrmSettingsController::class, 'show']);
+        Route::put('crm/settings', [\App\Http\Controllers\CrmSettingsController::class, 'update']);
         Route::get('leads/board', [LeadController::class, 'board']);
         Route::get('leads/board/{status}', [LeadController::class, 'boardColumn']);
         Route::get('leads/stats', [LeadController::class, 'stats']);

@@ -87,6 +87,7 @@ class ImportSheetJob
                 Setting::put('crm.sheet_last_hash', null);
             }
 
+            unset($report['new_lead_ids']);
             $report['no_contact'] = array_slice($report['no_contact'], 0, 50);
             $report['errors'] = array_slice($report['errors'], 0, 50);
             $report['unknown_texts'] = array_slice($report['unknown_texts'], 0, 30, true);

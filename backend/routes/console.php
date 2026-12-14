@@ -12,3 +12,4 @@ Artisan::command('inspire', function () {
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('queue:prune-batches --hours=48')->daily();
 Schedule::command('leads:sync-sheet')->everyTenMinutes()->withoutOverlapping(30);
+Schedule::command('crm:sla-check')->everyTenMinutes()->withoutOverlapping(15);

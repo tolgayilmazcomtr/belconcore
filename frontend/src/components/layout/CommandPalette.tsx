@@ -50,6 +50,8 @@ export const COMMANDS: CommandItem[] = [
     { label: 'Şantiye İlerleme', href: '/site-progress', section: 'DİĞER', module: 'module.site', shortcut: ['G', 'X'], keywords: 'şantiye inşaat ilerleme' },
     { label: 'Raporlar', href: '/reports', section: 'DİĞER', module: 'module.reports', keywords: 'rapor' },
     { label: 'Sistem Ayarları', href: '/settings', section: 'DİĞER', module: 'module.settings', shortcut: ['G', 'Y'], keywords: 'ayar sistem' },
+    { label: 'Entegrasyonlar ve CRM Ayarları', href: '/settings/integrations', section: 'DİĞER', module: 'module.crm', keywords: 'entegrasyon sheet senkron api anahtar n8n zapier atama uyarı' },
+    { label: 'Mükerrer Müşteriler', href: '/customers/duplicates', section: 'CRM & SATIŞ', module: 'module.crm', keywords: 'mükerrer çift müşteri birleştir' },
     { label: 'Şablon Editörü', href: '/settings/templates', section: 'DİĞER', module: 'module.settings', keywords: 'şablon template' },
 ];
 

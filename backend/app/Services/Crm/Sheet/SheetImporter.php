@@ -98,6 +98,7 @@ class SheetImporter
             'deleted_leads'     => 0,
             'kept_with_offers'  => 0,
             'warnings'          => [],
+            'new_lead_ids'      => [],
             'notes_started_at'  => null,
             'assumed_contacted' => 0,
             'columns'           => [
@@ -164,6 +165,7 @@ class SheetImporter
                         if (isset($report['matched_by'][$r->matchedBy])) $report['matched_by'][$r->matchedBy]++;
                         if ($r->reapplied) $report['reapplied']++;
                         if ($r->lead) $finalStatus[$r->lead->id] = $r->lead->status;
+                        if ($r->action === 'created' && $r->lead) $report['new_lead_ids'][] = $r->lead->id;
                     });
                 } catch (Throwable $e) {
                     $report['errors'][] = ['lead_id' => $p['id'], 'rows' => $p['row_numbers'], 'error' => $e->getMessage()];

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import ReactDOM from "react-dom";
 import {
   Bell, Search, UserCircle, Settings, LogOut, Menu,
-  AlertTriangle, Clock, CheckCircle2, ChevronRight, X,
+  AlertTriangle, Clock, CheckCircle2, ChevronRight, X, UserPlus, Flame, CheckCheck,
   User, Shield, FileText, ChevronDown,
 } from "lucide-react";
 import { ProjectSelector } from "./ProjectSelector";
@@ -13,6 +13,39 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useProjectStore } from "@/store/useProjectStore";
 import api from "@/lib/api";
+import { toast } from "sonner";
+
+// ─── CRM bildirimleri (yeni lead, aranmayan lead, özet) ──────────────────────
+
+interface CrmNotif {
+  id: string;
+  type: string;
+  data: { kind?: string; title?: string; message?: string; url?: string; project_id?: number; lead_id?: number; priority?: string };
+  read_at: string | null;
+  created_at: string;
+}
+
+function timeAgo(iso: string): string {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "az önce";
+  if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
+  if (s < 86400) return `${Math.floor(s / 3600)} sa önce`;
+  return `${Math.floor(s / 86400)} gün önce`;
+}
+
+/** Bildirimdeki bağlantıyı açar; lead başka projedeyse önce o projeye geçer */
+async function openNotifUrl(n: CrmNotif, router: ReturnType<typeof useRouter>) {
+  const { activeProject, setActiveProject } = useProjectStore.getState();
+  const pid = n.data.project_id;
+  if (pid && activeProject?.id !== pid) {
+    try {
+      const res = await api.get(`/projects/${pid}`);
+      const proj = res.data?.data ?? res.data;
+      if (proj?.id) setActiveProject(proj);
+    } catch { /* erişim yoksa mevcut projede kal */ }
+  }
+  if (n.data.url) router.push(n.data.url);
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -126,7 +159,28 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
   const [loading, setLoading] = useState(true);
   const [snoozeOpen, setSnoozeOpen] = useState<number | null>(null);
   const [snoozed, setSnoozed] = useState<Set<number>>(new Set());
+  const [crm, setCrm] = useState<CrmNotif[]>([]);
+  const [crmUnread, setCrmUnread] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const loadCrm = useCallback(() => {
+    api.get("/notifications", { params: { per_page: 15 } })
+      .then(r => { setCrm(r.data?.data ?? []); setCrmUnread(r.data?.meta?.unread_count ?? 0); })
+      .catch(() => {});
+  }, []);
+  useEffect(() => { loadCrm(); }, [loadCrm]);
+
+  const openCrm = async (n: CrmNotif) => {
+    if (!n.read_at) api.post(`/notifications/${n.id}/read`).catch(() => {});
+    onClose();
+    window.dispatchEvent(new CustomEvent("crm-notifications-changed"));
+    await openNotifUrl(n, router);
+  };
+  const readAll = async () => {
+    await api.post("/notifications/read-all").catch(() => {});
+    loadCrm();
+    window.dispatchEvent(new CustomEvent("crm-notifications-changed"));
+  };
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -165,7 +219,7 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
 
   const visibleChecks = checkReminders.filter(c => !snoozed.has(c.id));
   const contractBadge = contractData ? contractData.overdue_count + contractData.due_in_7_count : 0;
-  const totalBadge = contractBadge + visibleChecks.length;
+  const totalBadge = contractBadge + visibleChecks.length + crmUnread;
 
   const top = anchorRect ? anchorRect.bottom + 8 : 60;
   const right = anchorRect ? window.innerWidth - anchorRect.right : 8;
@@ -199,13 +253,45 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
           <div className="px-4 py-6 text-sm text-slate-400 text-center">Yükleniyor...</div>
         ) : !projectId ? (
           <div className="px-4 py-6 text-sm text-slate-400 text-center">Proje seçili değil</div>
-        ) : totalBadge === 0 ? (
+        ) : totalBadge === 0 && crm.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-8 text-slate-400">
             <CheckCircle2 size={28} className="text-emerald-400" />
             <p className="text-sm">Bekleyen bildirim yok</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-50">
+            {/* ── CRM bildirimleri ── */}
+            {crm.length > 0 && (
+              <div className="px-4 py-2 bg-slate-50 flex items-center justify-between">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">CRM ({crmUnread} okunmamış)</p>
+                {crmUnread > 0 && (
+                  <button onClick={readAll} className="flex items-center gap-1 text-[10px] text-blue-600 hover:text-blue-800">
+                    <CheckCheck size={11} /> Tümünü okundu yap
+                  </button>
+                )}
+              </div>
+            )}
+            {crm.map(n => {
+              const kind = n.data.kind ?? n.type;
+              const icon = kind === "lead.sla" ? <Clock size={13} className="text-red-500" />
+                : n.data.priority === "high" ? <Flame size={13} className="text-orange-500" />
+                : <UserPlus size={13} className="text-blue-500" />;
+              return (
+                <button key={n.id} onClick={() => openCrm(n)}
+                  className={`w-full text-left flex items-start gap-3 px-4 py-2.5 hover:bg-slate-50 ${n.read_at ? "opacity-60" : ""}`}>
+                  <div className={`mt-0.5 p-1.5 rounded flex-shrink-0 ${kind === "lead.sla" ? "bg-red-50" : "bg-blue-50"}`}>{icon}</div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-slate-800 truncate">{n.data.title}</p>
+                    {n.data.message && <p className="text-xs text-slate-500 truncate">{n.data.message}</p>}
+                  </div>
+                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                    <span className="text-[10px] text-slate-400">{timeAgo(n.created_at)}</span>
+                    {!n.read_at && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
+                  </div>
+                </button>
+              );
+            })}
+
             {/* ── Sözleşme bildirimleri ── */}
             {contractData && contractData.overdue_count > 0 && (
               <div className="flex items-start gap-3 px-4 py-3">
@@ -308,6 +394,12 @@ function NotifPanel({ onClose, projectId, anchorRect }: NotifPanelProps) {
       {/* Footer */}
       <div className="border-t border-slate-100 px-4 py-2.5 flex items-center gap-3">
         <button
+          onClick={() => { router.push("/crm/today"); onClose(); }}
+          className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
+        >
+          Bugün <ChevronRight size={12} />
+        </button>
+        <button
           onClick={() => { router.push("/accounting/contracts"); onClose(); }}
           className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
         >
@@ -406,6 +498,8 @@ function ProfileDropdown({ user, onClose, onLogout, anchorRect }: ProfileDropdow
 
 function useBellBadge(projectId?: number) {
   const [count, setCount] = useState(0);
+  const [crmUnread, setCrmUnread] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     if (!projectId) return;
@@ -422,7 +516,36 @@ function useBellBadge(projectId?: number) {
     });
   }, [projectId]);
 
-  return count;
+  // CRM bildirimleri: dakikada bir kontrol; yeni gelen varsa köşede kısa uyarı
+  useEffect(() => {
+    let lastSeen: string | null = null;
+    let first = true;
+    const poll = () => {
+      if (document.hidden && !first) return;
+      api.get("/notifications", { params: { unread: 1, per_page: 5 } }).then(r => {
+        const list: CrmNotif[] = r.data?.data ?? [];
+        setCrmUnread(r.data?.meta?.unread_count ?? 0);
+        const newest = list[0]?.created_at ?? null;
+        if (!first && newest && newest !== lastSeen) {
+          const fresh = list.filter(n => !lastSeen || n.created_at > lastSeen).slice(0, 3);
+          fresh.forEach(n => toast(n.data.title ?? "Yeni bildirim", {
+            description: n.data.message,
+            action: n.data.url ? { label: "Aç", onClick: () => { api.post(`/notifications/${n.id}/read`).catch(() => {}); openNotifUrl(n, router); } } : undefined,
+          }));
+        }
+        if (newest) lastSeen = newest;
+        first = false;
+      }).catch(() => {});
+    };
+    poll();
+    const t = setInterval(poll, 60000);
+    const onChange = () => { first = true; poll(); };
+    window.addEventListener("crm-notifications-changed", onChange);
+    window.addEventListener("focus", poll);
+    return () => { clearInterval(t); window.removeEventListener("crm-notifications-changed", onChange); window.removeEventListener("focus", poll); };
+  }, [router]);
+
+  return { count: count + crmUnread, crmUnread };
 }
 
 // ─── Topbar ───────────────────────────────────────────────────────────────────
@@ -441,7 +564,7 @@ export function Topbar() {
   const [profileRect, setProfileRect] = useState<DOMRect | undefined>();
   const profileBtnRef = useRef<HTMLButtonElement>(null);
 
-  const badgeCount = useBellBadge(activeProject?.id);
+  const { count: badgeCount, crmUnread } = useBellBadge(activeProject?.id);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -516,7 +639,11 @@ export function Topbar() {
               aria-label="Bildirimler"
             >
               <Bell size={18} />
-              {badgeCount > 0 && (
+              {crmUnread > 0 ? (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full border border-primary flex items-center justify-center">
+                  {crmUnread > 99 ? "99+" : crmUnread}
+                </span>
+              ) : badgeCount > 0 && (
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-primary" />
               )}
             </button>

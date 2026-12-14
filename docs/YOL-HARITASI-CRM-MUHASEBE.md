@@ -317,6 +317,15 @@ Sayfalar/bileşenler (Next App Router, shadcn):
 - **Meta / Sheet aktarım penceresi** (Admin ve Proje Yöneticisi): kayıtlı Sheet veya dosya → deneme raporu → onayla aktar.
 - Kalan Faz 4 işleri (Sprint 4): kaydedilmiş kullanıcı görünümleri, mükerrer müşteri ekranı, müşteri 360°, CRM raporları, `L` klavye kısayolu, dashboard CRM kartları.
 
+### 6.2 CRM toparlaması (14.12.2026)
+- **Bildirim zili:** CRM bildirimleri (yeni lead, aranmayan lead, özet) üst menüdeki panelin başında; okunmamış sayısı rozette. Dakikada bir kontrol, yeni bildirimde köşe uyarısı. Başka projedeki lead'e tıklanınca proje otomatik değişir.
+- **Aranmayan lead uyarısı:** `crm:sla-check` her 10 dk, 09:00–20:00 (TR). Son 48 saatte gelip süresinde (varsayılan 30 dk) aranmayan lead için yöneticilere ve atanan kişiye bir kez bildirim (`leads.sla_alerted_at`).
+- **Özet bildirim:** Senkronla gelen ve atanmamış yeni lead'ler için yöneticilere tek bildirim.
+- **Entegrasyonlar sayfası** (`/settings/integrations`): Sheet senkron durumu ve geçmişi, "Şimdi senkronla", atama kuralı (otomatik / sabit / sırayla / yok), uyarı süresi, n8n/Zapier API anahtarları.
+- **Mükerrer müşteriler sayfası** (`/customers/duplicates`).
+- **CRM Özeti** (`/crm/dashboard`) ve **WhatsApp hazır mesajları** tamamlandı.
+- Ertelenen: Meta Insights ile reklam maliyeti, kaydedilmiş kullanıcı görünümleri, müşteri 360° kartının ayrıntılı hali.
+
 ## 7. Faz 5 — İnşaat muhasebesi: eksiksiz çekirdek (8–10 gün)
 
 ### 7.1 Birleşik defter (ledger) — tüm modülün omurgası
