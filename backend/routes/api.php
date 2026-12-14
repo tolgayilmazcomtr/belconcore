@@ -192,6 +192,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('progress-payments/{id}/unpay', [\App\Http\Controllers\ProgressPaymentController::class, 'unpay']);
         Route::get('progress-payments/{id}/pdf', [\App\Http\Controllers\ProgressPaymentController::class, 'pdf']);
 
+        // Ortaklar (yalnızca Admin / Accounting)
+        Route::get('partners/settlement', [\App\Http\Controllers\PartnerController::class, 'settlement']);
+        Route::post('partners/settle', [\App\Http\Controllers\PartnerController::class, 'settle']);
+        Route::put('partners/shares', [\App\Http\Controllers\PartnerController::class, 'updateShares']);
+        Route::get('partners/{id}/statement', [\App\Http\Controllers\PartnerController::class, 'statement']);
+        Route::get('partners', [\App\Http\Controllers\PartnerController::class, 'index']);
+        Route::post('partners', [\App\Http\Controllers\PartnerController::class, 'store']);
+        Route::put('partners/{id}', [\App\Http\Controllers\PartnerController::class, 'update']);
+        Route::delete('partners/{id}', [\App\Http\Controllers\PartnerController::class, 'destroy']);
+        Route::get('partner-transactions', [\App\Http\Controllers\PartnerController::class, 'transactions']);
+        Route::post('partner-transactions', [\App\Http\Controllers\PartnerController::class, 'storeTransaction']);
+        Route::put('partner-transactions/{id}', [\App\Http\Controllers\PartnerController::class, 'updateTransaction']);
+        Route::delete('partner-transactions/{id}', [\App\Http\Controllers\PartnerController::class, 'destroyTransaction']);
+
         // Finans – Kasa & Bankalar
         Route::get('finance/accounts',                        [FinanceAccountController::class, 'indexAccounts']);
         Route::post('finance/accounts',                       [FinanceAccountController::class, 'storeAccount']);

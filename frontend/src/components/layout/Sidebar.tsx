@@ -9,7 +9,7 @@ import {
   Building, Home, ChevronDown, TrendingUp, TrendingDown,
   Landmark, FileCheck, BarChart2, Calendar, Wallet,
   FileBarChart, Receipt, ShoppingCart, ShoppingBag,
-  Menu, X, ChevronRight, Search, Box, Hammer, MonitorPlay, Sun, Plug, Copy } from "lucide-react";
+  Menu, X, ChevronRight, Search, Box, Hammer, MonitorPlay, Sun, Plug, Copy, Handshake } from "lucide-react";
 import { CommandPalette, COMMANDS } from "./CommandPalette";
 import { useAuthStore } from "@/store/useAuthStore";
 
@@ -83,6 +83,7 @@ const NAV: NavEntry[] = [
           { label: "Çek & Senetler", href: "/accounting/checks", icon: <Receipt size={13} /> },
           { label: "Maliyet Takip", href: "/accounting/costs", icon: <Hammer size={13} /> },
           { label: "Hakedişler", href: "/accounting/progress-payments", icon: <HardHat size={13} /> },
+          { label: "Ortak Hesapları", href: "/accounting/partners", icon: <Handshake size={13} /> },
         ],
       },
       {

@@ -53,7 +53,9 @@ class ReportService
         $inv = Invoice::where('project_id', $pid)->where('status', '!=', 'cancelled')
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->with('costItem:id,category')->get();
+        // Ortak sermayesi / çekişi / kâr dağıtımı finansman hareketidir, gelir-gidere girmez
         $tx = FinanceTransaction::where('project_id', $pid)->where('type', '!=', 'transfer')
+            ->where(fn($q) => $q->whereNull('source_type')->orWhere('source_type', '!=', 'partner'))
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->with('costItem:id,category')->get();
 

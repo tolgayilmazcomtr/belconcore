@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Faz 5: ödeme / taksit / çek / hakediş → kasa-banka hareketi
         foreach ([\App\Models\AccountingPayment::class, \App\Models\ContractInstallment::class,
-                  \App\Models\Check::class, \App\Models\ProgressPayment::class] as $m) {
+                  \App\Models\Check::class, \App\Models\ProgressPayment::class, \App\Models\PartnerTransaction::class] as $m) {
             $m::observe(\App\Observers\CashLinkObserver::class);
         }
     }

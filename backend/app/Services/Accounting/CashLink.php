@@ -86,6 +86,22 @@ class CashLink
         ] : null, 'progress_payment');
     }
 
+    /** Ortak sermayesi kasaya girer; para çekme ve kâr payı kasadan çıkar */
+    public static function syncPartnerTransaction(\App\Models\PartnerTransaction $t): void
+    {
+        $cash = \App\Models\PartnerTransaction::TYPES[$t->type]['cash'] ?? null;
+        $want = $cash && $t->finance_account_id && (float) $t->amount > 0;
+        $label = \App\Models\PartnerTransaction::TYPES[$t->type]['label'] ?? $t->type;
+        self::sync($t, $want ? [
+            'account_id'  => $t->finance_account_id,
+            'type'        => $cash,
+            'amount'      => $t->amount,
+            'date'        => $t->date,
+            'description' => 'Ortak: ' . ($t->partner?->name ?? '') . ' — ' . $label . ($t->description ? ' (' . $t->description . ')' : ''),
+            'category'    => $t->type === 'capital_in' ? 'Ortak sermayesi' : ($t->type === 'profit_distribution' ? 'Kâr dağıtımı' : 'Ortak çekişi'),
+        ] : null, 'partner');
+    }
+
     /** Kaynak kaydı silinirken bağlı hareketi de sil */
     public static function detach($source): void
     {

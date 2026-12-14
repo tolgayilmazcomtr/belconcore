@@ -20,6 +20,7 @@ class CashLinkObserver
             $model instanceof ContractInstallment => CashLink::syncInstallment($model),
             $model instanceof Check               => CashLink::syncCheck($model),
             $model instanceof ProgressPayment     => CashLink::syncProgressPayment($model),
+            $model instanceof \App\Models\PartnerTransaction => CashLink::syncPartnerTransaction($model),
             default => null,
         };
     }

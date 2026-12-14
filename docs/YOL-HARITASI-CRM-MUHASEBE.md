@@ -427,6 +427,13 @@ Verilen tarih itibarıyla:
 
 ---
 
+### 8.4 Uygulama notları (15.12.2026)
+- Tablolar: `partners`, `partner_shares` (tarihli pay), `partner_transactions`. Sermaye, para çekme ve kâr payı seçilen kasaya otomatik işlenir (`source_type = partner`). Bu finansman hareketleri gelir-gider raporuna girmez.
+- **Olması gereken katkı:** her proje gideri (kasa gideri + cepten ödenen + ayni katkı), gerçekleştiği tarihteki pay oranıyla paylaştırılır. "Net finansman" yönteminde gelirler (kasa geliri + ortağın kendi aldığı gelir) düşülür. Varsayılan yöntem toplam giderdir. 12.4 kararı için iki yöntem de ekranda seçilebilir.
+- **Projede kullanılmayan tutar** (Σ bakiye − paylaştırılan) güncel paylara göre ayrılır. Kalan farklar en az transferle denkleştirilir. "Ödendi" düğmesi ortaklar arası ödeme kaydı oluşturur, kasayı etkilemez.
+- **Kabul senaryosu testle doğrulandı:** 3 ortak (%50/%30/%20), biri cebinden gider ödemiş, biri daire parasını kendi almış. Sonuç C→A 200.000 ₺ ve B→A 50.000 ₺. Pay değişimi sonrası dönemsel hesap da doğru.
+- Erişim yalnızca Admin ve Accounting rollerinde. PDF çıktısı ortaklar toplantısı için hazır.
+
 ## 9. Kesişen işler
 - [ ] Excel export altyapısı (`openspout/openspout` veya `maatwebsite/excel`) + PDF şablonları (dompdf mevcut) — tüm raporlarda ortak `ExportButton`.
 - [ ] Rol/izinler: `module.partners`, ayrıca aksiyon izinleri `leads.assign`, `leads.bulk`, `leads.delete`, `accounting.approve`, `accounting.lock_period`.
@@ -467,7 +474,7 @@ CRM tarafı (S1–S4) muhasebeden bağımsızdır; paralel iki koldan yürütül
 1. **Meta erişimi:** Karar verildi — doğrudan Meta bağlantısı yapılmayacak, CORE Google Sheet'i okuyacak (Ek A yedek).
 2. **Sheet lead'lerinin projesi:** tümü "Zenith Edremit" projesi mi? *Varsayım: evet, tek proje.*
 3. **Pipeline etiketleri:** 3.2'deki 9 durum satış ekibinin diliyle uyumlu mu? (Örn. "Takipte" yerine "Katalog gönderildi" istenir mi?) *Varsayım: 3.2 tablosu.*
-4. **Pay yükümlülüğü yöntemi:** ortak katkısı toplam gider üzerinden mi, net finansman (gider − gelir) üzerinden mi hesaplanacak? *Varsayım: ikisi de seçilebilir, varsayılan toplam gider.*
+4. **Pay yükümlülüğü yöntemi** (yanıtlanmadı; iki yöntem de uygulandı, varsayılan toplam gider): ortak katkısı toplam gider üzerinden mi, net finansman (gider − gelir) üzerinden mi hesaplanacak? *Varsayım: ikisi de seçilebilir, varsayılan toplam gider.*
 5. **Döviz:** satış sözleşmeleri TL dışında yapılıyor mu? *Varsayım: TL ağırlıklı, USD/EUR destek Faz 5'te.*
 6. **Hakediş kesinti oranları:** stopaj/teminat standartları (örn. teminat %5–10). *Varsayım: sözleşme bazında girilir.*
 
