@@ -85,7 +85,7 @@ class FinanceAccountController extends Controller
     {
         $projectId = $request->input('active_project_id');
 
-        $query = FinanceTransaction::with('account', 'transferTo')
+        $query = FinanceTransaction::with('account', 'transferTo', 'costItem:id,name,category', 'counterparty:id,name')
             ->where('project_id', $projectId);
 
         if ($request->account_id) {
@@ -120,6 +120,8 @@ class FinanceAccountController extends Controller
             'description'            => 'nullable|string|max:255',
             'category'               => 'nullable|string|max:100',
             'reference'              => 'nullable|string|max:100',
+            'cost_item_id'           => 'nullable|exists:cost_items,id',
+            'accounting_account_id'  => 'nullable|exists:accounting_accounts,id',
         ]);
 
         if ($data['type'] === 'transfer' && empty($data['transfer_to_account_id'])) {
@@ -143,6 +145,11 @@ class FinanceAccountController extends Controller
 
     public function destroyTransaction(FinanceTransaction $transaction)
     {
+        if ($transaction->isLinked()) {
+            $from = ['payment' => 'fatura ödemesinden', 'installment' => 'sözleşme taksitinden', 'check' => 'çek/senetten', 'progress_payment' => 'hakedişten'][$transaction->source_type] ?? 'başka bir kayıttan';
+            return response()->json(['message' => "Bu hareket {$from} otomatik oluştu. Silmek için kaynağındaki ödemeyi geri alın."], 422);
+        }
+
         $accountId = $transaction->account_id;
         $transferToId = $transaction->transfer_to_account_id;
         $transaction->delete();

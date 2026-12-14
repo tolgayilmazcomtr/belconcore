@@ -82,11 +82,13 @@ const NAV: NavEntry[] = [
           { label: "Sözleşmeler", href: "/accounting/contracts", icon: <FileCheck size={13} /> },
           { label: "Çek & Senetler", href: "/accounting/checks", icon: <Receipt size={13} /> },
           { label: "Maliyet Takip", href: "/accounting/costs", icon: <Hammer size={13} /> },
+          { label: "Hakedişler", href: "/accounting/progress-payments", icon: <HardHat size={13} /> },
         ],
       },
       {
         kind: "section", label: "RAPORLAR",
         items: [
+          { label: "Gelişmiş Raporlar", href: "/accounting/reports/advanced", icon: <BarChart2 size={13} /> },
           { label: "Gün Sonu", href: "/accounting/reports/daily", icon: <Calendar size={13} /> },
           { label: "Kasa Hareketleri", href: "/accounting/reports/cashflow", icon: <Wallet size={13} /> },
           { label: "Alacak Raporu", href: "/accounting/reports/receivable", icon: <FileBarChart size={13} /> },

@@ -11,7 +11,7 @@ class Check extends Model
     protected $fillable = [
         'project_id', 'type', 'document_type', 'check_no', 'amount', 'issue_date', 'due_date',
         'bank_name', 'branch', 'counterparty', 'description', 'attachment_path', 'status',
-        'accounting_account_id', 'invoice_id', 'created_by',
+        'accounting_account_id', 'invoice_id', 'created_by', 'finance_account_id', 'finance_transaction_id',
     ];
 
     protected $casts = [

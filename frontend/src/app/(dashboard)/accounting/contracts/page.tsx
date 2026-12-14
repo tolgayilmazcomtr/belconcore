@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useProjectStore } from '@/store/useProjectStore';
 import api from '@/lib/api';
+import { CostItemSelect, FinanceAccountSelect, suggestFinanceAccount, useAccountingLists } from '@/components/accounting/AccountingSelects';
 import { toast } from 'sonner';
 import {
   FileText, Plus, Edit2, Trash2, X, CheckCircle2, Clock, AlertTriangle,
@@ -31,6 +32,7 @@ interface Installment {
   paid_amount: number;
   paid_date?: string;
   notes?: string;
+  finance_account_id?: number | null;
 }
 
 interface Contract {
@@ -43,6 +45,7 @@ interface Contract {
   end_date?: string;
   status: ContractStatus;
   description?: string;
+  cost_item_id?: number | null;
   installments: Installment[];
   paid_amount?: number;
   remaining_amount?: number;
@@ -155,18 +158,26 @@ function PayModal({ contractId, installment, onClose, onSuccess }: PayModalProps
   const [paidDate, setPaidDate] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const { accounts } = useAccountingLists();
+  const [cashAcc, setCashAcc] = useState<number | ''>(installment.finance_account_id ?? '');
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!touched && !installment.finance_account_id) setCashAcc(suggestFinanceAccount(accounts, installment.payment_type));
+  }, [accounts, installment.payment_type, installment.finance_account_id, touched]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
-      const paid = parseFloat(paidAmount);
-      const newStatus = paid >= installment.amount ? 'paid' : 'pending';
+      // Bu ödeme önceki kısmi ödemelerin üzerine eklenir (önceden üzerine yazıyordu)
+      const paid = (installment.paid_amount || 0) + parseFloat(paidAmount);
+      const newStatus = paid >= installment.amount - 0.009 ? 'paid' : 'pending';
       await api.put(`/contracts/${contractId}/installments/${installment.id}`, {
         paid_amount: paid,
         paid_date: paidDate,
-        notes,
+        notes: notes || installment.notes,
         status: newStatus,
+        finance_account_id: installment.payment_type !== 'apartment' && cashAcc ? cashAcc : null,
       });
       toast.success('Ödeme kaydedildi');
       onSuccess();
@@ -186,7 +197,10 @@ function PayModal({ contractId, installment, onClose, onSuccess }: PayModalProps
             <label className="block text-xs text-slate-500 mb-1">Taksit</label>
             <p className="text-sm text-slate-700 font-medium">#{installment.installment_no} — {fmt(installment.amount)}</p>
           </div>
-          <FormField label="Ödenen Tutar (₺)">
+          {installment.paid_amount > 0 && (
+            <p className="text-xs text-slate-500">Daha önce ödenen: {fmt(installment.paid_amount)}</p>
+          )}
+          <FormField label="Bu ödemenin tutarı (₺)">
             <input
               type="number" step="0.01" required
               value={paidAmount}
@@ -202,6 +216,11 @@ function PayModal({ contractId, installment, onClose, onSuccess }: PayModalProps
               className={inputCls}
             />
           </FormField>
+          {installment.payment_type !== 'apartment' && (
+            <FormField label="Kasa / banka">
+              <FinanceAccountSelect value={cashAcc} onChange={v => { setCashAcc(v); setTouched(true); }} className="w-full h-9 text-sm" />
+            </FormField>
+          )}
           <FormField label="Notlar">
             <textarea
               rows={2}
@@ -340,6 +359,7 @@ function ContractFormModal({ contract, projectId, onClose, onSuccess }: Contract
     description: contract?.description ?? '',
   });
   const [saving, setSaving] = useState(false);
+  const [costItem, setCostItem] = useState<number | ''>(contract?.cost_item_id ?? '');
 
   function set(key: string, value: string) {
     setForm(f => ({ ...f, [key]: value }));
@@ -353,6 +373,7 @@ function ContractFormModal({ contract, projectId, onClose, onSuccess }: Contract
         ...form,
         total_value: parseFloat(form.total_value),
         project_id: projectId,
+        cost_item_id: form.type !== 'customer_sale' && costItem ? costItem : null,
       };
       if (contract) {
         await api.put(`/contracts/${contract.id}`, payload);
@@ -407,6 +428,11 @@ function ContractFormModal({ contract, projectId, onClose, onSuccess }: Contract
               placeholder="Şirket veya kişi adı"
             />
           </FormField>
+          {form.type !== 'customer_sale' && (
+            <FormField label="İş kalemi (bütçe raporunda taahhüt olarak görünür)">
+              <CostItemSelect value={costItem} onChange={setCostItem} className="w-full h-9 text-sm" />
+            </FormField>
+          )}
           <FormField label="Toplam Değer (₺) *">
             <input
               required type="number" step="0.01"
@@ -601,6 +627,7 @@ function EditInstallmentModal({ contractId, installment, onClose, onSuccess }: E
     notes: installment.notes ?? '',
   });
   const [saving, setSaving] = useState(false);
+  const [cashAcc, setCashAcc] = useState<number | ''>(installment.finance_account_id ?? '');
 
   function set(key: string, value: string) {
     setForm(f => ({ ...f, [key]: value }));
@@ -616,6 +643,7 @@ function EditInstallmentModal({ contractId, installment, onClose, onSuccess }: E
         amount: parseFloat(form.amount),
         paid_amount: parseFloat(form.paid_amount) || 0,
         paid_date: form.paid_date || null,
+        finance_account_id: cashAcc || null,
       });
       toast.success('Taksit güncellendi');
       onSuccess();
@@ -669,6 +697,11 @@ function EditInstallmentModal({ contractId, installment, onClose, onSuccess }: E
           <FormField label="Ödeme Tarihi">
             <input type="date" value={form.paid_date} onChange={e => set('paid_date', e.target.value)} className={inputCls} />
           </FormField>
+          {form.payment_type !== 'apartment' && (
+            <FormField label="Kasa / banka (ödenen tutar buraya işlenir)">
+              <FinanceAccountSelect value={cashAcc} onChange={setCashAcc} className="w-full h-9 text-sm" />
+            </FormField>
+          )}
           <FormField label="Notlar">
             <textarea rows={2} value={form.notes} onChange={e => set('notes', e.target.value)} className={inputCls} />
           </FormField>

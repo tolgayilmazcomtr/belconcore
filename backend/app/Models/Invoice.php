@@ -7,14 +7,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, Concerns\LocksPeriod;
 
     protected $fillable = [
         'project_id', 'account_id', 'type', 'invoice_no', 'date', 'due_date',
         'description', 'category', 'currency', 'document_type',
         'subtotal', 'tax_total', 'total', 'paid_amount', 'remaining',
-        'status', 'notes',
+        'status', 'notes', 'cost_item_id', 'installment_id',
     ];
+
+    public array $lockDateFields = ['date'];
 
     protected $casts = [
         'date'        => 'date',
@@ -48,4 +50,7 @@ class Invoice extends Model
         };
         $this->update(compact('subtotal', 'taxTotal', 'total', 'paid', 'remaining', 'status'));
     }
+
+    public function costItem() { return $this->belongsTo(CostItem::class); }
+    public function installment() { return $this->belongsTo(ContractInstallment::class); }
 }

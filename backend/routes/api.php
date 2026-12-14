@@ -175,6 +175,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('stock/movements/{id}',                  [StockController::class, 'updateMovement']);
         Route::delete('stock/movements/{id}',               [StockController::class, 'destroyMovement']);
 
+        // Muhasebe raporları (sunucu taraflı) ve dönem kilidi
+        Route::get('accounting/reports/{key}', [\App\Http\Controllers\AccountingReportController::class, 'show']);
+        Route::get('accounting/period-lock', [\App\Http\Controllers\AccountingReportController::class, 'periodLock']);
+        Route::put('accounting/period-lock', [\App\Http\Controllers\AccountingReportController::class, 'updatePeriodLock']);
+
+        // Taşeron hakedişleri
+        Route::get('progress-payments', [\App\Http\Controllers\ProgressPaymentController::class, 'index']);
+        Route::get('contracts/{contract}/progress-payments', [\App\Http\Controllers\ProgressPaymentController::class, 'forContract']);
+        Route::post('contracts/{contract}/progress-payments', [\App\Http\Controllers\ProgressPaymentController::class, 'store']);
+        Route::put('progress-payments/{id}', [\App\Http\Controllers\ProgressPaymentController::class, 'update']);
+        Route::delete('progress-payments/{id}', [\App\Http\Controllers\ProgressPaymentController::class, 'destroy']);
+        Route::post('progress-payments/{id}/approve', [\App\Http\Controllers\ProgressPaymentController::class, 'approve']);
+        Route::post('progress-payments/{id}/unapprove', [\App\Http\Controllers\ProgressPaymentController::class, 'unapprove']);
+        Route::post('progress-payments/{id}/pay', [\App\Http\Controllers\ProgressPaymentController::class, 'pay']);
+        Route::post('progress-payments/{id}/unpay', [\App\Http\Controllers\ProgressPaymentController::class, 'unpay']);
+        Route::get('progress-payments/{id}/pdf', [\App\Http\Controllers\ProgressPaymentController::class, 'pdf']);
+
         // Finans – Kasa & Bankalar
         Route::get('finance/accounts',                        [FinanceAccountController::class, 'indexAccounts']);
         Route::post('finance/accounts',                       [FinanceAccountController::class, 'storeAccount']);

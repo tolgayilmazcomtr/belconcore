@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useProjectStore } from '@/store/useProjectStore';
 import api from '@/lib/api';
+import { CostItemSelect } from '@/components/accounting/AccountingSelects';
 import { toast } from 'sonner';
 import {
     Landmark, Plus, Trash2, Pencil, TrendingUp, TrendingDown,
@@ -46,7 +47,14 @@ interface FinanceTransaction {
     reference?: string;
     account?: { id: number; name: string };
     transfer_to?: { id: number; name: string };
+    cost_item_id?: number | null;
+    cost_item?: { id: number; name: string; category?: string } | null;
+    source_type?: string | null;
 }
+
+const SOURCE_LABEL: Record<string, string> = {
+    payment: 'Fatura ödemesi', installment: 'Sözleşme taksiti', check: 'Çek / senet', progress_payment: 'Hakediş',
+};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const fmtMoney = (n: number, cur = 'TRY') => {
@@ -233,6 +241,7 @@ function TxFormModal({ open, onClose, onSaved, accounts, projectId, defaultAccou
         category: '',
         reference: '',
     });
+    const [costItem, setCostItem] = useState<number | ''>('');
 
     useEffect(() => {
         if (open) setForm(p => ({ ...p, account_id: defaultAccountId?.toString() || '' }));
@@ -251,7 +260,9 @@ function TxFormModal({ open, onClose, onSaved, accounts, projectId, defaultAccou
                 active_project_id: projectId,
                 account_id: parseInt(form.account_id),
                 transfer_to_account_id: form.transfer_to_account_id ? parseInt(form.transfer_to_account_id) : undefined,
+                cost_item_id: costItem || undefined,
             });
+            setCostItem('');
             onSaved(r.data.data);
             toast.success('Hareket kaydedildi.');
             onClose();
@@ -329,6 +340,11 @@ function TxFormModal({ open, onClose, onSaved, accounts, projectId, defaultAccou
                                 {TX_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                         </div>
+                    </div>
+
+                    <div className="space-y-1">
+                        <Label className="text-xs">İş kalemi (bütçe raporu için, isteğe bağlı)</Label>
+                        <CostItemSelect value={costItem} onChange={setCostItem} className="w-full h-8" />
                     </div>
 
                     <div className="space-y-1">
@@ -633,7 +649,10 @@ export default function FinancePage() {
                                             )}
                                         </div>
                                         <span className="text-xs text-slate-500 truncate">{tx.account?.name}</span>
-                                        <span className="text-[11px] text-slate-400 truncate">{tx.category || '—'}</span>
+                                        <span className="text-[11px] text-slate-400 truncate" title={tx.cost_item ? `${tx.cost_item.category ?? ''} › ${tx.cost_item.name}` : undefined}>
+                                            {tx.source_type && <span className="mr-1 px-1 py-0.5 rounded bg-violet-50 text-violet-700 text-[9px]" title="Kaynağından otomatik oluştu; silmek için kaynağındaki ödemeyi geri alın">oto · {SOURCE_LABEL[tx.source_type] ?? tx.source_type}</span>}
+                                            {tx.cost_item ? tx.cost_item.name : (tx.category || '—')}
+                                        </span>
                                         <div className="text-right flex items-center justify-end gap-1">
                                             {isIncome && <TrendingUp size={11} className="text-green-500" />}
                                             {isExpense && <TrendingDown size={11} className="text-red-400" />}

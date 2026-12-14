@@ -143,6 +143,7 @@ class CostItemController extends Controller
             'unit_count' => 'required|integer|min:1',
             'currency'   => 'nullable|string|max:10',
             'notes'      => 'nullable|string',
+            'gross_area_m2' => 'nullable|numeric|min:0', // m² maliyet raporu için toplam inşaat alanı
         ]);
         $settings = CostSetting::updateOrCreate(
             ['project_id' => $projectId],

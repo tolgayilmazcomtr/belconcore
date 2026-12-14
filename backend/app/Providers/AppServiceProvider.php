@@ -22,5 +22,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Lead::observe(LeadObserver::class);
+
+        // Faz 5: ödeme / taksit / çek / hakediş → kasa-banka hareketi
+        foreach ([\App\Models\AccountingPayment::class, \App\Models\ContractInstallment::class,
+                  \App\Models\Check::class, \App\Models\ProgressPayment::class] as $m) {
+            $m::observe(\App\Observers\CashLinkObserver::class);
+        }
     }
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import ReactDOM from 'react-dom';
 import { useProjectStore } from '@/store/useProjectStore';
 import api from '@/lib/api';
+import { FinanceAccountSelect, suggestFinanceAccount, useAccountingLists } from '@/components/accounting/AccountingSelects';
 import { toast } from 'sonner';
 import {
     FileText, Plus, Calendar, List, ChevronLeft, ChevronRight,
@@ -30,6 +31,7 @@ interface Check {
     attachment_url?: string;
     status: 'pending' | 'cleared' | 'returned' | 'bounced';
     accounting_account_id?: number;
+    finance_account_id?: number | null;
     invoice_id?: number;
     days_until_due?: number;
     created_at?: string;
@@ -447,11 +449,23 @@ export default function ChecksPage() {
         load();
     };
 
-    const handleStatus = async (check: Check, status: Check['status']) => {
+    // Tahsil/ödeme işaretlenirken hangi kasaya/bankaya işleneceği sorulur
+    const [clearing, setClearing] = useState<Check | null>(null);
+    const [clearAcc, setClearAcc] = useState<number | ''>('');
+    const { accounts: finAccounts } = useAccountingLists();
+
+    const handleStatus = async (check: Check, status: Check['status'], financeAccountId?: number | '') => {
+        if (status === 'cleared' && financeAccountId === undefined) {
+            setClearAcc(check.finance_account_id ?? suggestFinanceAccount(finAccounts, 'bank'));
+            setClearing(check);
+            setCtxMenu(null);
+            return;
+        }
         try {
             const payload = new FormData();
             payload.append('_method', 'PUT');
             payload.append('status', status);
+            if (status === 'cleared' && financeAccountId) payload.append('finance_account_id', String(financeAccountId));
             const res = await api.post(`/checks/${check.id}`, payload, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
@@ -701,6 +715,24 @@ export default function ChecksPage() {
             )}
 
             {/* Context Menu */}
+            {clearing && (
+                <div className="fixed inset-0 z-[500] bg-black/40 flex items-center justify-center p-4" onClick={() => setClearing(null)}>
+                    <div className="bg-white rounded-lg shadow-xl w-full max-w-sm p-5 space-y-3" onClick={e => e.stopPropagation()}>
+                        <h3 className="font-semibold text-slate-800">{clearing.type === 'received' ? 'Çek tahsil edildi' : 'Çek ödendi'}</h3>
+                        <p className="text-xs text-slate-500">
+                            {new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(clearing.amount)} hangi kasaya / bankaya işlensin?
+                            Seçerseniz bakiye otomatik güncellenir; durum geri alınırsa hareket de silinir.
+                        </p>
+                        <FinanceAccountSelect value={clearAcc} onChange={setClearAcc} className="w-full h-9 text-sm" emptyLabel="Kasaya işleme (yalnızca durum)" />
+                        <div className="flex justify-end gap-2 pt-1">
+                            <button onClick={() => setClearing(null)} className="px-3 py-1.5 text-sm border rounded">Vazgeç</button>
+                            <button onClick={() => { const c = clearing; setClearing(null); handleStatus(c, 'cleared', clearAcc); }}
+                                className="px-3 py-1.5 text-sm bg-green-600 text-white rounded hover:bg-green-700">Kaydet</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {ctxMenu && (
                 <CtxMenuPortal
                     x={ctxMenu.x} y={ctxMenu.y} check={ctxMenu.check}

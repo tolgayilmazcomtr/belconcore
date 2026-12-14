@@ -12,7 +12,7 @@ class AccountingPaymentController extends Controller
     {
         $projectId = $request->header('Active-Project-Id') ?? $request->active_project_id;
 
-        $query = AccountingPayment::with(['invoice', 'account', 'creator'])
+        $query = AccountingPayment::with(['invoice', 'account', 'creator', 'financeAccount:id,name,type'])
             ->where('project_id', $projectId);
 
         if ($request->filled('invoice_id')) $query->where('invoice_id', $request->invoice_id);
@@ -39,6 +39,7 @@ class AccountingPaymentController extends Controller
             'receipt_no'     => 'nullable|string|max:100',
             'check_due_date' => 'nullable|date',
             'notes'          => 'nullable|string',
+            'finance_account_id' => 'nullable|exists:finance_accounts,id', // seçilirse kasa/banka hareketi otomatik oluşur
         ]);
 
         $payment = AccountingPayment::create([
@@ -78,6 +79,7 @@ class AccountingPaymentController extends Controller
             $remaining = max(0, $invoice->total - $paid);
             $status    = $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partial' : 'sent');
             $invoice->update(['paid_amount' => $paid, 'remaining' => $remaining, 'status' => $status]);
+            $invoice->account?->recalculateBalance();
         }
 
         return response()->json(['message' => 'Ödeme silindi.']);

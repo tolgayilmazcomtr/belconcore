@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { FinanceAccountSelect, suggestFinanceAccount, useAccountingLists } from '@/components/accounting/AccountingSelects';
 import { Invoice, AccountingPayment } from '@/types/accounting.types';
 import { X, Download, Calendar, FileText, CreditCard, Trash2 } from 'lucide-react';
 import api from '@/lib/api';
@@ -36,6 +37,11 @@ function PaymentForm({ invoice, onAdded }: PaymentFormProps) {
         bank_name: '', reference_no: '', notes: '',
     });
     const f = (k: keyof typeof form, v: string) => setForm(p => ({ ...p, [k]: v }));
+    const { accounts } = useAccountingLists();
+    const [cashAcc, setCashAcc] = useState<number | ''>('');
+    const [touched, setTouched] = useState(false);
+    // Yönteme göre kasa/banka önerisi (kullanıcı elle seçmediyse)
+    useEffect(() => { if (!touched) setCashAcc(suggestFinanceAccount(accounts, form.method)); }, [accounts, form.method, touched]);
 
     const save = async () => {
         if (!activeProject) return;
@@ -47,7 +53,9 @@ function PaymentForm({ invoice, onAdded }: PaymentFormProps) {
                 invoice_id: invoice.id,
                 account_id: invoice.account_id,
                 active_project_id: activeProject.id,
+                finance_account_id: form.method !== 'check' && cashAcc ? cashAcc : undefined,
             });
+            useAccountingLists.getState().load(activeProject.id, true); // bakiyeler değişti
             onAdded(r.data.data);
             toast.success('Ödeme kaydedildi.');
         } catch (e: unknown) {
@@ -72,12 +80,19 @@ function PaymentForm({ invoice, onAdded }: PaymentFormProps) {
                     <input value={form.bank_name} onChange={e => f('bank_name', e.target.value)}
                         placeholder="Banka adı" className="h-7 text-xs border border-slate-200 rounded px-2 w-32 bg-white" />
                 )}
+                {form.method !== 'check' && (
+                    <FinanceAccountSelect value={cashAcc} onChange={v => { setCashAcc(v); setTouched(true); }} className="w-44" />
+                )}
                 <button onClick={save} disabled={loading}
                     className="h-7 px-3 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60 flex items-center gap-1">
                     <CreditCard size={12} />
                     {loading ? 'Kaydediliyor...' : 'Kaydet'}
                 </button>
             </div>
+            <p className="text-[10px] text-slate-500 mt-1.5">
+                {form.method === 'check' ? 'Çekle ödemede kasa, çek tahsil edildiğinde Çek & Senetler ekranından işlenir.'
+                    : cashAcc ? 'Tutar seçilen kasaya/bankaya otomatik işlenir; ödeme silinirse geri alınır.' : 'Kasa/banka seçilmezse yalnızca fatura bakiyesi düşer.'}
+            </p>
         </div>
     );
 }

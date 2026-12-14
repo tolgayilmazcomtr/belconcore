@@ -35,11 +35,15 @@ class AccountingAccount extends Model
     }
 
     /** Recompute balance from invoices and payments */
+    /**
+     * Cari bakiye = açık satış faturaları (alacağımız) − açık alış faturaları (borcumuz).
+     * Pozitif: cari bize borçlu; negatif: biz cariye borçluyuz. İptal faturalar hariç.
+     * (Eski formül alış faturalarına yapılan ödemeleri ters yönde düşüyordu.)
+     */
     public function recalculateBalance(): void
     {
-        $totalInvoiced = $this->invoices()->where('type', 'sales')->sum('total')
-                       - $this->invoices()->where('type', 'purchase')->sum('total');
-        $totalPaid     = $this->payments()->sum('amount');
-        $this->update(['balance' => $totalInvoiced - $totalPaid]);
+        $open = fn(string $type) => (float) $this->invoices()->where('type', $type)->where('status', '!=', 'cancelled')
+            ->get(['total', 'paid_amount'])->sum(fn($i) => max(0, (float) $i->total - (float) $i->paid_amount));
+        $this->update(['balance' => round($open('sales') - $open('purchase'), 2)]);
     }
 }

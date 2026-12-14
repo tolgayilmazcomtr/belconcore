@@ -47,6 +47,7 @@ class ContractController extends Controller
             'title'                => 'required|string|max:255',
             'counterparty'         => 'nullable|string|max:255',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
+            'cost_item_id'         => 'nullable|exists:cost_items,id',
             'unit_id'              => 'nullable|exists:units,id',
             'total_value'          => 'required|numeric|min:0',
             'start_date'           => 'nullable|date',
@@ -83,6 +84,7 @@ class ContractController extends Controller
             'title'                => 'sometimes|string|max:255',
             'counterparty'         => 'nullable|string|max:255',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
+            'cost_item_id'         => 'nullable|exists:cost_items,id',
             'unit_id'              => 'nullable|exists:units,id',
             'total_value'          => 'sometimes|numeric|min:0',
             'start_date'           => 'nullable|date',
@@ -172,6 +174,7 @@ class ContractController extends Controller
             'paid_amount'    => 'nullable|numeric|min:0',
             'paid_date'      => 'nullable|date',
             'notes'          => 'nullable|string',
+            'finance_account_id' => 'nullable|exists:finance_accounts,id', // tahsil/ödeme hangi kasaya/bankaya
         ]);
 
         if (empty($validated['installment_no'])) {
@@ -205,6 +208,7 @@ class ContractController extends Controller
             'paid_amount'    => 'nullable|numeric|min:0',
             'paid_date'      => 'nullable|date',
             'notes'          => 'nullable|string',
+            'finance_account_id' => 'nullable|exists:finance_accounts,id', // tahsil/ödeme hangi kasaya/bankaya
         ]);
 
         $installment->update($validated);
@@ -233,12 +237,15 @@ class ContractController extends Controller
             'description'   => 'nullable|string',
         ]);
 
-        $type = $contract->type === 'customer_sale' ? 'sales' : 'expense';
+        // Faturada yalnızca 'sales' / 'purchase' geçerli (önceden 'expense' yazılıp hata veriyordu)
+        $type = $contract->type === 'customer_sale' ? 'sales' : 'purchase';
         $desc = $validated['description']
             ?? ($contract->title . ' – ' . ($installment->description ?: $installment->installment_no . '. Taksit'));
 
         $invoice = Invoice::create([
             'project_id'    => $contract->project_id,
+            'installment_id' => $installment->id,
+            'cost_item_id'  => $contract->cost_item_id,
             'account_id'    => $validated['account_id'],
             'type'          => $type,
             'invoice_no'    => $validated['invoice_no'] ?? null,

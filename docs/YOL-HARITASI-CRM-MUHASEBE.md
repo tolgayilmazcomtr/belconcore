@@ -372,6 +372,21 @@ Mevcut istemci tarafı rapor sayfaları bu endpoint'lere taşınır; `per_page: 
 
 ---
 
+### 7.8 Uygulama notları (15.12.2026)
+**Yaklaşım:** Ayrı bir `ledger_entries` tablosu yerine, mevcut `finance_transactions` tek nakit defteri olarak kullanıldı. Ödeme, taksit, çek ve hakediş kayıtları `finance_account_id` seçildiğinde `CashLink` servisiyle otomatik kasa/banka hareketi üretir (`source_type/source_id` ile bağlı). Kaynak kayıt geri alınırsa veya silinirse hareket de silinir. Bağlı hareket kasa ekranından tek başına silinemez. Böylece çalışan ekranlar bozulmadan tek nakit kaynağı sağlandı.
+
+Yapılanlar:
+- **Kasa bağlantısı:** fatura ödemesi (nakit/banka/kredi kartı), sözleşme taksiti (daire ile ödeme hariç), çek tahsili/ödemesi, hakediş ödemesi.
+- **İş kalemi etiketi:** `cost_item_id` alanı kasa hareketi, alış faturası, sözleşme ve hakediş kalemlerine eklendi. Bütçe raporunda bütçe, taahhüt, gerçekleşen, ödenen ve kalan bu bağdan hesaplanır. m² ve daire başı maliyet için `cost_settings.gross_area_m2` kullanılır.
+- **Dönem kilidi:** `settings: accounting.locked_until`. Kilitli tarihteki kasa hareketi, fatura, ödeme, taksit ödemesi ve hakediş oluşturulamaz, değiştirilemez, silinemez. Yalnızca Admin ve Accounting değiştirebilir.
+- **Hakediş** (`progress_payments` ve kalemleri): KDV, tevkifat (2/10–9/10), stopaj, teminat, avans ve diğer kesintiler. Taslak, onaylı ve ödendi aşamaları, sözleşme bazlı kümülatif ilerleme, PDF.
+- **Raporlar** (`GET /accounting/reports/{key}`, CSV, ekstre için PDF): gelir-gider (fatura ve nakit bazlı), 12 aylık nakit akış tahmini (taksit, çek, açık fatura, onaylı hakediş; gecikmişler bu aya), alacak/borç yaşlandırma, bütçe & m², daire satış-tahsilat, KDV (oran kırılımlı), cari ekstre.
+- **Düzeltilen hatalar:**
+  - Taksitten fatura kesmede tip `expense` yazılıyordu, artık `purchase`.
+  - Cari bakiye formülü alış ödemelerini ters işliyordu. Mevcut bakiyeler migration ile yeniden hesaplandı.
+  - "Ödeme Kaydet" kısmi ödemelerde önceki tutarın üzerine yazıyordu, artık ekliyor.
+- **Ertelenen (sonraki tur):** satın alma siparişi ve irsaliye zinciri, TCMB döviz kuru ve döviz raporlama, limit üstü gider onayı, kayıtlara belge eki, `ledger:rebuild` komutu (bakiyeler zaten her değişiklikte yeniden hesaplanıyor).
+
 ## 8. Faz 6 — Ortaklar modülü (3–4 gün)
 
 ### 8.1 Veri modeli

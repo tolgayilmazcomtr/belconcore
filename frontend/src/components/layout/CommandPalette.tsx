@@ -40,6 +40,8 @@ export const COMMANDS: CommandItem[] = [
     { label: 'Alışlar', href: '/accounting/purchases', section: 'FATURALAR', module: 'module.accounting', shortcut: ['G', 'A'], keywords: 'alış fatura tedarikçi' },
     { label: 'Kasa ve Bankalar', href: '/accounting/finance', section: 'FİNANS', module: 'module.accounting', shortcut: ['G', 'K'], keywords: 'kasa banka nakit' },
     { label: 'Maliyet Takip', href: '/accounting/costs', section: 'FİNANS', module: 'module.stock', shortcut: ['G', 'M'], keywords: 'maliyet imalat inşaat bütçe' },
+    { label: 'Gelişmiş Raporlar', href: '/accounting/reports/advanced', section: 'RAPORLAR', module: 'module.reports', keywords: 'rapor gelir gider kâr zarar nakit akış tahmin yaşlandırma alacak borç bütçe m2 daire satış kdv ekstre dönem kilidi' },
+    { label: 'Taşeron Hakedişleri', href: '/accounting/progress-payments', section: 'FİNANS', module: 'module.accounting', keywords: 'hakediş taşeron stopaj teminat tevkifat' },
     { label: 'Gün Sonu Raporu', href: '/accounting/reports/daily', section: 'RAPORLAR', module: 'module.reports', shortcut: ['G', 'R'], keywords: 'gün sonu rapor' },
     { label: 'KDV Raporu', href: '/accounting/reports/vat', section: 'RAPORLAR', module: 'module.reports', keywords: 'kdv vergi' },
     { label: 'Alacak Raporu', href: '/accounting/reports/receivable', section: 'RAPORLAR', module: 'module.reports', keywords: 'alacak' },

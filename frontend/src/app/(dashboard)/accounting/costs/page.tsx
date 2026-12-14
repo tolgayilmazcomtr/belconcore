@@ -45,6 +45,7 @@ interface CostItem {
 
 interface CostSettings {
     unit_count: number;
+    gross_area_m2?: number | null;
     currency: string;
     notes?: string;
 }
@@ -340,10 +341,11 @@ function SettingsModal({
     projectId: number; onSaved: (s: CostSettings) => void;
 }) {
     const [unitCount, setUnitCount] = useState(settings?.unit_count?.toString() || '1');
+    const [area, setArea] = useState(settings?.gross_area_m2?.toString() || '');
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (open) setUnitCount(settings?.unit_count?.toString() || '1');
+        if (open) { setUnitCount(settings?.unit_count?.toString() || '1'); setArea(settings?.gross_area_m2?.toString() || ''); }
     }, [open, settings]);
 
     const save = async () => {
@@ -354,6 +356,7 @@ function SettingsModal({
             const res = await api.put('/costs/settings', {
                 active_project_id: projectId,
                 unit_count: n,
+                gross_area_m2: area ? parseFloat(area) : null,
             });
             onSaved(res.data.data);
             toast.success('Ayarlar kaydedildi.');
@@ -388,6 +391,11 @@ function SettingsModal({
                         <p className="text-xs text-slate-400 text-center">
                             Toplam maliyet bu sayıya bölünür → daire başına maliyet
                         </p>
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Toplam inşaat alanı (brüt m²)</Label>
+                        <Input type="number" min="0" step="0.01" value={area} onChange={e => setArea(e.target.value)} placeholder="Boşsa dairelerin brüt m² toplamı kullanılır" />
+                        <p className="text-xs text-slate-400">Gelişmiş Raporlar › Bütçe & m² ekranındaki m² maliyetinde kullanılır.</p>
                     </div>
                 </div>
                 <div className="flex gap-3 justify-end pt-2">

@@ -51,6 +51,7 @@ class CheckController extends Controller
             'description'          => 'nullable|string',
             'status'               => 'nullable|in:pending,cleared,returned,bounced',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
+            'finance_account_id'   => 'nullable|exists:finance_accounts,id', // tahsil/ödeme hangi kasaya/bankaya
             'invoice_id'           => 'nullable|exists:invoices,id',
             'attachment'           => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
@@ -106,6 +107,7 @@ class CheckController extends Controller
             'description'          => 'nullable|string',
             'status'               => 'sometimes|in:pending,cleared,returned,bounced',
             'accounting_account_id'=> 'nullable|exists:accounting_accounts,id',
+            'finance_account_id'   => 'nullable|exists:finance_accounts,id', // tahsil/ödeme hangi kasaya/bankaya
             'invoice_id'           => 'nullable|exists:invoices,id',
             'attachment'           => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);

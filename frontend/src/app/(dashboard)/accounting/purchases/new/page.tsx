@@ -8,6 +8,7 @@ import { useProjectStore } from '@/store/useProjectStore';
 import { useAccountingStore } from '@/store/useAccountingStore';
 import { InvoiceItemInput } from '@/types/accounting.types';
 import api from '@/lib/api';
+import { CostItemSelect } from '@/components/accounting/AccountingSelects';
 import { toast } from 'sonner';
 import { Plus, Trash2, Search, ChevronDown } from 'lucide-react';
 
@@ -67,6 +68,7 @@ export default function NewPurchasePage() {
     const [saving, setSaving] = useState(false);
     const today = new Date().toISOString().split('T')[0];
     const [form, setForm] = useState({ account_id: '', date: today, due_date: today, category: '', currency: 'TRY', document_type: 'paper', description: '', invoice_no: '' });
+    const [costItem, setCostItem] = useState<number | ''>('');
     const [items, setItems] = useState<ItemRow[]>([makeItem()]);
     const setF = (k: keyof typeof form, v: string) => setForm(p => ({ ...p, [k]: v }));
 
@@ -91,7 +93,7 @@ export default function NewPurchasePage() {
         if (items.some(i => !i.unit_price || Number(i.unit_price) <= 0)) { toast.error('Geçerli birim fiyat giriniz.'); return; }
         setSaving(true);
         try {
-            const r = await api.post('/accounting/invoices', { ...form, account_id: parseInt(form.account_id), type: 'purchase', active_project_id: activeProject.id, items: items.map(({ _id, ...rest }) => rest) });
+            const r = await api.post('/accounting/invoices', { ...form, account_id: parseInt(form.account_id), type: 'purchase', active_project_id: activeProject.id, cost_item_id: costItem || undefined, items: items.map(({ _id, ...rest }) => rest) });
             upsertInvoice(r.data.data);
             toast.success('Alış faturası oluşturuldu.');
             router.push('/accounting/purchases');
@@ -128,6 +130,10 @@ export default function NewPurchasePage() {
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-slate-600">Kategori</label>
                             <input value={form.category} onChange={e => setF('category', e.target.value)} placeholder="Fatura Kategorisi" className="w-full h-10 text-xs border border-slate-200 rounded px-3 bg-white focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                        </div>
+                        <div className="space-y-1">
+                            <label className="text-[11px] font-medium text-slate-500">İş kalemi (bütçe raporu)</label>
+                            <CostItemSelect value={costItem} onChange={setCostItem} className="w-full h-10" />
                         </div>
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-slate-600">Döviz Cinsi</label>
