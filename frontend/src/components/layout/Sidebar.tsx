@@ -52,9 +52,10 @@ const NAV: NavEntry[] = [
     ],
   },
   {
-    label: "CRM & Satış", href: "/crm", icon: <Users size={17} />, module: "module.crm",
+    label: "CRM & Satış", href: "/crm/dashboard", icon: <Users size={17} />, module: "module.crm",
     children: [
       { label: "Müşteriler", href: "/customers", icon: <Users size={13} /> },
+      { label: "CRM Özeti", href: "/crm/dashboard", icon: <BarChart2 size={13} /> },
       { label: "Bugün", href: "/crm/today", icon: <Sun size={13} /> },
       { label: "Fırsatlar", href: "/crm", exact: true, icon: <PieChart size={13} /> },
       { label: "Teklifler", href: "/offers", icon: <FileText size={13} /> },

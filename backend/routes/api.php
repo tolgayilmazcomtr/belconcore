@@ -79,6 +79,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('customers/duplicates', [CustomerController::class, 'duplicates']);
         Route::post('customers/merge', [CustomerController::class, 'merge']);
         Route::apiResource('customers', CustomerController::class);
+        Route::get('crm/dashboard', [\App\Http\Controllers\CrmDashboardController::class, 'index']);
         Route::get('leads/board', [LeadController::class, 'board']);
         Route::get('leads/board/{status}', [LeadController::class, 'boardColumn']);
         Route::get('leads/stats', [LeadController::class, 'stats']);

@@ -27,6 +27,7 @@ export const COMMANDS: CommandItem[] = [
 
     // CRM
     { label: 'Müşteriler', href: '/customers', section: 'CRM & SATIŞ', module: 'module.crm', shortcut: ['G', 'M'], keywords: 'müşteri crm' },
+    { label: 'CRM Özeti', href: '/crm/dashboard', section: 'CRM & SATIŞ', module: 'module.crm', shortcut: ['G', 'L'], keywords: 'crm dashboard özet rapor lead görüşme' },
     { label: 'Bugün aranacaklar', href: '/crm/today', section: 'CRM & SATIŞ', module: 'module.crm', shortcut: ['G', 'O'], keywords: 'bugün takip arama görev' },
     { label: 'Fırsatlar', href: '/crm', section: 'CRM & SATIŞ', module: 'module.crm', shortcut: ['G', 'F'], keywords: 'fırsat lead kanban' },
     { label: 'Teklifler', href: '/offers', section: 'CRM & SATIŞ', module: 'module.crm', shortcut: ['G', 'T'], keywords: 'teklif offer' },
