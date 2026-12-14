@@ -153,4 +153,13 @@ class SheetImportTest extends TestCase
         \Laravel\Sanctum\Sanctum::actingAs($this->makeSalesUser());
         $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv], $this->h())->assertForbidden();
     }
+
+    public function test_user_with_settings_permission_can_import(): void
+    {
+        \Spatie\Permission\Models\Permission::findOrCreate('module.settings', 'web');
+        $u = $this->makeSalesUser('Ayarcı');
+        $u->givePermissionTo('module.settings');
+        \Laravel\Sanctum\Sanctum::actingAs($u);
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())->assertOk();
+    }
 }

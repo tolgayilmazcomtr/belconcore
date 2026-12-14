@@ -517,7 +517,9 @@ class LeadController extends Controller
      */
     public function importSheet(Request $request, SheetImporter $importer)
     {
-        abort_unless($request->user()->hasAnyRole(['Admin', 'Project Manager']), 403, 'Aktarım yalnızca yönetici veya proje yöneticisi içindir.');
+        $u = $request->user();
+        $allowed = $u->hasAnyRole(['Admin', 'Project Manager']) || $u->checkPermissionTo('module.settings');
+        abort_unless($allowed, 403, 'Lead aktarımı için yönetici, proje yöneticisi veya Sistem Ayarları yetkisi gerekir.');
 
         $data = $request->validate([
             'source'  => 'required|in:sheet,csv',

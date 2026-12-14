@@ -8,7 +8,6 @@ import { FileSpreadsheet, Loader2, CheckCircle2, Sheet as SheetIcon, Upload } fr
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { statusDef } from '@/lib/crm';
-import { useAuthStore } from '@/store/useAuthStore';
 
 interface Report {
     dry_run: boolean;
@@ -38,16 +37,12 @@ type Source = { kind: 'sheet' } | { kind: 'csv'; name: string; csv: string };
  * Mükerrer kontrolü sunucuda: başvuru no → telefon → e-posta; mevcut lead'lere yalnızca eksik notlar eklenir.
  */
 export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
-    const user = useAuthStore(s => s.user);
-    const canImport = !!user?.roles?.some(r => r.name === 'Admin' || r.name === 'Project Manager');
     const [open, setOpen] = useState(false);
     const [source, setSource] = useState<Source>({ kind: 'sheet' });
     const [busy, setBusy] = useState(false);
     const [preview, setPreview] = useState<Report | null>(null);
     const [done, setDone] = useState<Report | null>(null);
     const fileRef = useRef<HTMLInputElement>(null);
-
-    if (!canImport) return null;
 
     const reset = () => { setPreview(null); setDone(null); setSource({ kind: 'sheet' }); if (fileRef.current) fileRef.current.value = ''; };
 

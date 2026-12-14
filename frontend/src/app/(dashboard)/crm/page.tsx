@@ -126,7 +126,7 @@ export default function CRMPage() {
                         {stats ? `${stats.total} kayıt · ${stats.open} açık · bu hafta ${stats.new_this_week} yeni` : 'Müşteri potansiyellerini aşamalara göre yönetin.'}
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="flex rounded-md border border-slate-200 bg-white p-0.5">
                         <button onClick={() => changeView('list')} className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded ${view === 'list' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>
                             <List className="w-3.5 h-3.5" /> Liste
