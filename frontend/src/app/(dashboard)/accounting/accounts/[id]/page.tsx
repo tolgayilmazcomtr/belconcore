@@ -65,8 +65,8 @@ export default function AccountCardPage() {
             {/* Başlık */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                 <div className="flex flex-wrap items-start gap-3">
-                    <button onClick={() => router.push('/accounting/accounts')} className="p-1.5 rounded hover:bg-slate-100"><ArrowLeft className="w-5 h-5" /></button>
-                    <div className="min-w-0 flex-1">
+                    <button onClick={() => router.push('/accounting/accounts')} className="p-1.5 rounded hover:bg-slate-100 shrink-0"><ArrowLeft className="w-5 h-5" /></button>
+                    <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
                         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 break-words">{a.name}</h1>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600 mt-1">
                             <span>{ACCOUNT_TYPES[a.type] ?? a.type}{a.category ? ` · ${a.category}` : ''}</span>
@@ -80,10 +80,12 @@ export default function AccountCardPage() {
                         </div>
                         {(a.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1 mt-1">{a.tags.map((t: string) => <span key={t} className="text-xs bg-slate-100 rounded px-1.5">#{t}</span>)}</div>}
                     </div>
-                    <div className="text-right ml-auto">
+                    {/* Telefonda bakiye ismin altında tam genişlikte; geniş ekranda sağda */}
+                    <div className="w-full sm:w-auto sm:ml-auto sm:text-right border-t sm:border-0 pt-3 sm:pt-0">
                         <p className="text-xs text-slate-500">Bakiye</p>
-                        <p className={`text-xl sm:text-2xl font-bold font-mono ${b.cls}`}>{b.text}</p>
-                        {s.credit_limit_exceeded && <p className="text-xs text-red-600 flex items-center gap-1 justify-end"><AlertTriangle className="w-3.5 h-3.5" /> Risk limiti ({tl(a.credit_limit, 0)}) aşıldı</p>}
+                        <p className={`text-2xl font-bold tabular-nums whitespace-nowrap ${b.cls}`}>{Math.abs(s.balance) > 0.009 ? tl(Math.abs(s.balance)) : 'Kapalı'}</p>
+                        {Math.abs(s.balance) > 0.009 && <p className={`text-xs font-medium ${b.cls}`}>{s.balance > 0 ? 'cari bize borçlu (alacağımız)' : 'biz cariye borçluyuz (borcumuz)'}</p>}
+                        {s.credit_limit_exceeded && <p className="text-xs text-red-600 flex items-center gap-1 sm:justify-end"><AlertTriangle className="w-3.5 h-3.5" /> Risk limiti ({tl(a.credit_limit, 0)}) aşıldı</p>}
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">

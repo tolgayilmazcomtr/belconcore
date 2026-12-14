@@ -127,3 +127,9 @@
     @apply bg-background text-foreground;
   }
 }
+/* Tablolarda yan yana tutarlar birbirine yapışmasın: sağa hizalı hücrelere sol boşluk, tutarlar tek satır.
+   Base katmanında: hücreye özel padding sınıfları yine önceliklidir. */
+@layer base {
+  td.text-right, th.text-right { padding-left: 0.75rem; }
+  td.font-mono, td.tabular-nums { white-space: nowrap; }
+}

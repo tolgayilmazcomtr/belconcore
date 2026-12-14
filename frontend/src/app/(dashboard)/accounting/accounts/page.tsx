@@ -76,9 +76,39 @@ export default function AccountsPage() {
                 <label className="text-xs text-slate-600 flex items-center gap-1.5 ml-auto"><input type="checkbox" checked={includeZero} onChange={e => setIncludeZero(e.target.checked)} /> Hareketsiz carileri göster</label>
             </div>
 
-            <div className="bg-white rounded-xl border overflow-x-auto">
+            {/* Telefon: kart listesi */}
+            {data && data.rows.length > 0 && (
+                <div className="md:hidden space-y-2">
+                    {data.rows.map((r: any) => {
+                        const b = balanceText(r.balance);
+                        return (
+                            <div key={r.id} onClick={() => router.push(`/accounting/accounts/${r.id}`)} className="bg-white rounded-xl border p-3 active:bg-slate-50 cursor-pointer">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-slate-800 break-words">{r.name}{r.status === 'passive' && <span className="ml-1 text-[10px] text-slate-400">pasif</span>}</p>
+                                        <p className="text-[11px] text-slate-500">{ACCOUNT_TYPES[r.type] ?? r.type}{r.category ? ` · ${r.category}` : ''}{r.phone ? ` · ${r.phone}` : ''}</p>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                        <p className={`text-base font-semibold tabular-nums whitespace-nowrap ${b.cls}`}>{Math.abs(r.balance) > 0.009 ? tl(Math.abs(r.balance)) : 'Kapalı'}</p>
+                                        {Math.abs(r.balance) > 0.009 && <p className={`text-[10px] ${b.cls}`}>{r.balance > 0 ? 'alacağımız' : 'borcumuz'}</p>}
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t text-xs">
+                                    <div><p className="text-slate-400">Borç</p><p className="tabular-nums text-slate-700">{r.debit ? tl(r.debit) : '—'}</p></div>
+                                    <div className="text-right"><p className="text-slate-400">Alacak</p><p className="tabular-nums text-slate-700">{r.credit ? tl(r.credit) : '—'}</p></div>
+                                </div>
+                                {(r.overdue || r.last_movement) && <div className="flex justify-between mt-1 text-[11px]">
+                                    <span className={r.overdue ? 'text-red-600' : 'text-slate-400'}>{r.overdue ? `Gecikmiş ${tl(Math.abs(r.overdue))}` : ''}</span>
+                                    <span className="text-slate-400">{r.last_movement ? `Son hareket ${dateTR(r.last_movement)}` : ''}</span></div>}
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            <div className={`bg-white rounded-xl border overflow-x-auto ${data && data.rows.length > 0 ? 'hidden md:block' : ''}`}>
                 {!data ? <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : data.rows.length === 0 ? <p className="p-10 text-center text-sm text-slate-500">Cari bulunamadı.</p> : (
-                    <table className="w-full min-w-[860px] text-sm">
+                    <table className="w-full min-w-[860px] text-sm [&_td]:px-3 [&_th]:px-3">
                         <thead className="text-[11px] uppercase text-slate-500 bg-slate-50"><tr>
                             <th className="text-left py-2 pl-4">Cari</th><th className="text-left">Tür / kategori</th><th className="text-right">Borç</th><th className="text-right">Alacak</th>
                             <th className="text-right">Bakiye</th><th className="text-right">Gecikmiş</th><th className="text-left pl-3">Son hareket</th><th className="w-36" />
