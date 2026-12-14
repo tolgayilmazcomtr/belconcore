@@ -527,7 +527,18 @@ class LeadController extends Controller
             'sheet'   => 'nullable|string|max:500',
             'dry_run' => 'nullable|boolean',
             'assign'  => 'nullable|boolean',
+            'replace' => 'nullable|boolean',
+            'confirm' => 'nullable|string',
         ]);
+
+        $replace = (bool) ($data['replace'] ?? false);
+        $dryRun = (bool) ($data['dry_run'] ?? true);
+        if ($replace && !$u->hasRole('Admin')) {
+            return response()->json(['message' => 'Mevcut lead\'leri silerek aktarım yalnızca yöneticiler içindir.'], 403);
+        }
+        if ($replace && !$dryRun && ($data['confirm'] ?? '') !== 'SİL') {
+            return response()->json(['message' => 'Silmeyi onaylamak için SİL yazın.'], 422);
+        }
 
         @set_time_limit(600);
 
@@ -541,9 +552,10 @@ class LeadController extends Controller
                 : $importer->download($data['sheet'] ?? config('crm.sheet_id'), (string) config('crm.sheet_gid', '0'));
 
             $report = $importer->import($csv, (int) $this->projectId($request), [
-                'dry_run' => (bool) ($data['dry_run'] ?? true),
+                'dry_run' => $dryRun,
                 'assign'  => (bool) ($data['assign'] ?? false),
-                'user_id' => $request->user()->id,
+                'replace' => $replace,
+                'user_id' => $u->id,
             ]);
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

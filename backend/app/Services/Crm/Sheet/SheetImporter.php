@@ -46,7 +46,11 @@ class SheetImporter
     }
 
     /**
-     * @param array{dry_run?: bool, assign?: bool, notify?: bool, since?: ?CarbonInterface, user_id?: ?int} $opt
+     * @param array{dry_run?: bool, assign?: bool, notify?: bool, since?: ?CarbonInterface, user_id?: ?int, replace?: bool} $opt
+     *
+     * replace: aktarımdan önce projedeki lead'ler silinir (sıfırdan aktarım). Teklifi olan lead'ler
+     * silinmez (teklif lead ile birlikte silinirdi); Sheet'teki kayıtlar onlara telefondan eşlenir.
+     * Müşteri kartları silinmez, yeni lead'ler mevcut müşterilere bağlanır.
      */
     public function import(string $csv, int $projectId, array $opt = []): array
     {
@@ -79,6 +83,10 @@ class SheetImporter
             'errors'            => [],
             'unknown_texts'     => [],
             'unknown_ratio'     => 0,
+            'replace'           => (bool) ($opt['replace'] ?? false),
+            'deleted_leads'     => 0,
+            'kept_with_offers'  => 0,
+            'warnings'          => [],
             'columns'           => [
                 'lead_id' => $parser->headers[$parser->leadIdColumn] ?? '',
                 'notes'   => array_map(fn($c) => $parser->headers[$c] ?: "#{$c}", $parser->noteColumns),
@@ -86,8 +94,30 @@ class SheetImporter
             ],
         ];
 
+        if (!isset($parser->columns['outcome'])) {
+            $report['warnings'][] = "'Priority' (arama sonucu) kolonu bulunamadı — arama sonuçları ve notlar aktarılmayacak.";
+        }
+        if (!isset($parser->columns['phone'])) {
+            $report['warnings'][] = 'Telefon kolonu bulunamadı — mevcut kayıtlarla eşleşme yapılamaz.';
+        }
+
+        $finalStatus = []; // lead id → son durum (benzersiz lead başına dağılım)
         DB::beginTransaction();
         try {
+            if ($report['replace']) {
+                $withOffers = DB::table('offers')->where('project_id', $projectId)->whereNotNull('lead_id')->distinct()->pluck('lead_id');
+                $report['kept_with_offers'] = $withOffers->count();
+                $report['deleted_leads'] = DB::table('leads')
+                    ->where('project_id', $projectId)
+                    ->whereNotIn('id', $withOffers)
+                    ->delete(); // aktiviteler ve durum geçmişi FK ile birlikte silinir
+                \App\Models\AuditLog::create([
+                    'user_id' => $opt['user_id'] ?? null, 'project_id' => $projectId, 'model' => 'Lead', 'model_id' => 0,
+                    'action' => 'bulk_deleted', 'after' => ['count' => $report['deleted_leads'], 'reason' => 'Sheet sıfırdan aktarım'],
+                    'created_at' => now(),
+                ]);
+            }
+
             foreach ($parsed as $p) {
                 $data = $mapper->map($p, $projectId, 'sheet');
 
@@ -103,7 +133,7 @@ class SheetImporter
                 }
 
                 try {
-                    DB::transaction(function () use ($data, $opt, &$report) {
+                    DB::transaction(function () use ($data, $opt, &$report, &$finalStatus) {
                         $r = $this->ingest->ingest($data, $opt['user_id'] ?? null, (bool) ($opt['notify'] ?? false), (bool) ($opt['assign'] ?? false));
                         $report['processed']++;
                         $report["leads_{$r->action}"]++;
@@ -113,8 +143,7 @@ class SheetImporter
                         if ($r->customerMatched) $report['customers_matched']++;
                         if (isset($report['matched_by'][$r->matchedBy])) $report['matched_by'][$r->matchedBy]++;
                         if ($r->reapplied) $report['reapplied']++;
-                        $st = $r->lead?->status ?? 'unknown';
-                        $report['status_counts'][$st] = ($report['status_counts'][$st] ?? 0) + 1;
+                        if ($r->lead) $finalStatus[$r->lead->id] = $r->lead->status;
                     });
                 } catch (Throwable $e) {
                     $report['errors'][] = ['lead_id' => $p['id'], 'rows' => $p['row_numbers'], 'error' => $e->getMessage()];
@@ -135,6 +164,7 @@ class SheetImporter
         $report['outcome_unknown_ratio'] = $mapper->outcomeTotal ? round($mapper->outcomeUnknown / $mapper->outcomeTotal, 4) : 0;
         $report['texts_total'] = $mapper->textsTotal;
         $report['texts_unknown'] = $mapper->textsUnknown;
+        $report['status_counts'] = array_count_values($finalStatus);
         ksort($report['status_counts']);
 
         return $report;

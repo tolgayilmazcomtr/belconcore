@@ -28,6 +28,10 @@ interface Report {
     unknown_ratio: number;
     unknown_texts: Record<string, number>;
     errors: { lead_id: string; error: string }[];
+    replace: boolean;
+    deleted_leads: number;
+    kept_with_offers: number;
+    warnings: string[];
 }
 
 type Source = { kind: 'sheet' } | { kind: 'csv'; name: string; csv: string };
@@ -42,9 +46,14 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
     const [busy, setBusy] = useState(false);
     const [preview, setPreview] = useState<Report | null>(null);
     const [done, setDone] = useState<Report | null>(null);
+    const [replace, setReplace] = useState(false);
+    const [confirmText, setConfirmText] = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
 
-    const reset = () => { setPreview(null); setDone(null); setSource({ kind: 'sheet' }); if (fileRef.current) fileRef.current.value = ''; };
+    const reset = () => {
+        setPreview(null); setDone(null); setSource({ kind: 'sheet' }); setReplace(false); setConfirmText('');
+        if (fileRef.current) fileRef.current.value = '';
+    };
 
     const pickFile = async (file: File) => {
         setPreview(null); setDone(null);
@@ -64,7 +73,8 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
     const run = async (dryRun: boolean) => {
         setBusy(true);
         try {
-            const body = source.kind === 'sheet' ? { source: 'sheet', dry_run: dryRun } : { source: 'csv', csv: source.csv, dry_run: dryRun };
+            const base = source.kind === 'sheet' ? { source: 'sheet' } : { source: 'csv', csv: source.csv };
+            const body = { ...base, dry_run: dryRun, replace, confirm: replace && !dryRun ? confirmText : undefined };
             const res = await api.post('/leads/import-sheet', body, { timeout: 600000 });
             if (dryRun) setPreview(res.data.data);
             else {
@@ -112,6 +122,17 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                         </button>
                         <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden"
                             onChange={e => { const f = e.target.files?.[0]; if (f) pickFile(f); }} />
+                        <label className={`col-span-2 flex items-start gap-2 p-3 rounded-lg border text-sm cursor-pointer ${replace ? 'border-red-300 bg-red-50' : 'border-slate-200'}`}>
+                            <input type="checkbox" className="mt-0.5" checked={replace}
+                                onChange={e => { setReplace(e.target.checked); setPreview(null); setConfirmText(''); }} />
+                            <span>
+                                <span className="font-medium">Sıfırdan aktar: önce bu projedeki mevcut lead&apos;leri sil</span>
+                                <span className="block text-xs text-slate-500 mt-0.5">
+                                    Lead&apos;ler, notları ve görüşme geçmişi silinir. Teklifi olan lead&apos;ler korunur ve Sheet&apos;teki kayıtla eşleştirilir.
+                                    Müşteri kartları silinmez. Yalnızca yöneticiler kullanabilir.
+                                </span>
+                            </span>
+                        </label>
                     </div>
                 )}
 
@@ -120,6 +141,17 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                         <div className="flex items-center gap-2 font-semibold">
                             {done ? <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Aktarım tamamlandı</> : <><FileSpreadsheet className="w-4 h-4" /> Deneme raporu (henüz kaydedilmedi)</>}
                         </div>
+                        {r.warnings?.length > 0 && (
+                            <div className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800 space-y-1">
+                                {r.warnings.map(w => <p key={w}>⚠ {w}</p>)}
+                            </div>
+                        )}
+                        {r.replace && (
+                            <div className="rounded border border-red-200 bg-red-50 p-2 text-xs text-red-800">
+                                {done ? 'Silinen' : 'Silinecek'} mevcut lead: <b>{r.deleted_leads}</b>
+                                {r.kept_with_offers > 0 && <> · teklifi olduğu için korunan: <b>{r.kept_with_offers}</b></>}
+                            </div>
+                        )}
                         <div className="grid grid-cols-3 gap-2 text-center">
                             {[
                                 ['Yeni lead', r.leads_created],
@@ -154,8 +186,13 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                         <Button onClick={() => setOpen(false)}>Kapat</Button>
                     ) : preview ? (
                         <>
+                            {replace && (
+                                <input value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="Onay için SİL yazın"
+                                    className="h-9 px-3 rounded-md border border-red-300 text-sm w-44 mr-auto" />
+                            )}
                             <Button variant="outline" onClick={() => setPreview(null)} disabled={busy}>Geri</Button>
-                            <Button onClick={() => run(false)} disabled={busy} className="gap-2">
+                            <Button onClick={() => run(false)} disabled={busy || (replace && confirmText !== 'SİL') || (preview.warnings?.length ?? 0) > 0}
+                                variant={replace ? 'destructive' : 'default'} className="gap-2">
                                 {busy && <Loader2 className="w-4 h-4 animate-spin" />} Aktarımı başlat
                             </Button>
                         </>

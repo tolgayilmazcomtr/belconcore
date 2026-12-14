@@ -48,13 +48,7 @@ class SheetLeadParser
     public function parse(string $csv): array
     {
         $rows = $this->readCsv($csv);
-        $headerIndex = null;
-        foreach ($rows as $i => $r) {
-            if (in_array('created_time', array_map(fn($c) => mb_strtolower(trim((string) $c)), $r), true)) {
-                $headerIndex = $i;
-                break;
-            }
-        }
+        $headerIndex = $this->findHeaderRow($rows);
         if ($headerIndex === null) {
             throw new RuntimeException("Başlık satırı bulunamadı ('created_time' kolonu yok).");
         }
@@ -103,6 +97,26 @@ class SheetLeadParser
         return array_map(fn($k) => $leads[$k], $order);
     }
 
+    /**
+     * Başlık satırı: veri satırı olmayan (ilk hücresi "l:" ile başlamayan) ve bilinen kolon adlarıyla
+     * en çok eşleşen satır. Sheet'e sonradan yapıştırılmış başlık kalıntıları (ör. bir veri satırının
+     * sağındaki "id, created_time, ad_id…") yanlışlıkla başlık sayılmaz.
+     */
+    private function findHeaderRow(array $rows): ?int
+    {
+        $known = array_merge(...array_values(self::FIELD_HEADERS));
+        $best = null; $bestScore = 0;
+        foreach (array_slice($rows, 0, 20, true) as $i => $r) {
+            $first = trim((string) ($r[0] ?? ''));
+            if (str_starts_with($first, 'l:')) continue;
+            $cells = array_map(fn($c) => mb_strtolower(trim((string) $c)), $r);
+            if (!in_array('created_time', $cells, true)) continue;
+            $score = count(array_intersect($cells, $known));
+            if ($score > $bestScore) { $best = $i; $bestScore = $score; }
+        }
+        return $best;
+    }
+
     private function mapColumns(array $rows, int $headerIndex): void
     {
         $norm = array_map(fn($h) => mb_strtolower($h), $this->headers);
@@ -138,6 +152,20 @@ class SheetLeadParser
         }
     }
 
+    private ?array $vocab = null;
+
+    private function headerVocab(): array
+    {
+        if ($this->vocab === null) {
+            $this->vocab = array_values(array_unique(array_merge(
+                array_merge(...array_values(self::FIELD_HEADERS)),
+                ['id', 'lead_status', 'priority'],
+                array_filter(array_map(fn($h) => mb_strtolower($h), $this->headers)),
+            )));
+        }
+        return $this->vocab;
+    }
+
     private function isMetaError(string $v): bool
     {
         if ($v === '') return false;
@@ -152,6 +180,8 @@ class SheetLeadParser
     {
         $t = trim($text);
         if ($t === '' || $t === '-' || $t === '0') return;
+        // Yapıştırılmış başlık kalıntıları ("id", "created_time", "ad_name"…) not değildir
+        if (in_array(mb_strtolower($t), $this->headerVocab(), true)) return;
         $n = TextNormalizer::forCompare($t);
         if ($n === '') return;
         foreach ($list as $existing) {

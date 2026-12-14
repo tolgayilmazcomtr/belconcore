@@ -162,4 +162,76 @@ class SheetImportTest extends TestCase
         \Laravel\Sanctum\Sanctum::actingAs($u);
         $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())->assertOk();
     }
+
+    public function test_pasted_header_remnant_in_first_data_row_is_ignored(): void
+    {
+        // Canlı Sheet'teki gibi: ilk veri satırının sağına ikinci bir başlık satırı yapıştırılmış
+        $lines = explode("\n", $this->csv);
+        $lines[0] = rtrim($lines[0], ',') . ',id,created_time,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name';
+        $csv = implode("\n", $lines);
+
+        $r = app(SheetImporter::class)->import($csv, $this->project->id, ['dry_run' => true]);
+        $this->assertSame([], $r['warnings']);
+        $this->assertSame(5, $r['leads_created']);
+        $this->assertGreaterThan(0, $r['notes_added']);
+        $this->assertSame(1, $r['status_counts']['lost'] ?? 0);
+
+        app(SheetImporter::class)->import($csv, $this->project->id);
+        $first = Lead::withoutGlobalScopes()->where('external_id', '900000000000001')->first();
+        $this->assertSame('5300000001', $first->phone_normalized);
+        $this->assertSame([], $this->notesOf($first), 'Başlık kalıntıları not olarak eklenmemeli');
+    }
+
+    public function test_missing_priority_column_produces_warning(): void
+    {
+        $csv = str_replace(',Priority,', ',Oncelik,', $this->csv);
+        $r = app(SheetImporter::class)->import($csv, $this->project->id, ['dry_run' => true]);
+        $this->assertNotEmpty($r['warnings']);
+    }
+
+    public function test_replace_deletes_existing_leads_except_ones_with_offers_and_reuses_customers(): void
+    {
+        $c = $this->makeCustomer(['phone' => '0530 000 00 02']);
+        $old = $this->makeLead(['customer_id' => $c->id, 'status' => 'qualified']);
+        $other = $this->makeLead(['title' => 'Sheet dışı eski kayıt']);
+        $withOffer = $this->makeLead(['title' => 'Teklifli', 'phone' => '5300000005', 'status' => 'proposal']);
+        \App\Models\Offer::withoutGlobalScopes()->create([
+            'project_id' => $this->project->id, 'lead_id' => $withOffer->id, 'customer_id' => $c->id, 'offer_no' => 'OFR-9', 'status' => 'sent',
+        ]);
+
+        $dry = app(SheetImporter::class)->import($this->csv, $this->project->id, ['dry_run' => true, 'replace' => true]);
+        $this->assertSame(2, $dry['deleted_leads']);
+        $this->assertSame(1, $dry['kept_with_offers']);
+        $this->assertSame(3, Lead::withoutGlobalScopes()->count(), 'Deneme çalıştırması hiçbir şey silmemeli');
+
+        app(SheetImporter::class)->import($this->csv, $this->project->id, ['replace' => true]);
+
+        $this->assertNull(Lead::withoutGlobalScopes()->find($old->id));
+        $this->assertNull(Lead::withoutGlobalScopes()->find($other->id));
+        $kept = Lead::withoutGlobalScopes()->find($withOffer->id);
+        $this->assertNotNull($kept);
+        $this->assertSame('proposal', $kept->status, 'Teklifli lead korunur, durumu geri alınmaz');
+        $this->assertSame('900000000000005', $kept->external_id);
+
+        $ayse = Lead::withoutGlobalScopes()->where('external_id', '900000000000002')->first();
+        $this->assertSame($c->id, $ayse->customer_id, 'Mevcut müşteri kartı yeniden kullanılmalı');
+        $this->assertSame('lost', $ayse->status);
+        // 6 benzersiz başvuru: biri Ayşe'nin tekrar başvurusu (birleşir) → 5 lead
+        $this->assertSame(5, Lead::withoutGlobalScopes()->count());
+    }
+
+    public function test_replace_via_http_requires_admin_and_confirmation(): void
+    {
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false, 'replace' => true], $this->h())
+            ->assertUnprocessable();
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false, 'replace' => true, 'confirm' => 'SİL'], $this->h())
+            ->assertOk()->assertJsonPath('data.replace', true);
+
+        $pm = $this->makeSalesUser('PM');
+        \Spatie\Permission\Models\Role::findOrCreate('Project Manager', 'web');
+        $pm->assignRole('Project Manager');
+        \Laravel\Sanctum\Sanctum::actingAs($pm);
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true, 'replace' => true], $this->h())
+            ->assertForbidden();
+    }
 }

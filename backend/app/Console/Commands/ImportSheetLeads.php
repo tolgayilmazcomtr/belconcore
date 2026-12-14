@@ -25,6 +25,7 @@ class ImportSheetLeads extends Command
         {--since= : Sadece bu tarihten (Y-m-d) sonra gelen lead\'ler}
         {--assign : Yeni lead\'lere lead kaynağı kuralıyla satışçı ata}
         {--notify : Atanan satışçıya bildirim gönder}
+        {--replace : Önce projedeki lead\'leri sil (teklifi olanlar hariç), sonra sıfırdan aktar}
         {--dry-run : Hiçbir şey yazmadan rapor üret}
         {--force : Onay sormadan çalıştır}';
 
@@ -59,6 +60,8 @@ class ImportSheetLeads extends Command
             'dry_run' => $dry,
             'assign'  => (bool) $this->option('assign'),
             'notify'  => (bool) $this->option('notify'),
+            'replace' => (bool) $this->option('replace'),
+            'user_id' => null,
             'since'   => $this->option('since') ? Carbon::parse($this->option('since'))->startOfDay() : null,
         ]);
 
@@ -76,6 +79,7 @@ class ImportSheetLeads extends Command
         $this->newLine();
         $this->info($r['dry_run'] ? '── DENEME ÇALIŞTIRMASI (hiçbir şey kaydedilmedi) ──' : '── AKTARIM TAMAMLANDI ──');
         $this->table(['Ölçüm', 'Değer'], [
+            ['Silinen mevcut lead (sıfırdan aktarım)', $r['deleted_leads'] . ($r['kept_with_offers'] ? " (teklifli {$r['kept_with_offers']} korundu)" : '')],
             ['Sheet satırı', $r['rows']],
             ['Benzersiz lead', $r['unique_leads']],
             ['Birleştirilen mükerrer satır', $r['duplicate_rows']],
@@ -95,6 +99,7 @@ class ImportSheetLeads extends Command
             ['Hata', count($r['errors'])],
         ]);
 
+        foreach ($r['warnings'] as $w) $this->warn('UYARI: ' . $w);
         $this->line('Durum dağılımı: ' . collect($r['status_counts'])->map(fn($v, $k) => "{$k}={$v}")->implode(', '));
 
         if ($r['unknown_texts']) {
