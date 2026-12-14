@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { LEAD_STATUSES } from '@/lib/crm';
 import { Customer, Lead, Offer } from '@/types/project.types';
 import {
     Sheet,
@@ -24,14 +25,9 @@ interface CustomerDetailPanelProps {
     onClose: () => void;
 }
 
-const LEAD_STATUS_MAP: Record<string, { label: string; className: string }> = {
-    new: { label: 'Yeni', className: 'bg-blue-100 text-blue-700' },
-    contacted: { label: 'İletişim', className: 'bg-amber-100 text-amber-700' },
-    qualified: { label: 'Nitelikli', className: 'bg-indigo-100 text-indigo-700' },
-    proposal: { label: 'Teklif Verildi', className: 'bg-purple-100 text-purple-700' },
-    won: { label: 'Kazanıldı', className: 'bg-emerald-100 text-emerald-700' },
-    lost: { label: 'Kaybedildi', className: 'bg-red-100 text-red-600' },
-};
+const LEAD_STATUS_MAP: Record<string, { label: string; className: string }> = Object.fromEntries(
+    LEAD_STATUSES.map(st => [st.id, { label: st.label, className: st.badge }])
+);
 
 const OFFER_STATUS_MAP: Record<string, { label: string; className: string }> = {
     draft: { label: 'Taslak', className: 'bg-slate-100 text-slate-600' },

@@ -1,0 +1,156 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\Lead;
+use App\Services\Crm\Sheet\SheetImporter;
+use App\Services\Crm\Sheet\SheetLeadParser;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CrmHelpers;
+use Tests\TestCase;
+
+class SheetImportTest extends TestCase
+{
+    use RefreshDatabase, CrmHelpers;
+
+    private string $csv;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpCrm();
+        $this->csv = file_get_contents(base_path('tests/Fixtures/meta_sheet_sample.csv'));
+        config(['crm.sheet_id' => 'test-sheet-id']);
+    }
+
+    public function test_parser_finds_header_merges_duplicate_rows_and_collects_notes(): void
+    {
+        $p = new SheetLeadParser();
+        $leads = $p->parse($this->csv);
+
+        $this->assertSame(7, $p->dataRows);
+        $this->assertCount(6, $leads);
+        $this->assertSame(0, $p->leadIdColumn);
+
+        $mehmet = collect($leads)->firstWhere('id', '900000000000003');
+        $this->assertSame(['High Intent'], $mehmet['outcome_texts']);
+        $this->assertSame(['cvp yok', 'meşgul'], $mehmet['notes']);
+        $this->assertCount(2, $mehmet['row_numbers']);
+    }
+
+    public function test_dry_run_writes_nothing(): void
+    {
+        $r = app(SheetImporter::class)->import($this->csv, $this->project->id, ['dry_run' => true]);
+        $this->assertSame(5, $r['leads_created']);
+        $this->assertSame(0, Lead::withoutGlobalScopes()->count());
+        $this->assertSame(0, Customer::withoutGlobalScopes()->count());
+    }
+
+    public function test_import_maps_fields_statuses_and_is_idempotent(): void
+    {
+        $importer = app(SheetImporter::class);
+        $r = $importer->import($this->csv, $this->project->id);
+
+        $this->assertSame(5, $r['leads_created']);
+        $this->assertSame(1, $r['leads_updated']);      // aynı telefonla tekrar başvuru
+        $this->assertSame(1, $r['reapplied']);
+        $this->assertSame(0, $r['outcome_unknown_ratio'] > 0.02 ? 1 : 0);
+
+        $ayse = Lead::withoutGlobalScopes()->where('external_id', '900000000000002')->first();
+        $this->assertSame('lost', $ayse->status);
+        $this->assertSame('Bütçe uygun değil', $ayse->lost_reason);
+        $this->assertSame('residence', $ayse->purpose);
+        $this->assertSame('price_first', $ayse->contact_preference);
+        $this->assertSame('5300000002', $ayse->phone_normalized);
+        $this->assertSame('3', $ayse->campaign_id);
+        $this->assertSame(3, $ayse->contact_attempts);
+
+        $mehmet = Lead::withoutGlobalScopes()->where('external_id', '900000000000003')->first();
+        $this->assertSame('high', $mehmet->priority);
+        $this->assertSame('unreachable', $mehmet->status);
+        $this->assertSame('busy', $mehmet->last_outcome);
+        $this->assertSame('Interest', $mehmet->adset_name, 'Meta yetki hatası metni yerine sonraki satırdaki gerçek ad kullanılmalı');
+        $this->assertSame('investment', $mehmet->purpose);
+        $this->assertSame('fb', $mehmet->platform);
+
+        $this->assertSame('invalid', Lead::withoutGlobalScopes()->where('external_id', '900000000000004')->value('status'));
+        $randevu = Lead::withoutGlobalScopes()->where('external_id', '900000000000005')->first();
+        $this->assertSame('appointment', $randevu->status);
+        $note = Activity::withoutGlobalScopes()->where('lead_id', $randevu->id)->where('notes', 'like', '%20.10%')->first();
+        $this->assertSame('10-20', $note->occurred_at->format('m-d'));
+
+        $new = Lead::withoutGlobalScopes()->where('external_id', '900000000000001')->first();
+        $this->assertSame('new', $new->status);
+        $this->assertNull($new->email, 'Meta gizli e-postası saklanmamalı');
+        $this->assertSame('office_visit', $new->contact_preference);
+
+        // İkinci çalıştırma hiçbir şey eklememeli
+        $leadCount = Lead::withoutGlobalScopes()->count();
+        $actCount = Activity::withoutGlobalScopes()->count();
+        $r2 = $importer->import($this->csv, $this->project->id);
+        $this->assertSame(0, $r2['leads_created']);
+        $this->assertSame(0, $r2['notes_added']);
+        $this->assertSame($leadCount, Lead::withoutGlobalScopes()->count());
+        $this->assertSame($actCount, Activity::withoutGlobalScopes()->count());
+    }
+
+    public function test_merges_into_existing_core_lead_without_duplicating(): void
+    {
+        $c = $this->makeCustomer(['phone' => '0530 000 00 02']);
+        $lead = $this->makeLead(['customer_id' => $c->id, 'status' => 'proposal', 'external_source' => 'basak']);
+        Activity::create(['project_id' => $this->project->id, 'lead_id' => $lead->id, 'type' => 'note', 'subject' => 'Başak',
+            'notes' => 'Görüşüldü. Katalog iletildi.', 'is_completed' => true]);
+
+        app(SheetImporter::class)->import($this->csv, $this->project->id);
+
+        $lead->refresh();
+        $this->assertSame('proposal', $lead->status, 'CORE durumu geri alınmamalı');
+        $this->assertSame('900000000000002', $lead->external_id);
+        $notes = $this->notesOf($lead);
+        $this->assertContains('bütçe uygun değil', $notes);
+        $this->assertNotContains('katalog iletildi', $notes, 'Başak notunda geçen not tekrar eklenmemeli');
+        $this->assertSame(1, Lead::withoutGlobalScopes()->where('phone_normalized', '5300000002')->orWhere('customer_id', $c->id)->count());
+    }
+
+    public function test_since_filter(): void
+    {
+        $r = app(SheetImporter::class)->import($this->csv, $this->project->id, ['since' => now()->setDate(2026, 12, 1)]);
+        $this->assertSame(1, $r['leads_created']);
+        $this->assertSame(5, $r['skipped_by_since']);
+    }
+
+    public function test_artisan_command_dry_run(): void
+    {
+        $this->artisan('leads:import-sheet', [
+            'path' => base_path('tests/Fixtures/meta_sheet_sample.csv'), '--project' => $this->project->id, '--dry-run' => true,
+        ])->expectsOutputToContain('DENEME ÇALIŞTIRMASI')->assertSuccessful();
+        $this->assertSame(0, Lead::withoutGlobalScopes()->count());
+    }
+
+    public function test_http_endpoint_dry_run_then_real_and_sheet_download(): void
+    {
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())
+            ->assertOk()->assertJsonPath('data.dry_run', true)->assertJsonPath('data.leads_created', 5);
+        $this->assertSame(0, Lead::withoutGlobalScopes()->count());
+
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false], $this->h())
+            ->assertOk()->assertJsonPath('data.leads_created', 5);
+        $this->assertSame(5, Lead::withoutGlobalScopes()->count());
+
+        \Illuminate\Support\Facades\Http::fake(['docs.google.com/*' => \Illuminate\Support\Facades\Http::response($this->csv)]);
+        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet', 'dry_run' => true], $this->h())
+            ->assertOk()->assertJsonPath('data.leads_created', 0)->assertJsonPath('data.leads_unchanged', 6);
+        \Illuminate\Support\Facades\Http::assertSent(fn($r) => str_contains($r->url(), '/export?format=csv&gid=0'));
+    }
+
+    public function test_http_endpoint_reports_private_sheet_and_forbids_sales(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['docs.google.com/*' => \Illuminate\Support\Facades\Http::response('<html>login</html>')]);
+        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet'], $this->h())->assertUnprocessable();
+
+        \Laravel\Sanctum\Sanctum::actingAs($this->makeSalesUser());
+        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv], $this->h())->assertForbidden();
+    }
+}

@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
         const calls = [
             hasProjects   ? api.get('/units',   { params: { active_project_id: pid, per_page: 1000 } })             : Promise.resolve(null),
-            hasCrm        ? api.get('/leads',   { params: { active_project_id: pid, per_page: 1000 } })             : Promise.resolve(null),
+            hasCrm        ? api.get('/leads/stats', { params: { active_project_id: pid } })             : Promise.resolve(null),
             hasAccounting ? api.get('/accounting/invoices', { params: { active_project_id: pid, per_page: 1000, date_from: `${year}-01-01`, date_to: `${year}-12-31` } }) : Promise.resolve(null),
             hasAccounting ? api.get('/finance/summary',      { params: { active_project_id: pid } })                : Promise.resolve(null),
             hasAccounting ? api.get('/finance/transactions', { params: { active_project_id: pid, per_page: 1000, date_from: dateFrom, date_to: dateTo } }) : Promise.resolve(null),
@@ -91,7 +91,7 @@ export default function DashboardPage() {
             const val = (r: PromiseSettledResult<any>) => r.status === 'fulfilled' ? r.value : null;
 
             const units: any[] = (() => { const d = val(unitsRes); return Array.isArray(d?.data) ? d.data : (d?.data?.data || []); })();
-            const leads: any[] = (() => { const d = val(leadsRes); return Array.isArray(d?.data) ? d.data : (d?.data?.data || []); })();
+            const leadStatsRaw: any = val(leadsRes)?.data ?? null;
             const invoices: any[] = val(invRes)?.data?.data || [];
             const finSummary = val(finSummaryRes)?.data || {};
             const txs: any[] = val(txRes)?.data?.data || [];
@@ -110,10 +110,10 @@ export default function DashboardPage() {
                     total:        units.length,
                 },
                 leads: {
-                    total:       leads.length,
-                    new:         leads.filter((l: any) => l.status === 'new').length,
-                    negotiating: leads.filter((l: any) => ['contacted', 'qualified', 'proposal', 'negotiation'].includes(l.status)).length,
-                    won:         leads.filter((l: any) => l.status === 'won').length,
+                    total:       leadStatsRaw?.total ?? 0,
+                    new:         leadStatsRaw?.by_status?.new ?? 0,
+                    negotiating: Math.max(0, (leadStatsRaw?.open ?? 0) - (leadStatsRaw?.by_status?.new ?? 0)),
+                    won:         leadStatsRaw?.by_status?.won ?? 0,
                 },
                 invoices: {
                     salesTotal:     salesInv.reduce((s, i) => s + i.total, 0),

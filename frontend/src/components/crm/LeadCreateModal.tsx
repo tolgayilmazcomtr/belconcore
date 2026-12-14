@@ -23,6 +23,7 @@ import {
 import api from '@/lib/api';
 import { toast } from 'sonner';
 import { useCrmStore } from '@/store/useCrmStore';
+import { LEAD_STATUSES } from '@/lib/crm';
 import { useProjectStore } from '@/store/useProjectStore';
 import { Plus } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
@@ -41,7 +42,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
     const setOpen = (val: boolean) => { setIsOpen(val); if (!val && onClose) onClose(); };
     const [isLoading, setIsLoading] = useState(false);
     const { activeProject } = useProjectStore();
-    const { leads, setLeads, customers } = useCrmStore();
+    const { leads, setLeads, customers, refreshBoard } = useCrmStore();
     const [units, setUnits] = useState<Unit[]>([]);
 
     const [formData, setFormData] = useState({
@@ -115,6 +116,7 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                 toast.success('Yeni fırsat başarıyla oluşturuldu.');
             }
             setOpen(false);
+            refreshBoard();
             if (onSuccess) onSuccess();
         } catch (error: any) {
             toast.error('İşlem başarısız', {
@@ -247,9 +249,9 @@ export function LeadCreateModal({ editLead, trigger, forceOpen, onClose, onSucce
                                         <SelectValue placeholder="Durum Seçin" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="new">Yeni</SelectItem>
-                                        <SelectItem value="contacted">İletişim Kuruldu</SelectItem>
-                                        <SelectItem value="qualified">Uygun Bulundu</SelectItem>
+                                        {LEAD_STATUSES.map(s => (
+                                            <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>

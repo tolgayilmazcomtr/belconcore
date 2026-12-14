@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Services\Crm\Sheet;
+
+use App\Support\TextNormalizer;
+use RuntimeException;
+
+/**
+ * Meta Lead Ads → Google Sheet export'unu (CSV) satır gruplarına ayırır.
+ *
+ * Beklenen yapı (yol haritası 0.2):
+ *  - Başlık satırı 'created_time' içeren satırdır (genellikle 2. satır).
+ *  - Lead id kolonu başlıksızdır; değerleri "l:" ile başlar.
+ *  - "Priority" kolonu arama sonucu, ondan sonraki tüm kolonlar ("id" başlıklı dahil) kronolojik takip notlarıdır.
+ *  - Aynı lead birden fazla satırda olabilir → lead id'ye göre birleştirilir.
+ *
+ * Çıktı: her lead için ['id','fields'=>[...], 'answers'=>[...], 'outcome_texts'=>[...], 'notes'=>[...], 'row_numbers'=>[...]]
+ */
+class SheetLeadParser
+{
+    private const FIELD_HEADERS = [
+        'created_time'  => ['created_time'],
+        'ad_id'         => ['ad_id'],
+        'ad_name'       => ['ad_name'],
+        'adset_id'      => ['adset_id'],
+        'adset_name'    => ['adset_name'],
+        'campaign_id'   => ['campaign_id'],
+        'campaign_name' => ['campaign_name'],
+        'form_id'       => ['form_id'],
+        'form_name'     => ['form_name'],
+        'is_organic'    => ['is_organic'],
+        'platform'      => ['platform'],
+        'full_name'     => ['adı_soyadı', 'full_name', 'ad_soyad', 'isim'],
+        'phone'         => ['telefon_numarası', 'phone_number', 'telefon', 'phone'],
+        'email'         => ['e-posta', 'email', 'eposta'],
+        'lead_status'   => ['lead_status'],
+        'outcome'       => ['priority'],
+    ];
+
+    /** @var array<string,int> */
+    public array $columns = [];
+    public int $leadIdColumn = 0;
+    public array $noteColumns = [];
+    public array $answerColumns = [];
+    public array $headers = [];
+    public int $dataRows = 0;
+
+    public function parse(string $csv): array
+    {
+        $rows = $this->readCsv($csv);
+        $headerIndex = null;
+        foreach ($rows as $i => $r) {
+            if (in_array('created_time', array_map(fn($c) => mb_strtolower(trim((string) $c)), $r), true)) {
+                $headerIndex = $i;
+                break;
+            }
+        }
+        if ($headerIndex === null) {
+            throw new RuntimeException("Başlık satırı bulunamadı ('created_time' kolonu yok).");
+        }
+
+        $this->headers = array_map(fn($h) => trim((string) $h), $rows[$headerIndex]);
+        $this->mapColumns($rows, $headerIndex);
+
+        $leads = [];
+        $order = [];
+        foreach ($rows as $i => $r) {
+            if ($i === $headerIndex) continue;
+            $id = trim((string) ($r[$this->leadIdColumn] ?? ''));
+            if (!str_starts_with($id, 'l:')) continue;
+            $this->dataRows++;
+            $key = substr($id, 2);
+
+            if (!isset($leads[$key])) {
+                $leads[$key] = ['id' => $key, 'fields' => [], 'answers' => [], 'outcome_texts' => [], 'notes' => [], 'row_numbers' => []];
+                $order[] = $key;
+            }
+            $lead = &$leads[$key];
+            $lead['row_numbers'][] = $i + 1;
+
+            // Alanlar: boş olmayan ilk değer korunur, eksikler sonraki satırlardan tamamlanır
+            foreach ($this->columns as $field => $col) {
+                if ($field === 'outcome') continue;
+                $v = trim((string) ($r[$col] ?? ''));
+                if ($this->isMetaError($v)) $v = ''; // yetki hatası metni yerine sonraki satırdaki gerçek değer kullanılsın
+                if ($v !== '' && empty($lead['fields'][$field])) $lead['fields'][$field] = $v;
+            }
+            foreach ($this->answerColumns as $col) {
+                $v = trim((string) ($r[$col] ?? ''));
+                if ($v !== '' && empty($lead['answers'][$this->headers[$col]])) $lead['answers'][$this->headers[$col]] = $v;
+            }
+
+            // Arama sonucu ve notlar: tüm satırların birleşimi, sıra korunur, tekrarlar atılır
+            if (isset($this->columns['outcome'])) {
+                $this->pushUnique($lead['outcome_texts'], (string) ($r[$this->columns['outcome']] ?? ''));
+            }
+            foreach ($this->noteColumns as $col) {
+                $this->pushUnique($lead['notes'], (string) ($r[$col] ?? ''));
+            }
+            unset($lead);
+        }
+
+        return array_map(fn($k) => $leads[$k], $order);
+    }
+
+    private function mapColumns(array $rows, int $headerIndex): void
+    {
+        $norm = array_map(fn($h) => mb_strtolower($h), $this->headers);
+
+        foreach (self::FIELD_HEADERS as $field => $candidates) {
+            foreach ($candidates as $c) {
+                $idx = array_search($c, $norm, true);
+                if ($idx !== false) { $this->columns[$field] = $idx; break; }
+            }
+        }
+
+        // Lead id kolonu: değerleri "l:" ile başlayan kolon
+        $sample = array_slice($rows, $headerIndex + 1, 50);
+        $best = null; $bestHits = 0;
+        foreach (array_keys($this->headers) as $col) {
+            $hits = count(array_filter($sample, fn($r) => str_starts_with(trim((string) ($r[$col] ?? '')), 'l:')));
+            if ($hits > $bestHits) { $best = $col; $bestHits = $hits; }
+        }
+        if ($best === null) throw new RuntimeException('Lead id kolonu bulunamadı (değerleri "l:" ile başlayan kolon yok).');
+        $this->leadIdColumn = $best;
+
+        // Not kolonları: Priority'den sonraki tüm kolonlar
+        $outcomeCol = $this->columns['outcome'] ?? null;
+        if ($outcomeCol !== null) {
+            for ($c = $outcomeCol + 1; $c < count($this->headers); $c++) $this->noteColumns[] = $c;
+        }
+
+        // Form soruları: bilinen alanlar, lead id ve notlar dışında kalan ve '?' içeren / platform ile ad arasında kalan kolonlar
+        $known = array_merge(array_values($this->columns), [$this->leadIdColumn], $this->noteColumns);
+        foreach ($this->headers as $col => $h) {
+            if (in_array($col, $known, true) || $h === '') continue;
+            $this->answerColumns[] = $col;
+        }
+    }
+
+    private function isMetaError(string $v): bool
+    {
+        if ($v === '') return false;
+        $n = TextNormalizer::forCompare($v);
+        foreach (config('crm_import_map.meta_error_markers', []) as $m) {
+            if (str_contains($n, TextNormalizer::forCompare($m))) return true;
+        }
+        return false;
+    }
+
+    private function pushUnique(array &$list, string $text): void
+    {
+        $t = trim($text);
+        if ($t === '' || $t === '-' || $t === '0') return;
+        $n = TextNormalizer::forCompare($t);
+        if ($n === '') return;
+        foreach ($list as $existing) {
+            if (TextNormalizer::forCompare($existing) === $n) return;
+        }
+        $list[] = $t;
+    }
+
+    private function readCsv(string $csv): array
+    {
+        // UTF-8 BOM temizliği
+        if (str_starts_with($csv, "\xEF\xBB\xBF")) $csv = substr($csv, 3);
+        $fh = fopen('php://memory', 'r+');
+        fwrite($fh, $csv);
+        rewind($fh);
+        $first = fgets($fh) ?: '';
+        rewind($fh);
+        $delimiter = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
+        $rows = [];
+        while (($r = fgetcsv($fh, 0, $delimiter, '"', '')) !== false) {
+            if ($r === [null]) continue;
+            $rows[] = $r;
+        }
+        fclose($fh);
+        return $rows;
+    }
+}

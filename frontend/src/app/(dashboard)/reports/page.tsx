@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { statusDef } from '@/lib/crm';
 import { useProjectStore } from '@/store/useProjectStore';
 import api from '@/lib/api';
 import {
@@ -105,6 +106,7 @@ export default function ReportsPage() {
     const [units,    setUnits]    = useState<any[]>([]);
     const [blocks,   setBlocks]   = useState<any[]>([]);
     const [leads,    setLeads]    = useState<any[]>([]);
+    const [leadStatsData, setLeadStatsData] = useState<any>(null);
     const [invoices, setInvoices] = useState<any[]>([]);
     const [txs,      setTxs]      = useState<any[]>([]);
     const [checks,   setChecks]   = useState<any[]>([]);
@@ -120,7 +122,8 @@ export default function ReportsPage() {
         const results = await Promise.allSettled([
             api.get('/units',                { params: p() }),
             api.get('/blocks',               { params: p() }),
-            api.get('/leads',                { params: p() }),
+            api.get('/leads',                { params: p({ per_page: 50, sort: '-submitted_at' }) }),
+            api.get('/leads/stats',          { params: p() }),
             api.get('/accounting/invoices',  { params: p({ date_from: dateFrom, date_to: dateTo }) }),
             api.get('/finance/transactions', { params: p({ date_from: dateFrom, date_to: dateTo }) }),
             api.get('/checks',               { params: p() }),
@@ -139,9 +142,10 @@ export default function ReportsPage() {
         setUnits(arr(results[0]));
         setBlocks(arr(results[1]));
         setLeads(arr(results[2]));
-        setInvoices(arr(results[3]));
-        setTxs(arr(results[4]));
-        setChecks(arr(results[5]));
+        setLeadStatsData(get(results[3])?.data?.data ?? null);
+        setInvoices(arr(results[4]));
+        setTxs(arr(results[5]));
+        setChecks(arr(results[6]));
         setLoading(false);
     }, [activeProject, year]);
 
@@ -159,13 +163,19 @@ export default function ReportsPage() {
         totalValue:  units.reduce((s, u) => s + (u.list_price || 0), 0),
     }), [units]);
 
-    const leadStats = useMemo(() => ({
-        total:       leads.length,
-        new:         leads.filter(l => l.status === 'new').length,
-        negotiating: leads.filter(l => l.status === 'negotiating').length,
-        won:         leads.filter(l => l.status === 'won').length,
-        lost:        leads.filter(l => l.status === 'lost').length,
-    }), [leads]);
+    // Sayılar sunucudan (/leads/stats) gelir — liste yalnızca son 50 kaydı gösterir
+    const leadStats = useMemo(() => {
+        const b = leadStatsData?.by_status ?? {};
+        const total = leadStatsData?.total ?? 0;
+        const closed = (b.won ?? 0) + (b.lost ?? 0) + (b.invalid ?? 0);
+        return {
+            total,
+            new:         b.new ?? 0,
+            negotiating: Math.max(0, total - closed - (b.new ?? 0)),
+            won:         b.won ?? 0,
+            lost:        (b.lost ?? 0) + (b.invalid ?? 0),
+        };
+    }, [leadStatsData]);
 
     const finStats = useMemo(() => {
         const sales     = invoices.filter(i => i.type === 'sales');
@@ -456,9 +466,9 @@ export default function ReportsPage() {
                                 <div className="space-y-3">
                                     {[
                                         { label: 'Yeni',            value: leadStats.new,         color: 'bg-cyan-400',   status: 'new' },
-                                        { label: 'Görüşmede',       value: leadStats.negotiating, color: 'bg-amber-400',  status: 'negotiating' },
+                                        { label: 'Süreçte',         value: leadStats.negotiating, color: 'bg-amber-400',  status: 'open' },
                                         { label: 'Kazanıldı',       value: leadStats.won,         color: 'bg-green-500',  status: 'won' },
-                                        { label: 'Kaybedildi',      value: leadStats.lost,        color: 'bg-red-400',    status: 'lost' },
+                                        { label: 'Kayıp / Geçersiz', value: leadStats.lost,        color: 'bg-red-400',    status: 'lost' },
                                     ].map(row => (
                                         <HBar key={row.label} label={row.label} value={row.value}
                                             max={leadStats.total || 1} color={row.color}
@@ -487,17 +497,12 @@ export default function ReportsPage() {
                             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                 <div className="px-5 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                                     <h3 className="text-xs font-semibold text-slate-700">Fırsat Listesi</h3>
-                                    <span className="text-[10px] text-slate-400">{leads.length} kayıt</span>
+                                    <span className="text-[10px] text-slate-400">son {leads.length} / {leadStats.total} kayıt</span>
                                 </div>
                                 <div className="divide-y divide-slate-50 max-h-72 overflow-y-auto">
                                     {leads.slice(0, 50).map(lead => {
-                                        const statusMap: Record<string, { label: string; cls: string }> = {
-                                            new:         { label: 'Yeni',        cls: 'bg-cyan-50 text-cyan-600 border-cyan-100' },
-                                            negotiating: { label: 'Görüşmede',   cls: 'bg-amber-50 text-amber-600 border-amber-100' },
-                                            won:         { label: 'Kazanıldı',   cls: 'bg-green-50 text-green-600 border-green-100' },
-                                            lost:        { label: 'Kaybedildi',  cls: 'bg-red-50 text-red-500 border-red-100' },
-                                        };
-                                        const s = statusMap[lead.status] ?? { label: lead.status, cls: 'bg-slate-50 text-slate-500 border-slate-100' };
+                                        const sd = statusDef(lead.status);
+                                        const s = { label: sd.label, cls: `${sd.badge} border-transparent` };
                                         return (
                                             <div key={lead.id} className="flex items-center gap-3 px-5 py-2.5 hover:bg-slate-50">
                                                 <div className="flex-1 min-w-0">

@@ -22,9 +22,17 @@ use App\Http\Controllers\ContractController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SiteProgressController;
+use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\LeadSourceController;
+use App\Http\Controllers\NotificationController;
 
 // Public Auth Routes
 Route::post('/login', [AuthController::class, 'login']);
+
+// Dış sistem entegrasyonları (n8n / Zapier / Make) — X-Api-Key ile
+Route::middleware(['api.key:leads:write', 'throttle:120,1'])->group(function () {
+    Route::post('/integrations/leads', [IntegrationController::class, 'ingestLead']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -34,6 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    // Bildirimler
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
+    Route::post('notifications/{id}/read', [NotificationController::class, 'markRead']);
 
     // Kullanıcı & Rol Yönetimi (Admin only - controller içinde kontrol edilir)
     Route::get('users', [UserController::class, 'index']);
@@ -63,10 +76,31 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('units', UnitController::class);
         
         // CRM & Sales
+        Route::get('customers/duplicates', [CustomerController::class, 'duplicates']);
+        Route::post('customers/merge', [CustomerController::class, 'merge']);
         Route::apiResource('customers', CustomerController::class);
+        Route::get('leads/board', [LeadController::class, 'board']);
+        Route::get('leads/board/{status}', [LeadController::class, 'boardColumn']);
+        Route::get('leads/stats', [LeadController::class, 'stats']);
+        Route::get('leads/assignees', [LeadController::class, 'assignees']);
+        Route::get('leads/export', [LeadController::class, 'export']);
+        Route::post('leads/bulk', [LeadController::class, 'bulk']);
         Route::post('leads/import', [LeadController::class, 'import']);
+        Route::post('leads/import-sheet', [LeadController::class, 'importSheet']);
         Route::put('leads/{lead}/status', [LeadController::class, 'updateStatus']);
+        Route::post('leads/{lead}/log-call', [LeadController::class, 'logCall']);
+        Route::get('leads/{lead}/timeline', [LeadController::class, 'timeline']);
+        Route::post('leads/{lead}/merge/{other}', [LeadController::class, 'merge']);
+        Route::post('leads/{lead}/transfer', [LeadController::class, 'transfer']);
         Route::apiResource('leads', LeadController::class);
+
+        // Lead kaynakları & otomatik atama
+        Route::apiResource('lead-sources', LeadSourceController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Entegrasyon API anahtarları (Admin)
+        Route::get('integrations', [IntegrationController::class, 'index']);
+        Route::post('integrations', [IntegrationController::class, 'store']);
+        Route::delete('integrations/{id}', [IntegrationController::class, 'destroy']);
         Route::apiResource('activities', ActivityController::class);
         
         Route::post('offers/{offer}/approve', [OfferController::class, 'approve']);

@@ -68,7 +68,7 @@ export default function DashboardPage() {
         const pid = activeProject.id;
         Promise.allSettled([
             api.get('/units', { params: { active_project_id: pid, per_page: 1000 } }),
-            api.get('/leads', { params: { active_project_id: pid, per_page: 1000 } }),
+            api.get('/leads/stats', { params: { active_project_id: pid } }),
             api.get('/accounting/invoices', { params: { active_project_id: pid, per_page: 1000, date_from: `${year}-01-01`, date_to: `${year}-12-31` } }),
             api.get('/finance/summary', { params: { active_project_id: pid } }),
             api.get('/finance/transactions', { params: { active_project_id: pid, per_page: 1000, date_from: dateFrom, date_to: dateTo } }),
@@ -80,8 +80,7 @@ export default function DashboardPage() {
             const unitsData = val(unitsRes);
             const units: any[] = Array.isArray(unitsData?.data) ? unitsData.data : (unitsData?.data?.data || []);
 
-            const leadsData = val(leadsRes);
-            const leads: any[] = Array.isArray(leadsData?.data) ? leadsData.data : (leadsData?.data?.data || []);
+            const leadStatsRaw: any = val(leadsRes)?.data ?? null;
 
             const invData = val(invRes);
             const invoices: any[] = invData?.data?.data || [];
@@ -102,10 +101,10 @@ export default function DashboardPage() {
             };
 
             const leadStats = {
-                total: leads.length,
-                new: leads.filter((l: any) => l.status === 'new').length,
-                negotiating: leads.filter((l: any) => ['contacted', 'qualified', 'proposal', 'negotiation'].includes(l.status)).length,
-                won: leads.filter((l: any) => l.status === 'won').length,
+                total: leadStatsRaw?.total ?? 0,
+                new: leadStatsRaw?.by_status?.new ?? 0,
+                negotiating: Math.max(0, (leadStatsRaw?.open ?? 0) - (leadStatsRaw?.by_status?.new ?? 0)),
+                won: leadStatsRaw?.by_status?.won ?? 0,
             };
 
             const salesInv = invoices.filter(i => i.type === 'sales');

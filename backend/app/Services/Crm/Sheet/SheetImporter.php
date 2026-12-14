@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Services\Crm\Sheet;
+
+use App\Services\Crm\LeadIngestService;
+use App\Services\Crm\PhoneNormalizer;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Google Sheet (Meta Lead Ads export) → CORE aktarımı. Tek seferlik geçmiş aktarımı (Faz 2)
+ * ve periyodik senkron (Faz 3) aynı servisi kullanır.
+ *
+ * dry_run: her şey tek transaction içinde çalışır ve sonunda geri alınır; rapor gerçek çalıştırmayla aynıdır.
+ */
+class SheetImporter
+{
+    public function __construct(
+        private LeadIngestService $ingest,
+        private SheetNoteClassifier $classifier,
+    ) {}
+
+    public static function exportUrl(string $sheetIdOrUrl, string $gid = '0'): string
+    {
+        if (preg_match('#/spreadsheets/d/([a-zA-Z0-9_-]+)#', $sheetIdOrUrl, $m)) $id = $m[1];
+        else $id = $sheetIdOrUrl;
+        if (preg_match('/[#&?]gid=(\d+)/', $sheetIdOrUrl, $g)) $gid = $g[1];
+        return "https://docs.google.com/spreadsheets/d/{$id}/export?format=csv&gid={$gid}";
+    }
+
+    public function download(string $sheetIdOrUrl, string $gid = '0'): string
+    {
+        $url = str_contains($sheetIdOrUrl, '/export?') ? $sheetIdOrUrl : self::exportUrl($sheetIdOrUrl, $gid);
+        $res = Http::timeout(30)->retry(3, 2000)->get($url);
+        if (!$res->successful()) {
+            throw new RuntimeException("Sheet indirilemedi (HTTP {$res->status()}). Paylaşım 'bağlantıya sahip herkes görüntüleyebilir' olmalı.");
+        }
+        $body = $res->body();
+        if (str_contains(substr($body, 0, 500), '<html')) {
+            throw new RuntimeException('Sheet yerine HTML döndü — dosya herkese açık değil veya giriş gerekiyor.');
+        }
+        return $body;
+    }
+
+    /**
+     * @param array{dry_run?: bool, assign?: bool, notify?: bool, since?: ?CarbonInterface, user_id?: ?int} $opt
+     */
+    public function import(string $csv, int $projectId, array $opt = []): array
+    {
+        $dryRun = (bool) ($opt['dry_run'] ?? false);
+        $since = $opt['since'] ?? null;
+
+        $parser = new SheetLeadParser();
+        $parsed = $parser->parse($csv);
+        $mapper = new SheetLeadMapper($this->classifier);
+
+        $report = [
+            'dry_run'           => $dryRun,
+            'rows'              => $parser->dataRows,
+            'unique_leads'      => count($parsed),
+            'duplicate_rows'    => $parser->dataRows - count($parsed),
+            'processed'         => 0,
+            'skipped_by_since'  => 0,
+            'leads_created'     => 0,
+            'leads_updated'     => 0,
+            'leads_unchanged'   => 0,
+            'notes_added'       => 0,
+            'notes_skipped'     => 0,
+            'customers_created' => 0,
+            'customers_matched' => 0,
+            'matched_by'        => ['external_id' => 0, 'phone' => 0, 'email' => 0],
+            'reapplied'         => 0,
+            'status_counts'     => [],
+            'no_contact'        => [],
+            'foreign_phones'    => 0,
+            'errors'            => [],
+            'unknown_texts'     => [],
+            'unknown_ratio'     => 0,
+            'columns'           => [
+                'lead_id' => $parser->headers[$parser->leadIdColumn] ?? '',
+                'notes'   => array_map(fn($c) => $parser->headers[$c] ?: "#{$c}", $parser->noteColumns),
+                'answers' => array_map(fn($c) => $parser->headers[$c], $parser->answerColumns),
+            ],
+        ];
+
+        DB::beginTransaction();
+        try {
+            foreach ($parsed as $p) {
+                $data = $mapper->map($p, $projectId, 'sheet');
+
+                if ($since && $data->submittedAt && $data->submittedAt->lt($since)) {
+                    $report['skipped_by_since']++;
+                    continue;
+                }
+                if (!PhoneNormalizer::normalize($data->phone) && !$data->email) {
+                    $report['no_contact'][] = ['lead_id' => $p['id'], 'name' => $data->fullName, 'rows' => $p['row_numbers']];
+                }
+                if (PhoneNormalizer::normalize($data->phone) && !PhoneNormalizer::isTurkish(PhoneNormalizer::normalize($data->phone))) {
+                    $report['foreign_phones']++;
+                }
+
+                try {
+                    DB::transaction(function () use ($data, $opt, &$report) {
+                        $r = $this->ingest->ingest($data, $opt['user_id'] ?? null, (bool) ($opt['notify'] ?? false), (bool) ($opt['assign'] ?? false));
+                        $report['processed']++;
+                        $report["leads_{$r->action}"]++;
+                        $report['notes_added'] += $r->notesAdded;
+                        $report['notes_skipped'] += $r->notesSkipped;
+                        if ($r->customerCreated) $report['customers_created']++;
+                        if ($r->customerMatched) $report['customers_matched']++;
+                        if (isset($report['matched_by'][$r->matchedBy])) $report['matched_by'][$r->matchedBy]++;
+                        if ($r->reapplied) $report['reapplied']++;
+                        $st = $r->lead?->status ?? 'unknown';
+                        $report['status_counts'][$st] = ($report['status_counts'][$st] ?? 0) + 1;
+                    });
+                } catch (Throwable $e) {
+                    $report['errors'][] = ['lead_id' => $p['id'], 'rows' => $p['row_numbers'], 'error' => $e->getMessage()];
+                }
+            }
+
+            $dryRun ? DB::rollBack() : DB::commit();
+        } catch (Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        arsort($mapper->unknownTexts);
+        $report['unknown_texts'] = array_slice($mapper->unknownTexts, 0, 100, true);
+        $report['unknown_ratio'] = $mapper->textsTotal ? round($mapper->textsUnknown / $mapper->textsTotal, 4) : 0;
+        $report['outcome_texts_total'] = $mapper->outcomeTotal;
+        $report['outcome_texts_unknown'] = $mapper->outcomeUnknown;
+        $report['outcome_unknown_ratio'] = $mapper->outcomeTotal ? round($mapper->outcomeUnknown / $mapper->outcomeTotal, 4) : 0;
+        $report['texts_total'] = $mapper->textsTotal;
+        $report['texts_unknown'] = $mapper->textsUnknown;
+        ksort($report['status_counts']);
+
+        return $report;
+    }
+}

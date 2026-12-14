@@ -8,12 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Activity extends Model
 {
+    public const TYPES = ['call', 'meeting', 'email', 'note', 'whatsapp', 'visit', 'follow_up', 'status_change', 'system'];
+
+    public const CHANNELS = ['phone', 'whatsapp', 'sms', 'email', 'visit', 'other'];
+
     use HasFactory;
 
     protected $guarded = ['id'];
 
     protected $casts = [
         'due_date' => 'datetime',
+        'occurred_at' => 'datetime',
         'is_completed' => 'boolean',
     ];
 

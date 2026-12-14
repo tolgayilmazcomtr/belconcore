@@ -19,6 +19,11 @@ class ActivityResource extends JsonResource
             'due_date' => $this->due_date,
             'is_completed' => (bool) $this->is_completed,
             'user_id' => $this->user_id,
+            'outcome' => $this->outcome,
+            'occurred_at' => $this->occurred_at,
+            'duration_sec' => $this->duration_sec,
+            'channel' => $this->channel,
+            'source' => $this->source,
             
             'user' => new UserResource($this->whenLoaded('user')),
             
