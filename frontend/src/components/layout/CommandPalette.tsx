@@ -35,9 +35,13 @@ export const COMMANDS: CommandItem[] = [
 
     // Accounting
     { label: 'Genel Bakış', href: '/accounting', section: 'ÖN MUHASEBE', module: 'module.accounting', shortcut: ['G', 'G'], keywords: 'muhasebe genel bakış' },
-    { label: 'Cariler', href: '/accounting/accounts', section: 'ÖN MUHASEBE', module: 'module.accounting', shortcut: ['G', 'C'], keywords: 'cari hesap müşteri tedarikçi' },
+    { label: 'Cariler', href: '/accounting/accounts', section: 'ÖN MUHASEBE', module: 'module.accounting', shortcut: ['G', 'C'], keywords: 'cari hesap müşteri tedarikçi hesap özeti bakiye ekstre mutabakat' },
     { label: 'Satışlar', href: '/accounting/sales', section: 'FATURALAR', module: 'module.accounting', shortcut: ['G', 'S'], keywords: 'satış fatura' },
     { label: 'Alışlar', href: '/accounting/purchases', section: 'FATURALAR', module: 'module.accounting', shortcut: ['G', 'A'], keywords: 'alış fatura tedarikçi' },
+    { label: 'Tahsilat / Ödeme Fişleri', href: '/accounting/vouchers', section: 'FATURALAR', module: 'module.accounting', keywords: 'tahsilat ödeme fiş makbuz nakit çek senet ciro barter daire taşeron karma' },
+    { label: 'Yeni Fatura', href: '/accounting/invoices/new?type=purchase', section: 'FATURALAR', module: 'module.accounting', keywords: 'fatura gir ekle alış satış yeni' },
+    { label: 'Yeni Tahsilat', href: '/accounting/vouchers/new?direction=receipt', section: 'FATURALAR', module: 'module.accounting', keywords: 'tahsilat al makbuz' },
+    { label: 'Yeni Ödeme', href: '/accounting/vouchers/new?direction=payment', section: 'FATURALAR', module: 'module.accounting', keywords: 'ödeme yap tediye barter daire çek' },
     { label: 'Kasa ve Bankalar', href: '/accounting/finance', section: 'FİNANS', module: 'module.accounting', shortcut: ['G', 'K'], keywords: 'kasa banka nakit' },
     { label: 'Maliyet Takip', href: '/accounting/costs', section: 'FİNANS', module: 'module.stock', shortcut: ['G', 'M'], keywords: 'maliyet imalat inşaat bütçe' },
     { label: 'Gelişmiş Raporlar', href: '/accounting/reports/advanced', section: 'RAPORLAR', module: 'module.reports', keywords: 'rapor gelir gider kâr zarar nakit akış tahmin yaşlandırma alacak borç bütçe m2 daire satış kdv ekstre dönem kilidi' },

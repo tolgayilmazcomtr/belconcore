@@ -70,9 +70,10 @@ const NAV: NavEntry[] = [
       {
         kind: "section", label: "ÖN MUHASEBE",
         items: [
-          { label: "Cariler", href: "/accounting/accounts", icon: <Users size={13} /> },
+          { label: "Cariler / Hesap Özeti", href: "/accounting/accounts", icon: <Users size={13} /> },
           { label: "Satışlar", href: "/accounting/sales", icon: <TrendingUp size={13} /> },
           { label: "Alışlar", href: "/accounting/purchases", icon: <TrendingDown size={13} /> },
+          { label: "Tahsilat / Ödeme", href: "/accounting/vouchers", icon: <Wallet size={13} /> },
         ],
       },
       {

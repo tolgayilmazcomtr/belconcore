@@ -434,6 +434,18 @@ Verilen tarih itibarıyla:
 - **Kabul senaryosu testle doğrulandı:** 3 ortak (%50/%30/%20), biri cebinden gider ödemiş, biri daire parasını kendi almış. Sonuç C→A 200.000 ₺ ve B→A 50.000 ₺. Pay değişimi sonrası dönemsel hesap da doğru.
 - Erişim yalnızca Admin ve Accounting rollerinde. PDF çıktısı ortaklar toplantısı için hazır.
 
+## 8b. Faz 7 — Profesyonel muhasebe çekirdeği (uygulandı, Aralık 2026)
+
+**Kararlar (kullanıcı onaylı):** Her proje ayrı muhasebe tutar; cari ve kasa/banka proje bazlıdır. Barter = daire satışı + ödeme.
+
+- **Cari hareket defteri (`account_movements`)** tek doğruluk kaynağıdır. Bakiye = Σborç − Σalacak, pozitif değer carinin bize borcudur. Satış faturası borç, alış faturası alacak, iade ters taraf; tahsilat alacak, ödeme ve barter borç; karşılıksız alınan çek borç, verilen çek alacak. Fatura, eski ödeme ve çek kayıtları `LedgerObserver` ile, fiş satırları `VoucherService` ile deftere yazılır. Mevcut veri deploy sırasında `accounting:rebuild-ledger` ile deftere taşınır; komut tekrar çalıştırılabilir ve elle girilen açılış/virman kayıtlarını korur.
+- **Fatura girişi:** satır iskontosu, KDV, tevkifat, stopaj, döviz kuru, iade faturası, maliyet kalemi, etiket, ek dosya, taslak ve iptal. Hesap `InvoiceCalculator` ile backend'de yapılır, frontend aynı formülü önizler. Ödemesi veya mahsubu olan fatura silinemez, iptal edilir.
+- **Karma tahsilat/ödeme fişi (TF-/ÖF-YYYY-0001):** tek fişte nakit, banka, kredi kartı, yeni çek/senet, portföyden ciro ve barter satırları. Kasa/banka satırları CashLink ile hareket üretir. Faturalara FIFO veya elle mahsup edilir. Fiş silinince her şey geri alınır; durumu değişmiş çek varsa silinmez.
+- **Barter:** taşerona daire verilince daire satılmış olur, `customer_sale` sözleşmesi ve ödenmiş "daire" taksiti oluşur. "Satış faturası kes" seçilirse fatura borcu fişle mahsup edilir, çift borç oluşmaz. Fiş silinince dairenin önceki durumu geri gelir.
+- **Cari kartı:** bakiye, vade yaşlandırması, risk limiti, 12 aylık hareket grafiği, yürüyen bakiyeli ekstre (CSV/PDF), açılış bakiyesi, virman, mutabakat mektubu PDF.
+- **Hesap özeti:** tüm carilerin borç/alacak/bakiye/vadesi geçmiş listesi, taraf/tür/etiket filtresi, CSV.
+- **Güvenlik düzeltmesi:** fatura uç noktaları artık proje erişimini denetler.
+
 ## 9. Kesişen işler
 - [ ] Excel export altyapısı (`openspout/openspout` veya `maatwebsite/excel`) + PDF şablonları (dompdf mevcut) — tüm raporlarda ortak `ExportButton`.
 - [ ] Rol/izinler: `module.partners`, ayrıca aksiyon izinleri `leads.assign`, `leads.bulk`, `leads.delete`, `accounting.approve`, `accounting.lock_period`.
