@@ -131,7 +131,10 @@ class SheetImporter
                 ]);
             }
 
-            foreach ($parsed as $p) {
+            $total = count($parsed);
+            $progress = $opt['progress'] ?? null;
+            foreach ($parsed as $idx => $p) {
+                if ($progress && ($idx % 25 === 0)) $progress($idx, $total);
                 $data = $mapper->map($p, $projectId, 'sheet');
                 if (!empty($p['manual']) && $this->ingest->findExisting($data)[0]) {
                     // Zaten var olan kişiye birleşecek: tahmini tarih notu gereksiz
@@ -167,6 +170,7 @@ class SheetImporter
                 }
             }
 
+            if ($progress) $progress($total, $total);
             $dryRun ? DB::rollBack() : DB::commit();
         } catch (Throwable $e) {
             DB::rollBack();

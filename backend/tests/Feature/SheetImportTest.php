@@ -23,6 +23,14 @@ class SheetImportTest extends TestCase
         $this->setUpCrm();
         $this->csv = file_get_contents(base_path('tests/Fixtures/meta_sheet_sample.csv'));
         config(['crm.sheet_id' => 'test-sheet-id']);
+        \Illuminate\Support\Facades\Storage::fake('local');
+    }
+
+    /** Aktarımı HTTP ile başlatır ve (test ortamında yanıttan sonra çalışan) işin son durumunu döner */
+    private function importViaHttp(array $body): array
+    {
+        $res = $this->postJson('/api/leads/import-sheet', $body, $this->h())->assertStatus(202);
+        return $this->getJson('/api/leads/import-sheet/' . $res->json('job_id'), $this->h())->assertOk()->json('data');
     }
 
     public function test_parser_finds_header_merges_duplicate_rows_and_collects_notes(): void
@@ -131,27 +139,41 @@ class SheetImportTest extends TestCase
 
     public function test_http_endpoint_dry_run_then_real_and_sheet_download(): void
     {
-        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())
-            ->assertOk()->assertJsonPath('data.dry_run', true)->assertJsonPath('data.leads_created', 5);
+        $st = $this->importViaHttp(['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true]);
+        $this->assertSame('done', $st['status']);
+        $this->assertTrue($st['report']['dry_run']);
+        $this->assertSame(5, $st['report']['leads_created']);
         $this->assertSame(0, Lead::withoutGlobalScopes()->count());
 
-        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false], $this->h())
-            ->assertOk()->assertJsonPath('data.leads_created', 5);
+        $st = $this->importViaHttp(['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false]);
+        $this->assertSame(5, $st['report']['leads_created']);
         $this->assertSame(5, Lead::withoutGlobalScopes()->count());
+        $this->assertSame([], \Illuminate\Support\Facades\Storage::disk('local')->files('imports'), 'Yüklenen CSV iş bitince silinmeli');
 
         \Illuminate\Support\Facades\Http::fake(['docs.google.com/*' => \Illuminate\Support\Facades\Http::response($this->csv)]);
-        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet', 'dry_run' => true], $this->h())
-            ->assertOk()->assertJsonPath('data.leads_created', 0)->assertJsonPath('data.leads_unchanged', 6);
+        $st = $this->importViaHttp(['source' => 'sheet', 'dry_run' => true]);
+        $this->assertSame(0, $st['report']['leads_created']);
+        $this->assertSame(6, $st['report']['leads_unchanged']);
+        $this->assertSame(6, $st['processed']);
         \Illuminate\Support\Facades\Http::assertSent(fn($r) => str_contains($r->url(), '/export?format=csv&gid=0'));
     }
 
     public function test_http_endpoint_reports_private_sheet_and_forbids_sales(): void
     {
         \Illuminate\Support\Facades\Http::fake(['docs.google.com/*' => \Illuminate\Support\Facades\Http::response('<html>login</html>')]);
-        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet'], $this->h())->assertUnprocessable();
+        $st = $this->importViaHttp(['source' => 'sheet']);
+        $this->assertSame('failed', $st['status']);
+        $this->assertStringContainsString('HTML', $st['error']);
 
         \Laravel\Sanctum\Sanctum::actingAs($this->makeSalesUser());
         $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv], $this->h())->assertForbidden();
+    }
+
+    public function test_status_of_other_project_job_is_not_visible(): void
+    {
+        $res = $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())->assertStatus(202);
+        $other = \App\Models\Project::create(['name' => 'Başka']);
+        $this->getJson('/api/leads/import-sheet/' . $res->json('job_id'), ['X-Project-Id' => (string) $other->id])->assertNotFound();
     }
 
     public function test_user_with_settings_permission_can_import(): void
@@ -160,7 +182,7 @@ class SheetImportTest extends TestCase
         $u = $this->makeSalesUser('Ayarcı');
         $u->givePermissionTo('module.settings');
         \Laravel\Sanctum\Sanctum::actingAs($u);
-        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true], $this->h())->assertOk();
+        $this->assertSame('done', $this->importViaHttp(['source' => 'csv', 'csv' => $this->csv, 'dry_run' => true])['status']);
     }
 
     public function test_pasted_header_remnant_in_first_data_row_is_ignored(): void
@@ -224,8 +246,8 @@ class SheetImportTest extends TestCase
     {
         $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false, 'replace' => true], $this->h())
             ->assertUnprocessable();
-        $this->postJson('/api/leads/import-sheet', ['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false, 'replace' => true, 'confirm' => 'SİL'], $this->h())
-            ->assertOk()->assertJsonPath('data.replace', true);
+        $st = $this->importViaHttp(['source' => 'csv', 'csv' => $this->csv, 'dry_run' => false, 'replace' => true, 'confirm' => 'SİL']);
+        $this->assertTrue($st['report']['replace']);
 
         $pm = $this->makeSalesUser('PM');
         \Spatie\Permission\Models\Role::findOrCreate('Project Manager', 'web');
@@ -307,7 +329,7 @@ class SheetImportTest extends TestCase
         $this->artisan('leads:sync-sheet')->expectsOutputToContain('kapalı')->assertSuccessful();
 
         // Arayüzden kayıtlı Sheet ile gerçek aktarım → proje senkron hedefi olur
-        $this->postJson('/api/leads/import-sheet', ['source' => 'sheet', 'dry_run' => false], $this->h())->assertOk();
+        $this->assertSame('done', $this->importViaHttp(['source' => 'sheet', 'dry_run' => false])['status']);
         $this->getJson('/api/leads/sheet-sync', $this->h())->assertOk()
             ->assertJsonPath('data.project_id', $this->project->id)->assertJsonPath('data.is_current_project', true);
         $count = Lead::withoutGlobalScopes()->count();

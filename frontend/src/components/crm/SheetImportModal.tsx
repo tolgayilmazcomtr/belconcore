@@ -91,22 +91,51 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
         }
     };
 
+    const [progress, setProgress] = useState<{ processed?: number; total?: number; phase?: string } | null>(null);
+
+    /**
+     * Aktarım sunucuda arka planda çalışır (uzun sürdüğü için istek zaman aşımına uğramasın diye).
+     * İş başlatılır, ardından birkaç saniyede bir durumu sorulur.
+     */
     const run = async (dryRun: boolean) => {
         setBusy(true);
+        setProgress({ phase: 'Başlatılıyor' });
         try {
             const base = source.kind === 'sheet' ? { source: 'sheet' } : { source: 'csv', csv: source.csv };
             const body = { ...base, dry_run: dryRun, replace, confirm: replace && !dryRun ? confirmText : undefined };
-            const res = await api.post('/leads/import-sheet', body, { timeout: 600000 });
-            if (dryRun) setPreview(res.data.data);
-            else {
-                setDone(res.data.data);
-                toast.success(`${res.data.data.leads_created} yeni lead, ${res.data.data.notes_added} not aktarıldı.`);
-                onSuccess?.();
+            const start = await api.post('/leads/import-sheet', body);
+            const jobId: string = start.data.job_id;
+
+            const deadline = Date.now() + 30 * 60 * 1000;
+            while (true) {
+                await new Promise(res => setTimeout(res, 2500));
+                let st;
+                try {
+                    st = (await api.get(`/leads/import-sheet/${jobId}`)).data.data;
+                } catch {
+                    if (Date.now() > deadline) throw new Error('Aktarım durumu alınamadı.');
+                    continue; // geçici ağ hatası: tekrar dene
+                }
+                if (st.status === 'done') {
+                    const report: Report = st.report;
+                    if (dryRun) setPreview(report);
+                    else {
+                        setDone(report);
+                        toast.success(`${report.leads_created} yeni lead, ${report.notes_added} not aktarıldı.`);
+                        onSuccess?.();
+                    }
+                    break;
+                }
+                if (st.status === 'failed') throw new Error(st.error || 'Aktarım başarısız oldu.');
+                setProgress({ processed: st.processed, total: st.total, phase: st.status === 'queued' ? 'Sırada' : (st.phase || 'İşleniyor') });
+                if (Date.now() > deadline) throw new Error('Aktarım 30 dakikada tamamlanmadı.');
             }
         } catch (e: unknown) {
-            toast.error((e as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Aktarım yapılamadı.');
+            const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message || (e as Error)?.message;
+            toast.error(msg || 'Aktarım yapılamadı.');
         } finally {
             setBusy(false);
+            setProgress(null);
         }
     };
 
@@ -171,6 +200,21 @@ export function SheetImportModal({ onSuccess }: { onSuccess?: () => void }) {
                                 </span>
                             </span>
                         </label>
+                    </div>
+                )}
+
+                {busy && progress && (
+                    <div className="rounded-lg border bg-slate-50 p-3 text-xs text-slate-600 space-y-2">
+                        <div className="flex items-center gap-2">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            {progress.phase}{progress.total ? ` — ${progress.processed ?? 0} / ${progress.total}` : '…'}
+                        </div>
+                        {progress.total ? (
+                            <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary transition-all" style={{ width: `${Math.round(100 * (progress.processed ?? 0) / progress.total)}%` }} />
+                            </div>
+                        ) : null}
+                        <p className="text-[11px] text-slate-400">Pencereyi kapatsanız da aktarım sunucuda devam eder.</p>
                     </div>
                 )}
 

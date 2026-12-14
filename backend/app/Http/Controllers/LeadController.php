@@ -515,7 +515,7 @@ class LeadController extends Controller
      * Meta Lead Ads / Google Sheet aktarımı (yol haritası Faz 2). Önce dry_run=1 ile rapor alınır, sonra gerçek aktarım.
      * source=sheet: ayarlı Google Sheet indirilir; source=csv: istemcinin gönderdiği CSV metni kullanılır.
      */
-    public function importSheet(Request $request, SheetImporter $importer)
+    public function importSheet(Request $request)
     {
         $u = $request->user();
         $allowed = $u->hasAnyRole(['Admin', 'Project Manager']) || $u->checkPermissionTo('module.settings');
@@ -542,41 +542,56 @@ class LeadController extends Controller
             return response()->json(['message' => 'Silmeyi onaylamak için SİL yazın.'], 422);
         }
 
-        @set_time_limit(600);
-
         if ($data['source'] === 'sheet' && empty($data['sheet']) && !config('crm.sheet_id')) {
             return response()->json(['message' => 'Sunucuda CRM_SHEET_ID ortam değişkeni tanımlı değil.'], 422);
         }
 
-        try {
-            $csv = $data['source'] === 'csv'
-                ? $data['csv']
-                : $importer->download($data['sheet'] ?? config('crm.sheet_id'), (string) config('crm.sheet_gid', '0'));
-
-            $report = $importer->import($csv, (int) $this->projectId($request), [
-                'dry_run' => $dryRun,
-                'assign'  => (bool) ($data['assign'] ?? false),
-                'replace' => $replace,
-                'user_id' => $u->id,
-                'assume_contacted_before_notes' => (bool) ($data['assume_contacted_before_notes'] ?? true),
-                'notes_started_at' => !empty($data['notes_started_at']) ? \Carbon\Carbon::parse($data['notes_started_at'])->startOfDay()->utc() : null,
-            ]);
-        } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+        $projectId = (int) $this->projectId($request);
+        $jobId = (string) \Illuminate\Support\Str::uuid();
+        $csvPath = null;
+        if ($data['source'] === 'csv') {
+            $csvPath = "imports/upload-{$jobId}.csv";
+            \Illuminate\Support\Facades\Storage::disk('local')->put($csvPath, $data['csv']);
         }
 
-        // Kayıtlı Sheet ile gerçek aktarım yapılan proje otomatik senkronun hedefi olur
-        if (!$dryRun && $data['source'] === 'sheet' && empty($data['sheet'])) {
-            \App\Models\Setting::put('crm.sheet_project_id', (int) $this->projectId($request));
-            \App\Models\Setting::put('crm.sheet_last_hash', null);
+        \App\Jobs\ImportSheetJob::setStatus($jobId, [
+            'status' => 'queued', 'project_id' => $projectId, 'dry_run' => $dryRun,
+            'replace' => $replace, 'user_id' => $u->id, 'created_at' => now()->toIso8601String(),
+        ]);
+
+        // Yanıt gönderildikten sonra aynı süreçte çalışır: uzun aktarım proxy zaman aşımına takılmaz
+        \App\Jobs\ImportSheetJob::dispatchAfterResponse($jobId, $projectId, [
+            'source'           => $data['source'],
+            'csv_path'         => $csvPath,
+            'sheet'            => $data['sheet'] ?? null,
+            'dry_run'          => $dryRun,
+            'assign'           => (bool) ($data['assign'] ?? false),
+            'replace'          => $replace,
+            'user_id'          => $u->id,
+            'assume'           => (bool) ($data['assume_contacted_before_notes'] ?? true),
+            'notes_started_at' => $data['notes_started_at'] ?? null,
+        ]);
+
+        return response()->json(['job_id' => $jobId, 'status' => 'queued'], 202);
+    }
+
+    /** Aktarım işinin durumu: queued | running | done | failed (+ ilerleme ve rapor) */
+    public function importSheetStatus(Request $request, string $jobId)
+    {
+        $st = \App\Models\Setting::get(\App\Jobs\ImportSheetJob::statusKey($jobId));
+        if (!$st || (int) ($st['project_id'] ?? 0) !== (int) $this->projectId($request)) {
+            return response()->json(['message' => 'Aktarım bulunamadı.'], 404);
         }
-
-        // Yanıtı makul boyutta tut
-        $report['no_contact'] = array_slice($report['no_contact'], 0, 50);
-        $report['errors'] = array_slice($report['errors'], 0, 50);
-        $report['unknown_texts'] = array_slice($report['unknown_texts'], 0, 30, true);
-
-        return response()->json(['data' => $report]);
+        if (in_array($st['status'], ['queued', 'running'], true)) {
+            $st = array_merge($st, \Illuminate\Support\Facades\Cache::get(\App\Jobs\ImportSheetJob::progressKey($jobId), []));
+        }
+        // Takılmış iş: 30 dakikadır güncellenmediyse başarısız say
+        if (in_array($st['status'], ['queued', 'running'], true) && isset($st['updated_at'])
+            && \Carbon\Carbon::parse($st['updated_at'])->lt(now()->subMinutes(30))) {
+            $st['status'] = 'failed';
+            $st['error'] = 'Aktarım yanıt vermiyor (30 dakikadır ilerleme yok).';
+        }
+        return response()->json(['data' => $st]);
     }
 
     /**
